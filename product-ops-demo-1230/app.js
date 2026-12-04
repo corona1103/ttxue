@@ -114,6 +114,13 @@ const aigcVideoRows = [
   { videoId: "VID-AIGC-1012", title: "AI写作：三幕结构怎么用", projectId: "AIGC-P-004", projectName: "创意表达入门专题", pipelineId: "LINE-CRE-04", pipelineName: "创意表达产线", pipelineOwner: "韩梅", taskId: "TASK-2430", owner: "韩梅", creatorId: "UP-1031", creatorName: "墨水工作室", submittedAt: "2026-11-18", reviewedAt: "—", reviewResult: "待审核", rejectionReason: "—" }
 ];
 
+const aigcLineOptions = [
+  { id: "LINE-SCI-01", name: "科学启蒙产线", color: "#5b5ce2", base: 6, rate: 78, offset: 1 },
+  { id: "LINE-GROW-02", name: "成长心理产线", color: "#28b5a7", base: 5, rate: 68, offset: 3 },
+  { id: "LINE-HUM-03", name: "人文故事产线", color: "#e49a52", base: 4, rate: 84, offset: 5 },
+  { id: "LINE-CRE-04", name: "创意表达产线", color: "#e4779a", base: 3, rate: 58, offset: 7 }
+];
+
 creatorObservationRows.forEach((row, index) => Object.assign(row, authorMetricSeed[index]));
 workObservationRows.forEach((row, index) => Object.assign(row, workMetricSeed[index]));
 
@@ -138,7 +145,8 @@ const state = {
   bdDraftOwnerId: "",
   bdDraftOwnerName: "",
   incomeSortKey: "",
-  incomeSortDirection: "desc"
+  incomeSortDirection: "desc",
+  aigcLineMenuOpen: false
 };
 
 const routeMeta = {
@@ -219,7 +227,7 @@ function parseHashRoute() {
 function defaultFilters(route) {
   if (route === "collections") return { collectionStatus: "on", collectionPeriod: "30" };
   if (route === "micro-course") return { microStatus: "on" };
-  if (route === "aigc-analysis") return { aigcView: "pipeline", aigcPeriod: "30", aigcKeyword: "", aigcResult: "" };
+  if (route === "aigc-analysis") return { aigcView: "pipeline", aigcPeriod: "30", aigcKeyword: "", aigcResult: "", aigcLines: aigcLineOptions.map((line) => line.id) };
   if (route === "aigc-videos") return { aigcVideoKeyword: "", aigcVideoResult: "" };
   if (route === "creator-income") return { incomeView: "authors", incomeMonth: "2026-10", incomeContract: "", incomeBank: "", incomeBdOwner: "", incomeTrendRange: "30" };
   if (route === "creator-workboard") return { workboardView: "authors", workboardAuthorPotential: "", workboardWorkPotential: "" };
@@ -327,9 +335,9 @@ const aigcDateInPeriod = (date, period) => {
   const submitted = new Date(`${date}T23:59:59`);
   return (aigcAnchorDate - submitted) / 86400000 < days;
 };
-function aigcFilteredRows(period, keyword, result) {
+function aigcFilteredRows(period, keyword, result, selectedLines) {
   const normalized = String(keyword || "").trim().toLowerCase();
-  return aigcVideoRows.filter((row) => aigcDateInPeriod(row.submittedAt, period) && (!result || row.reviewResult === result) && (!normalized || [row.videoId, row.title, row.projectId, row.projectName, row.pipelineId, row.pipelineName, row.taskId, row.owner, row.creatorId, row.creatorName].some((value) => value.toLowerCase().includes(normalized))));
+  return aigcVideoRows.filter((row) => aigcDateInPeriod(row.submittedAt, period) && (!result || row.reviewResult === result) && (!selectedLines?.length || selectedLines.includes(row.pipelineId)) && (!normalized || [row.videoId, row.title, row.projectId, row.projectName, row.pipelineId, row.pipelineName, row.taskId, row.owner, row.creatorId, row.creatorName].some((value) => value.toLowerCase().includes(normalized))));
 }
 function aigcGroupRows(rows, dimension) {
   const groups = new Map();
@@ -351,10 +359,45 @@ function aigcGroupRows(rows, dimension) {
 function aigcWorkListRows(rows) {
   return rows.map((row) => `<tr><td><button class="link-id" data-action="view-aigc-video" data-video-id="${escapeHtml(row.videoId)}">${escapeHtml(row.videoId)}</button></td><td><strong>${escapeHtml(row.title)}</strong></td><td>${escapeHtml(row.projectName)}<span class="table-subtext">${escapeHtml(row.projectId)}</span></td><td>${escapeHtml(row.pipelineName)}<span class="table-subtext">${escapeHtml(row.pipelineId)}</span></td><td>${escapeHtml(row.taskId)}</td><td>${escapeHtml(row.owner)}</td><td>${escapeHtml(row.creatorName)}</td><td>${aigcResultTag(row.reviewResult)}</td><td class="muted">${escapeHtml(row.rejectionReason)}</td><td class="muted">${escapeHtml(row.submittedAt)}</td><td class="action-col"><button class="btn-text" data-action="view-aigc-video" data-video-id="${escapeHtml(row.videoId)}">查看详情</button></td></tr>`).join("");
 }
+function aigcSelectedLines() {
+  const selected = state.filters.aigcLines;
+  return selected?.length ? selected : aigcLineOptions.map((line) => line.id);
+}
+function aigcTrendData(period, selectedLines) {
+  const pointCount = period === "7" ? 7 : 30;
+  const endDate = new Date(aigcAnchorDate);
+  return aigcLineOptions.filter((line) => selectedLines.includes(line.id)).map((line) => ({ ...line, points: Array.from({ length: pointCount }, (_, index) => {
+    const date = new Date(endDate);
+    date.setDate(endDate.getDate() - (pointCount - 1 - index));
+    const wave = Math.sin((index + line.offset) / 2.6) * 1.4 + Math.cos((index + line.offset) / 5.2) * .8;
+    const approved = Math.max(0, Math.round(line.base + wave + index * .06));
+    const rate = Math.max(0, Math.min(100, Math.round((line.rate + wave * 2.2 + index * .12) * 10) / 10));
+    return { label: `${date.getMonth() + 1}/${String(date.getDate()).padStart(2, "0")}`, approved, rate };
+  }) }));
+}
+function renderAigcTrendChart(metric, title, period, selectedLines) {
+  const series = aigcTrendData(period, selectedLines);
+  const pointCount = series[0]?.points.length || 1;
+  const maxValue = metric === "approved" ? Math.max(10, ...series.flatMap((item) => item.points.map((point) => point.approved))) : 100;
+  const points = (values) => values.map((value, index) => `${(index / Math.max(pointCount - 1, 1) * 100).toFixed(2)},${(92 - value / maxValue * 76).toFixed(2)}`).join(" ");
+  const svgLines = series.map((item) => `<polyline points="${points(item.points.map((point) => point[metric]))}" fill="none" stroke="${item.color}" stroke-width="1.7" vector-effect="non-scaling-stroke"></polyline>`).join("");
+  const labels = series[0]?.points || [];
+  const labelIndexes = [...new Set([0, Math.floor((labels.length - 1) / 2), labels.length - 1])];
+  const chartLabels = labelIndexes.map((index) => `<span>${labels[index]?.label || ""}</span>`).join("");
+  const legends = aigcLineOptions.map((line) => `<button type="button" class="aigc-legend-item ${selectedLines.includes(line.id) ? "is-selected" : "is-muted"}" data-action="toggle-aigc-line" data-line-id="${line.id}" aria-pressed="${selectedLines.includes(line.id)}"><i style="background:${line.color}"></i>${escapeHtml(line.name)}</button>`).join("");
+  return `<div class="card aigc-chart-card"><div class="table-head"><div><span class="table-title">${title}</span><span class="table-caption">每日节点 · ${metric === "approved" ? "数量" : "百分比"}</span></div></div><div class="aigc-chart-wrap"><div class="aigc-y-axis"><span>${metric === "approved" ? maxValue : "100%"}</span><span>${metric === "approved" ? Math.round(maxValue / 2) : "50%"}</span><span>0${metric === "approved" ? "" : "%"}</span></div><svg class="aigc-chart-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="16" x2="100" y2="16" class="aigc-grid-line"></line><line x1="0" y1="54" x2="100" y2="54" class="aigc-grid-line"></line><line x1="0" y1="92" x2="100" y2="92" class="aigc-grid-line"></line>${svgLines}</svg></div><div class="chart-labels aigc-chart-labels">${chartLabels}</div><div class="aigc-legend">${legends}</div></div>`;
+}
+function renderAigcLineMultiSelect(selectedLines) {
+  const allSelected = selectedLines.length === aigcLineOptions.length;
+  const label = allSelected ? "全部产线" : `${selectedLines.length} 条产线已选`;
+  const options = aigcLineOptions.map((line) => `<label><input type="checkbox" data-aigc-line-filter="${line.id}" ${selectedLines.includes(line.id) ? "checked" : ""}><i style="background:${line.color}"></i><span>${escapeHtml(line.name)}</span></label>`).join("");
+  return `<div class="aigc-multi-select"><button type="button" class="field aigc-multi-trigger" data-action="toggle-aigc-line-menu"><span>${label}</span><b>⌄</b></button>${state.aigcLineMenuOpen ? `<div class="aigc-multi-menu"><strong>选择产线（可多选）</strong>${options}</div>` : ""}</div>`;
+}
 function renderAigcAnalysis() {
   const view = state.filters.aigcView || "pipeline";
   const period = state.filters.aigcPeriod || "30";
-  const rows = aigcFilteredRows(period, state.filters.aigcKeyword, state.filters.aigcResult);
+  const selectedLines = aigcSelectedLines();
+  const rows = aigcFilteredRows(period, state.filters.aigcKeyword, state.filters.aigcResult, selectedLines);
   const submitted = rows.length;
   const reviewed = rows.filter((row) => row.reviewResult !== "待审核").length;
   const approved = rows.filter((row) => row.reviewResult === "通过").length;
@@ -368,7 +411,7 @@ function renderAigcAnalysis() {
   const bloggerRows = aigcGroupRows(rows, "blogger").map((group) => `<tr><td>${escapeHtml(group.id)}</td><td><button class="creator-link" data-action="view-aigc-group" data-group-type="blogger" data-group-id="${escapeHtml(group.id)}">${escapeHtml(group.name)}</button></td><td>${escapeHtml([...group.pipelines].join("、"))}</td><td class="mono">${group.submitted}</td><td class="mono">${group.reviewed}</td><td class="mono strong">${group.approved}</td><td class="mono">${group.rejected}</td><td class="mono">${group.pending}</td><td class="mono ${group.passRate < 70 ? "metric-alert-red" : "metric-alert-green"}">${group.passRate.toFixed(1)}%</td><td class="mono">${group.completionRate.toFixed(1)}%</td><td class="action-col"><button class="btn-text" data-action="view-aigc-group" data-group-type="blogger" data-group-id="${escapeHtml(group.id)}">查看作品清单</button></td></tr>`).join("");
   const workRows = aigcWorkListRows(rows);
   const table = view === "pipeline" ? `<table class="aigc-table"><thead><tr><th>项目 ID</th><th>项目名称</th><th>产线负责人</th><th>提交审核数量</th><th>已审核数量</th><th>审核通过数量</th><th>审核驳回数量</th><th>待审核数量</th><th>整体审核通过率</th><th>审核完成率</th><th class="action-col">操作</th></tr></thead><tbody>${pipelineRows || `<tr><td colspan="11">${emptyState("暂无产线数据", "调整时间或筛选条件试试")}</td></tr>`}</tbody></table>` : view === "blogger" ? `<table class="aigc-table"><thead><tr><th>博主 ID</th><th>博主</th><th>关联产线</th><th>提交审核数量</th><th>已审核数量</th><th>审核通过数量</th><th>审核驳回数量</th><th>待审核数量</th><th>整体审核通过率</th><th>审核完成率</th><th class="action-col">操作</th></tr></thead><tbody>${bloggerRows || `<tr><td colspan="11">${emptyState("暂无博主数据", "调整时间或筛选条件试试")}</td></tr>`}</tbody></table>` : `<table class="aigc-table"><thead><tr><th>视频 ID</th><th>标题</th><th>项目</th><th>产线</th><th>任务 ID</th><th>责任人</th><th>博主</th><th>审核结果</th><th>驳回理由</th><th>提交日期</th><th class="action-col">操作</th></tr></thead><tbody>${workRows || `<tr><td colspan="11">${emptyState("暂无作品数据", "调整时间或筛选条件试试")}</td></tr>`}</tbody></table>`;
-  return `${pageHead("AIGC量产管理", "数据分析", "从产线、博主和作品多个维度分析审核通过率，定位问题并辅助调整后续生产方向。", `<button class="btn btn-primary" data-action="export-aigc-analysis">↓ 导出明细</button>`)}<div class="metric-grid"><div class="metric-card"><div class="metric-label">提交审核数量</div><div class="metric-value">${formatNumber(submitted)}</div><div class="metric-trend">当前时间范围</div><div class="metric-icon">▤</div></div><div class="metric-card"><div class="metric-label">整体通过率</div><div class="metric-value">${passRate}<small>%</small></div><div class="metric-trend ${Number(passRate) < 70 ? "metric-alert-red" : ""}">已审核作品口径</div><div class="metric-icon">✓</div></div><div class="metric-card"><div class="metric-label">审核完成率</div><div class="metric-value">${completionRate}<small>%</small></div><div class="metric-trend">已审核 / 提交</div><div class="metric-icon">◷</div></div><div class="metric-card"><div class="metric-label">主要驳回理由</div><div class="metric-value aigc-reason-value">${escapeHtml(topReason ? topReason[0] : "暂无")}</div><div class="metric-trend">${topReason ? `${topReason[1]} 个作品` : "当前无驳回"}</div><div class="metric-icon">!</div></div></div><div class="card filter-card"><div class="filter-row"><span class="filter-label">审核分析</span><select class="field select-field" data-filter="aigcPeriod"><option value="7" ${period === "7" ? "selected" : ""}>近 7 天</option><option value="30" ${period === "30" ? "selected" : ""}>近 30 天</option><option value="90" ${period === "90" ? "selected" : ""}>近 90 天</option><option value="all" ${period === "all" ? "selected" : ""}>全部时间</option></select><div class="field-wrap"><span class="search-icon">⌕</span><input class="field search" data-filter="aigcKeyword" value="${escapeHtml(state.filters.aigcKeyword || "")}" placeholder="搜索项目 / 产线 / 博主 / 视频" /></div><select class="field select-field" data-filter="aigcResult"><option value="">全部审核结果</option><option value="通过" ${state.filters.aigcResult === "通过" ? "selected" : ""}>通过</option><option value="驳回" ${state.filters.aigcResult === "驳回" ? "selected" : ""}>驳回</option><option value="待审核" ${state.filters.aigcResult === "待审核" ? "selected" : ""}>待审核</option></select><span class="filter-spacer"></span><button class="btn btn-small" data-action="clear-filters">清空筛选</button></div></div><div class="card aigc-analysis-card"><div class="table-head observation-head"><div><span class="table-title">审核通过率分析</span><span class="table-caption">按不同维度定位审核瓶颈，点击分组可下钻至作品清单</span></div><div class="observe-tabs">${tabs}</div></div><div class="aigc-analysis-note"><span>数据范围：${period === "all" ? "全部时间" : `近 ${period} 天`}</span><span>通过率 = 审核通过数量 / 已审核数量</span><span>完成率 = 已审核数量 / 提交审核数量</span></div><div class="table-wrap">${table}</div></div>`;
+  return `${pageHead("AIGC量产管理", "数据分析", "从产线、博主和作品多个维度分析审核通过率，定位问题并辅助调整后续生产方向。", `<button class="btn btn-primary" data-action="export-aigc-analysis">↓ 导出明细</button>`)}<div class="metric-grid"><div class="metric-card"><div class="metric-label">提交审核数量</div><div class="metric-value">${formatNumber(submitted)}</div><div class="metric-trend">当前时间范围</div><div class="metric-icon">▤</div></div><div class="metric-card"><div class="metric-label">整体通过率</div><div class="metric-value">${passRate}<small>%</small></div><div class="metric-trend ${Number(passRate) < 70 ? "metric-alert-red" : ""}">已审核作品口径</div><div class="metric-icon">✓</div></div><div class="metric-card"><div class="metric-label">审核完成率</div><div class="metric-value">${completionRate}<small>%</small></div><div class="metric-trend">已审核 / 提交</div><div class="metric-icon">◷</div></div><div class="metric-card"><div class="metric-label">主要驳回理由</div><div class="metric-value aigc-reason-value">${escapeHtml(topReason ? topReason[0] : "暂无")}</div><div class="metric-trend">${topReason ? `${topReason[1]} 个作品` : "当前无驳回"}</div><div class="metric-icon">!</div></div></div><div class="card filter-card"><div class="filter-row"><span class="filter-label">审核分析</span><select class="field select-field" data-filter="aigcPeriod"><option value="7" ${period === "7" ? "selected" : ""}>近 7 天</option><option value="30" ${period === "30" ? "selected" : ""}>近 30 天</option><option value="90" ${period === "90" ? "selected" : ""}>近 90 天</option><option value="all" ${period === "all" ? "selected" : ""}>全部时间</option></select>${renderAigcLineMultiSelect(selectedLines)}<select class="field select-field" data-filter="aigcResult"><option value="">全部审核结果</option><option value="通过" ${state.filters.aigcResult === "通过" ? "selected" : ""}>通过</option><option value="驳回" ${state.filters.aigcResult === "驳回" ? "selected" : ""}>驳回</option><option value="待审核" ${state.filters.aigcResult === "待审核" ? "selected" : ""}>待审核</option></select><span class="filter-spacer"></span><button class="btn btn-small" data-action="clear-filters">清空筛选</button></div></div><div class="aigc-chart-grid">${renderAigcTrendChart("approved", "每日审核通过数量", period, selectedLines)}${renderAigcTrendChart("rate", "每日审核通过率", period, selectedLines)}</div><div class="card aigc-analysis-card"><div class="table-head observation-head"><div><span class="table-title">审核通过率分析</span><span class="table-caption">按不同维度定位审核瓶颈，点击分组可下钻至作品清单</span></div><div class="observe-tabs">${tabs}</div></div><div class="aigc-analysis-note"><span>数据范围：${period === "all" ? "全部时间" : `近 ${period} 天`}</span><span>通过率 = 审核通过数量 / 已审核数量</span><span>完成率 = 已审核数量 / 提交审核数量</span></div><div class="table-wrap">${table}</div></div>`;
 }
 function renderAigcVideos() {
   const keyword = (state.filters.aigcVideoKeyword || "").trim().toLowerCase();
@@ -699,6 +742,15 @@ function handleInput(event) {
 
 function handleChange(event) {
   const target = event.target;
+  if (target.matches("[data-aigc-line-filter]")) {
+    const current = aigcSelectedLines();
+    const next = target.checked ? [...new Set([...current, target.dataset.aigcLineFilter])] : current.filter((lineId) => lineId !== target.dataset.aigcLineFilter);
+    if (!next.length) { target.checked = true; return; }
+    state.filters.aigcLines = next;
+    state.aigcLineMenuOpen = true;
+    render();
+    return;
+  }
   if (target.matches("[data-filter]")) { state.filters[target.dataset.filter] = target.value; render(); return; }
 }
 
@@ -750,6 +802,14 @@ function handleClick(event) {
   if (action === "set-income-view") { state.filters.incomeView = target.dataset.view || "authors"; render(); return; }
   if (action === "set-workboard-view") { state.filters.workboardView = target.dataset.view || "authors"; render(); return; }
   if (action === "set-aigc-view") { state.filters.aigcView = target.dataset.view || "pipeline"; render(); return; }
+  if (action === "toggle-aigc-line-menu") { state.aigcLineMenuOpen = !state.aigcLineMenuOpen; render(); return; }
+  if (action === "toggle-aigc-line") {
+    const current = aigcSelectedLines();
+    if (current.length === 1 && current.includes(target.dataset.lineId)) return;
+    state.filters.aigcLines = current.includes(target.dataset.lineId) ? current.filter((lineId) => lineId !== target.dataset.lineId) : [...current, target.dataset.lineId];
+    render();
+    return;
+  }
   if (action === "view-aigc-group") { openAigcGroupDrawer(target.dataset.groupType, target.dataset.groupId); return; }
   if (action === "view-aigc-video") { openAigcVideoDrawer(target.dataset.videoId); return; }
   if (action === "sort-income") {
@@ -836,7 +896,7 @@ function handleClick(event) {
     return;
   }
   if (action === "export-aigc-analysis") {
-    const rows = aigcFilteredRows(state.filters.aigcPeriod || "30", state.filters.aigcKeyword, state.filters.aigcResult).map((row) => ({ videoId: row.videoId, title: row.title, projectId: row.projectId, projectName: row.projectName, pipelineId: row.pipelineId, pipelineName: row.pipelineName, taskId: row.taskId, owner: row.owner, creatorName: row.creatorName, reviewResult: row.reviewResult, rejectionReason: row.rejectionReason, submittedAt: row.submittedAt }));
+    const rows = aigcFilteredRows(state.filters.aigcPeriod || "30", state.filters.aigcKeyword, state.filters.aigcResult, aigcSelectedLines()).map((row) => ({ videoId: row.videoId, title: row.title, projectId: row.projectId, projectName: row.projectName, pipelineId: row.pipelineId, pipelineName: row.pipelineName, taskId: row.taskId, owner: row.owner, creatorName: row.creatorName, reviewResult: row.reviewResult, rejectionReason: row.rejectionReason, submittedAt: row.submittedAt }));
     downloadCsv("aigc-review-analysis.csv", rows, ["视频 ID", "标题", "项目 ID", "项目名称", "产线 ID", "产线名称", "任务 ID", "责任人", "博主", "审核结果", "驳回理由", "提交日期"]);
     toast("AIGC 审核分析明细已导出");
     return;
@@ -912,7 +972,7 @@ function openAigcGroupDrawer(groupType, groupId) {
   const rejected = rows.filter((row) => row.reviewResult === "驳回").length;
   const passRate = reviewed ? (approved / reviewed * 100).toFixed(1) : "0.0";
   const completionRate = rows.length ? (reviewed / rows.length * 100).toFixed(1) : "0.0";
-  $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>${escapeHtml(title)} · 作品清单</h2><p>${escapeHtml(groupId)} · 共 ${rows.length} 个作品</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body"><div class="detail-grid"><div class="detail-metric"><span>提交审核</span><strong>${rows.length}</strong></div><div class="detail-metric"><span>审核通过</span><strong>${approved}</strong></div><div class="detail-metric"><span>整体通过率</span><strong>${passRate}%</strong></div><div class="detail-metric"><span>审核完成率</span><strong>${completionRate}%</strong></div></div><div class="detail-section"><div class="detail-section-head"><h4>审核作品清单</h4><span class="muted">通过 ${approved} · 驳回 ${rejected} · 待审核 ${rows.length - reviewed}</span></div><div class="table-wrap aigc-drawer-table"><table class="aigc-table"><thead><tr><th>视频 ID</th><th>标题</th><th>任务 ID</th><th>责任人</th><th>审核结果</th><th>驳回理由</th><th>操作</th></tr></thead><tbody>${rows.map((row) => `<tr><td><button class="link-id" data-action="view-aigc-video" data-video-id="${escapeHtml(row.videoId)}">${escapeHtml(row.videoId)}</button></td><td>${escapeHtml(row.title)}</td><td>${escapeHtml(row.taskId)}</td><td>${escapeHtml(row.owner)}</td><td>${aigcResultTag(row.reviewResult)}</td><td class="muted">${escapeHtml(row.rejectionReason)}</td><td><button class="btn-text" data-action="view-aigc-video" data-video-id="${escapeHtml(row.videoId)}">查看详情</button></td></tr>`).join("")}</tbody></table></div></div></div>`;
+  $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>${escapeHtml(title)} · 作品清单</h2><p>${escapeHtml(groupId)} · 共 ${rows.length} 个作品</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body"><div class="detail-grid"><div class="detail-metric"><span>提交审核</span><strong>${rows.length}</strong></div><div class="detail-metric"><span>审核通过</span><strong>${approved}</strong></div><div class="detail-metric"><span>整体通过率</span><strong>${passRate}%</strong></div><div class="detail-metric"><span>审核完成率</span><strong>${completionRate}%</strong></div></div><div class="detail-section"><div class="detail-section-head"><h4>审核作品清单</h4><span class="muted">通过 ${approved} · 驳回 ${rejected} · 待审核 ${rows.length - reviewed}</span></div><div class="table-wrap aigc-drawer-table"><table class="aigc-table"><thead><tr><th>视频 ID</th><th>标题</th><th>任务 ID</th><th>责任人</th><th>审核结果</th><th>驳回理由</th></tr></thead><tbody>${rows.map((row) => `<tr><td><button class="link-id" data-action="view-aigc-video" data-video-id="${escapeHtml(row.videoId)}">${escapeHtml(row.videoId)}</button></td><td>${escapeHtml(row.title)}</td><td>${escapeHtml(row.taskId)}</td><td>${escapeHtml(row.owner)}</td><td>${aigcResultTag(row.reviewResult)}</td><td class="muted">${escapeHtml(row.rejectionReason)}</td></tr>`).join("")}</tbody></table></div></div></div>`;
   $("#overlay").classList.remove("hidden");
   $("#drawer").classList.remove("hidden");
 }
