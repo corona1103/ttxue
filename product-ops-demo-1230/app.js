@@ -99,6 +99,21 @@ const workMetricSeed = [
   { adExposure: 96000, adCtr: 3.1, bounce2s: 54.8, completion30: 41.5, completion80: 29.8, serialRate: 14.2, likeRate: 2.6, commentRate: 0.5, collectRate: 0.9, danmakuRate: 0.1, purchaseCtr: 1.2, attributedOrders: 5, gmvPerThousand: 8.6, paidCompletion80: 26.4, paidInteractionRate: 3.2, refundRate: 5.8 }
 ];
 
+const aigcVideoRows = [
+  { videoId: "VID-AIGC-1001", title: "三年级科学：空气有重量吗", projectId: "AIGC-P-001", projectName: "小学科学实验批量生产", pipelineId: "LINE-SCI-01", pipelineName: "科学启蒙产线", pipelineOwner: "陈妍", taskId: "TASK-2401", owner: "王然", creatorId: "UP-1021", creatorName: "周老师的奇妙课", submittedAt: "2026-12-01", reviewedAt: "2026-12-01 10:24", reviewResult: "通过", rejectionReason: "—" },
+  { videoId: "VID-AIGC-1002", title: "三年级科学：光的折射实验", projectId: "AIGC-P-001", projectName: "小学科学实验批量生产", pipelineId: "LINE-SCI-01", pipelineName: "科学启蒙产线", pipelineOwner: "陈妍", taskId: "TASK-2401", owner: "王然", creatorId: "UP-1021", creatorName: "周老师的奇妙课", submittedAt: "2026-12-01", reviewedAt: "2026-12-01 11:06", reviewResult: "通过", rejectionReason: "—" },
+  { videoId: "VID-AIGC-1003", title: "三年级科学：会跳舞的葡萄干", projectId: "AIGC-P-001", projectName: "小学科学实验批量生产", pipelineId: "LINE-SCI-01", pipelineName: "科学启蒙产线", pipelineOwner: "陈妍", taskId: "TASK-2402", owner: "王然", creatorId: "UP-1021", creatorName: "周老师的奇妙课", submittedAt: "2026-11-28", reviewedAt: "2026-11-29 09:42", reviewResult: "驳回", rejectionReason: "口播与画面步骤不一致" },
+  { videoId: "VID-AIGC-1004", title: "三年级科学：自制小火山", projectId: "AIGC-P-001", projectName: "小学科学实验批量生产", pipelineId: "LINE-SCI-01", pipelineName: "科学启蒙产线", pipelineOwner: "陈妍", taskId: "TASK-2402", owner: "王然", creatorId: "UP-1034", creatorName: "大象叔叔", submittedAt: "2026-11-27", reviewedAt: "2026-11-28 16:10", reviewResult: "通过", rejectionReason: "—" },
+  { videoId: "VID-AIGC-1005", title: "情绪管理：我为什么会生气", projectId: "AIGC-P-002", projectName: "儿童情绪陪伴内容", pipelineId: "LINE-GROW-02", pipelineName: "成长心理产线", pipelineOwner: "赵一宁", taskId: "TASK-2410", owner: "林晓", creatorId: "UP-1021", creatorName: "周老师的奇妙课", submittedAt: "2026-12-02", reviewedAt: "2026-12-02 14:20", reviewResult: "通过", rejectionReason: "—" },
+  { videoId: "VID-AIGC-1006", title: "情绪管理：和朋友吵架后怎么办", projectId: "AIGC-P-002", projectName: "儿童情绪陪伴内容", pipelineId: "LINE-GROW-02", pipelineName: "成长心理产线", pipelineOwner: "赵一宁", taskId: "TASK-2410", owner: "林晓", creatorId: "UP-1008", creatorName: "林间心理屋", submittedAt: "2026-11-30", reviewedAt: "2026-12-01 15:12", reviewResult: "驳回", rejectionReason: "结尾缺少风险提示" },
+  { videoId: "VID-AIGC-1007", title: "情绪管理：给难过的自己写一封信", projectId: "AIGC-P-002", projectName: "儿童情绪陪伴内容", pipelineId: "LINE-GROW-02", pipelineName: "成长心理产线", pipelineOwner: "赵一宁", taskId: "TASK-2411", owner: "林晓", creatorId: "UP-1008", creatorName: "林间心理屋", submittedAt: "2026-11-26", reviewedAt: "—", reviewResult: "待审核", rejectionReason: "—" },
+  { videoId: "VID-AIGC-1008", title: "中国传统节日：元宵节的来历", projectId: "AIGC-P-003", projectName: "人文故事节日专题", pipelineId: "LINE-HUM-03", pipelineName: "人文故事产线", pipelineOwner: "沈知行", taskId: "TASK-2422", owner: "沈知行", creatorId: "UP-1024", creatorName: "朵朵讲故事", submittedAt: "2026-11-25", reviewedAt: "2026-11-26 09:30", reviewResult: "通过", rejectionReason: "—" },
+  { videoId: "VID-AIGC-1009", title: "中国传统节日：端午节的习俗", projectId: "AIGC-P-003", projectName: "人文故事节日专题", pipelineId: "LINE-HUM-03", pipelineName: "人文故事产线", pipelineOwner: "沈知行", taskId: "TASK-2422", owner: "沈知行", creatorId: "UP-1024", creatorName: "朵朵讲故事", submittedAt: "2026-11-23", reviewedAt: "2026-11-24 11:18", reviewResult: "通过", rejectionReason: "—" },
+  { videoId: "VID-AIGC-1010", title: "中国传统节日：重阳节敬老", projectId: "AIGC-P-003", projectName: "人文故事节日专题", pipelineId: "LINE-HUM-03", pipelineName: "人文故事产线", pipelineOwner: "沈知行", taskId: "TASK-2423", owner: "沈知行", creatorId: "UP-1034", creatorName: "大象叔叔", submittedAt: "2026-11-21", reviewedAt: "—", reviewResult: "待审核", rejectionReason: "—" },
+  { videoId: "VID-AIGC-1011", title: "AI写作：把一个想法变成故事", projectId: "AIGC-P-004", projectName: "创意表达入门专题", pipelineId: "LINE-CRE-04", pipelineName: "创意表达产线", pipelineOwner: "韩梅", taskId: "TASK-2430", owner: "韩梅", creatorId: "UP-1031", creatorName: "墨水工作室", submittedAt: "2026-11-20", reviewedAt: "2026-11-21 10:05", reviewResult: "驳回", rejectionReason: "示例素材存在版权风险" },
+  { videoId: "VID-AIGC-1012", title: "AI写作：三幕结构怎么用", projectId: "AIGC-P-004", projectName: "创意表达入门专题", pipelineId: "LINE-CRE-04", pipelineName: "创意表达产线", pipelineOwner: "韩梅", taskId: "TASK-2430", owner: "韩梅", creatorId: "UP-1031", creatorName: "墨水工作室", submittedAt: "2026-11-18", reviewedAt: "—", reviewResult: "待审核", rejectionReason: "—" }
+];
+
 creatorObservationRows.forEach((row, index) => Object.assign(row, authorMetricSeed[index]));
 workObservationRows.forEach((row, index) => Object.assign(row, workMetricSeed[index]));
 
@@ -129,6 +144,8 @@ const state = {
 const routeMeta = {
   dashboard: { title: "工作台", crumb: "总览", description: "今天的运营工作，从这里开始。" },
   collections: { title: "合集管理", crumb: "视频管理 / 合集管理", description: "管理平台上架合集，查看内容表现并配置产品曝光。" },
+  "aigc-analysis": { title: "数据分析", crumb: "AIGC量产管理 / 数据分析", description: "从产线、博主和作品多个维度分析审核通过率，定位生产质量问题。" },
+  "aigc-videos": { title: "视频管理", crumb: "AIGC量产管理 / 视频管理", description: "查看 AIGC 量产视频的审核状态、归属项目和责任人。" },
   "micro-course": { title: "微课 Tab 运营", crumb: "产品运营 / 微课 Tab 运营", description: "用好每一个精选资源位，让好内容被更多用户看见。" },
   "creator-income": { title: "创作者收入", crumb: "创作者运营 / 创作者收入", description: "按创作者和周期查看收入分成与账号状态，及时掌握资金流向。" },
   "creator-incentives": { title: "分成与激励", crumb: "创作者运营 / 分成与激励", description: "配置作者分成比例、临时加成和可叠加的激励任务。" },
@@ -202,6 +219,8 @@ function parseHashRoute() {
 function defaultFilters(route) {
   if (route === "collections") return { collectionStatus: "on", collectionPeriod: "30" };
   if (route === "micro-course") return { microStatus: "on" };
+  if (route === "aigc-analysis") return { aigcView: "pipeline", aigcPeriod: "30", aigcKeyword: "", aigcResult: "" };
+  if (route === "aigc-videos") return { aigcVideoKeyword: "", aigcVideoResult: "" };
   if (route === "creator-income") return { incomeView: "authors", incomeMonth: "2026-10", incomeContract: "", incomeBank: "", incomeBdOwner: "", incomeTrendRange: "30" };
   if (route === "creator-workboard") return { workboardView: "authors", workboardAuthorPotential: "", workboardWorkPotential: "" };
   return {};
@@ -214,6 +233,8 @@ function render() {
   const views = {
     dashboard: renderDashboard,
     collections: renderCollections,
+    "aigc-analysis": renderAigcAnalysis,
+    "aigc-videos": renderAigcVideos,
     "micro-course": renderMicroCourse,
     "creator-income": renderCreatorIncome,
     "creator-incentives": renderCreatorIncentives,
@@ -296,6 +317,64 @@ function renderCollections() {
   const filter = `<div class="card filter-card"><div class="filter-row"><span class="filter-label">快速筛选</span><div class="field-wrap"><span class="search-icon">⌕</span><input class="field search" data-filter="collectionKeyword" value="${escapeHtml(state.filters.collectionKeyword || "")}" placeholder="搜索合集 ID / 标题" /></div><input class="field" data-filter="collectionAuthor" value="${escapeHtml(state.filters.collectionAuthor || "")}" placeholder="作者 / 作者 ID" style="width:145px" /><select class="field select-field" data-filter="collectionPeriod"><option value="7" ${state.filters.collectionPeriod === "7" ? "selected" : ""}>近 7 天</option><option value="30" ${state.filters.collectionPeriod === "30" || !state.filters.collectionPeriod ? "selected" : ""}>近 30 天</option><option value="90" ${state.filters.collectionPeriod === "90" ? "selected" : ""}>近 90 天</option><option value="all" ${state.filters.collectionPeriod === "all" ? "selected" : ""}>全部时间</option></select><select class="field select-field" data-filter="collectionSource"><option value="">全部来源</option><option value="PGC" ${state.filters.collectionSource === "PGC" ? "selected" : ""}>PGC</option><option value="UGC" ${state.filters.collectionSource === "UGC" ? "selected" : ""}>UGC</option></select><select class="field select-field" data-filter="collectionPaid"><option value="">付费属性</option><option value="true" ${state.filters.collectionPaid === "true" ? "selected" : ""}>含付费</option><option value="false" ${state.filters.collectionPaid === "false" ? "selected" : ""}>免费</option></select><select class="field select-field" data-filter="collectionStatus"><option value="">全部状态</option><option value="on" ${state.filters.collectionStatus === "on" ? "selected" : ""}>已上架</option><option value="off" ${state.filters.collectionStatus === "off" ? "selected" : ""}>已下架</option></select><span class="filter-spacer"></span><button class="btn btn-small" data-action="clear-filters">清空筛选</button></div></div>`;
   const rows = filtered.map((item) => { const metrics = metricsForPeriod(item); const micro = microCourseItems.find((microItem) => microItem.collectionId === item.id && microItem.status === "on"); return `<tr><td><span class="link-id" data-action="view-collection" data-id="${item.id}">${item.id}</span></td><td><div class="title-cell"><div class="cover ${item.coverClass}">${escapeHtml(item.cover)}</div><div><strong>${escapeHtml(item.title)}</strong></div></div></td><td><div class="author-cell"><strong>${escapeHtml(item.author)}</strong><span>${escapeHtml(item.authorId)}</span></div></td><td><span class="source-tag ${item.source === "PGC" ? "source-pgc" : "source-ugc"}">${item.source}</span></td><td>${item.paid ? '<span class="type-tag paid">含付费</span>' : '<span class="type-tag free">免费</span>'}</td><td class="mono">${item.episodes} 集</td><td class="mono">${formatNumber(metrics.plays)}</td><td class="mono">${metrics.completion}%</td><td class="mono">${formatMoney(metrics.revenue)}</td><td>${statusTag(item.status)}</td><td class="muted">${item.updated.slice(5)}</td><td class="action-col"><div class="row-actions"><button class="btn-text" data-action="view-collection" data-id="${item.id}">查看详情</button><button class="btn-text ${micro ? "is-added" : ""}" data-action="toggle-micro" data-id="${item.id}">${micro ? "已加微课" : "加微课"}</button>${item.status === "on" ? `<button class="btn-text danger" data-action="off-collection" data-id="${item.id}">下架</button>` : `<button class="btn-text" data-action="republish-collection" data-id="${item.id}">重新上架</button>`}</div></td></tr>`; }).join("");
   return `${pageHead("视频管理", "合集管理", "所有上架合集的内容、数据和产品曝光管理。", `<button class="btn" data-action="export-collections">↓ 导出列表</button>`)}<div class="metric-grid">${metricCard("合集总数", collections.length, "本周新增 3 个", "▤")}${metricCard("已上架", onShelf, `占比 ${Math.round(onShelf / collections.length * 100)}%`, "✓")}${metricCard("含付费内容", paid, "收入贡献 82%", "¥")}${metricCard("微课 Tab 中", micro, "资源位使用率 80%", "◈")}</div>${filter}<div class="card table-card"><div class="table-head"><div><span class="table-title">合集列表</span><span class="table-caption">共 ${filtered.length} 个结果</span></div><div class="table-actions"><span class="sortable-hint">默认按更新时间倒序</span></div></div><div class="table-wrap">${filtered.length ? `<table><thead><tr><th>合集 ID</th><th>合集信息</th><th>作者</th><th>来源</th><th>付费</th><th>剧集数</th><th>播放量</th><th>完播率</th><th>累计收入</th><th>状态</th><th>更新时间</th><th class="action-col">操作</th></tr></thead><tbody>${rows}</tbody></table>` : emptyState("没有找到符合条件的合集", "试试清空筛选或换一个关键词")}</div></div>`;
+}
+
+const aigcAnchorDate = new Date("2026-12-04T23:59:59");
+const aigcResultTag = (result) => `<span class="aigc-result aigc-result-${result === "通过" ? "pass" : result === "驳回" ? "reject" : "pending"}">${escapeHtml(result)}</span>`;
+const aigcDateInPeriod = (date, period) => {
+  if (!period || period === "all") return true;
+  const days = Number(period);
+  const submitted = new Date(`${date}T23:59:59`);
+  return (aigcAnchorDate - submitted) / 86400000 < days;
+};
+function aigcFilteredRows(period, keyword, result) {
+  const normalized = String(keyword || "").trim().toLowerCase();
+  return aigcVideoRows.filter((row) => aigcDateInPeriod(row.submittedAt, period) && (!result || row.reviewResult === result) && (!normalized || [row.videoId, row.title, row.projectId, row.projectName, row.pipelineId, row.pipelineName, row.taskId, row.owner, row.creatorId, row.creatorName].some((value) => value.toLowerCase().includes(normalized))));
+}
+function aigcGroupRows(rows, dimension) {
+  const groups = new Map();
+  rows.forEach((row) => {
+    const key = dimension === "blogger" ? row.creatorId : row.projectId;
+    if (!groups.has(key)) groups.set(key, { key, name: dimension === "blogger" ? row.creatorName : row.projectName, id: dimension === "blogger" ? row.creatorId : row.projectId, owner: dimension === "blogger" ? row.owner : row.pipelineOwner, pipelines: new Set(), rows: [] });
+    const group = groups.get(key);
+    group.rows.push(row);
+    group.pipelines.add(row.pipelineName);
+  });
+  return [...groups.values()].map((group) => {
+    const submitted = group.rows.length;
+    const reviewed = group.rows.filter((row) => row.reviewResult !== "待审核").length;
+    const approved = group.rows.filter((row) => row.reviewResult === "通过").length;
+    const rejected = group.rows.filter((row) => row.reviewResult === "驳回").length;
+    return { ...group, submitted, reviewed, approved, rejected, pending: submitted - reviewed, passRate: reviewed ? approved / reviewed * 100 : 0, completionRate: submitted ? reviewed / submitted * 100 : 0 };
+  });
+}
+function aigcWorkListRows(rows) {
+  return rows.map((row) => `<tr><td><button class="link-id" data-action="view-aigc-video" data-video-id="${escapeHtml(row.videoId)}">${escapeHtml(row.videoId)}</button></td><td><strong>${escapeHtml(row.title)}</strong></td><td>${escapeHtml(row.projectName)}<span class="table-subtext">${escapeHtml(row.projectId)}</span></td><td>${escapeHtml(row.pipelineName)}<span class="table-subtext">${escapeHtml(row.pipelineId)}</span></td><td>${escapeHtml(row.taskId)}</td><td>${escapeHtml(row.owner)}</td><td>${escapeHtml(row.creatorName)}</td><td>${aigcResultTag(row.reviewResult)}</td><td class="muted">${escapeHtml(row.rejectionReason)}</td><td class="muted">${escapeHtml(row.submittedAt)}</td><td class="action-col"><button class="btn-text" data-action="view-aigc-video" data-video-id="${escapeHtml(row.videoId)}">查看详情</button></td></tr>`).join("");
+}
+function renderAigcAnalysis() {
+  const view = state.filters.aigcView || "pipeline";
+  const period = state.filters.aigcPeriod || "30";
+  const rows = aigcFilteredRows(period, state.filters.aigcKeyword, state.filters.aigcResult);
+  const submitted = rows.length;
+  const reviewed = rows.filter((row) => row.reviewResult !== "待审核").length;
+  const approved = rows.filter((row) => row.reviewResult === "通过").length;
+  const rejected = rows.filter((row) => row.reviewResult === "驳回").length;
+  const passRate = reviewed ? (approved / reviewed * 100).toFixed(1) : "0.0";
+  const completionRate = submitted ? (reviewed / submitted * 100).toFixed(1) : "0.0";
+  const reasonCounts = rows.filter((row) => row.reviewResult === "驳回").reduce((counts, row) => { counts[row.rejectionReason] = (counts[row.rejectionReason] || 0) + 1; return counts; }, {});
+  const topReason = Object.entries(reasonCounts).sort((a, b) => b[1] - a[1])[0];
+  const tabs = [{ key: "pipeline", label: "产线" }, { key: "blogger", label: "博主" }, { key: "work", label: "作品" }].map((tab) => `<button class="observe-tab ${view === tab.key ? "active" : ""}" data-action="set-aigc-view" data-view="${tab.key}">${tab.label}</button>`).join("");
+  const pipelineRows = aigcGroupRows(rows, "pipeline").map((group) => `<tr><td><button class="link-id" data-action="view-aigc-group" data-group-type="pipeline" data-group-id="${escapeHtml(group.id)}">${escapeHtml(group.id)}</button></td><td><strong>${escapeHtml(group.name)}</strong><span class="table-subtext">${escapeHtml(group.rows[0].pipelineId)} · ${escapeHtml(group.rows[0].pipelineName)}</span></td><td>${escapeHtml(group.owner)}</td><td class="mono">${group.submitted}</td><td class="mono">${group.reviewed}</td><td class="mono strong">${group.approved}</td><td class="mono">${group.rejected}</td><td class="mono">${group.pending}</td><td class="mono ${group.passRate < 70 ? "metric-alert-red" : "metric-alert-green"}">${group.passRate.toFixed(1)}%</td><td class="mono">${group.completionRate.toFixed(1)}%</td><td class="action-col"><button class="btn-text" data-action="view-aigc-group" data-group-type="pipeline" data-group-id="${escapeHtml(group.id)}">查看作品清单</button></td></tr>`).join("");
+  const bloggerRows = aigcGroupRows(rows, "blogger").map((group) => `<tr><td>${escapeHtml(group.id)}</td><td><button class="creator-link" data-action="view-aigc-group" data-group-type="blogger" data-group-id="${escapeHtml(group.id)}">${escapeHtml(group.name)}</button></td><td>${escapeHtml([...group.pipelines].join("、"))}</td><td class="mono">${group.submitted}</td><td class="mono">${group.reviewed}</td><td class="mono strong">${group.approved}</td><td class="mono">${group.rejected}</td><td class="mono">${group.pending}</td><td class="mono ${group.passRate < 70 ? "metric-alert-red" : "metric-alert-green"}">${group.passRate.toFixed(1)}%</td><td class="mono">${group.completionRate.toFixed(1)}%</td><td class="action-col"><button class="btn-text" data-action="view-aigc-group" data-group-type="blogger" data-group-id="${escapeHtml(group.id)}">查看作品清单</button></td></tr>`).join("");
+  const workRows = aigcWorkListRows(rows);
+  const table = view === "pipeline" ? `<table class="aigc-table"><thead><tr><th>项目 ID</th><th>项目名称</th><th>产线负责人</th><th>提交审核数量</th><th>已审核数量</th><th>审核通过数量</th><th>审核驳回数量</th><th>待审核数量</th><th>整体审核通过率</th><th>审核完成率</th><th class="action-col">操作</th></tr></thead><tbody>${pipelineRows || `<tr><td colspan="11">${emptyState("暂无产线数据", "调整时间或筛选条件试试")}</td></tr>`}</tbody></table>` : view === "blogger" ? `<table class="aigc-table"><thead><tr><th>博主 ID</th><th>博主</th><th>关联产线</th><th>提交审核数量</th><th>已审核数量</th><th>审核通过数量</th><th>审核驳回数量</th><th>待审核数量</th><th>整体审核通过率</th><th>审核完成率</th><th class="action-col">操作</th></tr></thead><tbody>${bloggerRows || `<tr><td colspan="11">${emptyState("暂无博主数据", "调整时间或筛选条件试试")}</td></tr>`}</tbody></table>` : `<table class="aigc-table"><thead><tr><th>视频 ID</th><th>标题</th><th>项目</th><th>产线</th><th>任务 ID</th><th>责任人</th><th>博主</th><th>审核结果</th><th>驳回理由</th><th>提交日期</th><th class="action-col">操作</th></tr></thead><tbody>${workRows || `<tr><td colspan="11">${emptyState("暂无作品数据", "调整时间或筛选条件试试")}</td></tr>`}</tbody></table>`;
+  return `${pageHead("AIGC量产管理", "数据分析", "从产线、博主和作品多个维度分析审核通过率，定位问题并辅助调整后续生产方向。", `<button class="btn btn-primary" data-action="export-aigc-analysis">↓ 导出明细</button>`)}<div class="metric-grid"><div class="metric-card"><div class="metric-label">提交审核数量</div><div class="metric-value">${formatNumber(submitted)}</div><div class="metric-trend">当前时间范围</div><div class="metric-icon">▤</div></div><div class="metric-card"><div class="metric-label">整体通过率</div><div class="metric-value">${passRate}<small>%</small></div><div class="metric-trend ${Number(passRate) < 70 ? "metric-alert-red" : ""}">已审核作品口径</div><div class="metric-icon">✓</div></div><div class="metric-card"><div class="metric-label">审核完成率</div><div class="metric-value">${completionRate}<small>%</small></div><div class="metric-trend">已审核 / 提交</div><div class="metric-icon">◷</div></div><div class="metric-card"><div class="metric-label">主要驳回理由</div><div class="metric-value aigc-reason-value">${escapeHtml(topReason ? topReason[0] : "暂无")}</div><div class="metric-trend">${topReason ? `${topReason[1]} 个作品` : "当前无驳回"}</div><div class="metric-icon">!</div></div></div><div class="card filter-card"><div class="filter-row"><span class="filter-label">审核分析</span><select class="field select-field" data-filter="aigcPeriod"><option value="7" ${period === "7" ? "selected" : ""}>近 7 天</option><option value="30" ${period === "30" ? "selected" : ""}>近 30 天</option><option value="90" ${period === "90" ? "selected" : ""}>近 90 天</option><option value="all" ${period === "all" ? "selected" : ""}>全部时间</option></select><div class="field-wrap"><span class="search-icon">⌕</span><input class="field search" data-filter="aigcKeyword" value="${escapeHtml(state.filters.aigcKeyword || "")}" placeholder="搜索项目 / 产线 / 博主 / 视频" /></div><select class="field select-field" data-filter="aigcResult"><option value="">全部审核结果</option><option value="通过" ${state.filters.aigcResult === "通过" ? "selected" : ""}>通过</option><option value="驳回" ${state.filters.aigcResult === "驳回" ? "selected" : ""}>驳回</option><option value="待审核" ${state.filters.aigcResult === "待审核" ? "selected" : ""}>待审核</option></select><span class="filter-spacer"></span><button class="btn btn-small" data-action="clear-filters">清空筛选</button></div></div><div class="card aigc-analysis-card"><div class="table-head observation-head"><div><span class="table-title">审核通过率分析</span><span class="table-caption">按不同维度定位审核瓶颈，点击分组可下钻至作品清单</span></div><div class="observe-tabs">${tabs}</div></div><div class="aigc-analysis-note"><span>数据范围：${period === "all" ? "全部时间" : `近 ${period} 天`}</span><span>通过率 = 审核通过数量 / 已审核数量</span><span>完成率 = 已审核数量 / 提交审核数量</span></div><div class="table-wrap">${table}</div></div>`;
+}
+function renderAigcVideos() {
+  const keyword = (state.filters.aigcVideoKeyword || "").trim().toLowerCase();
+  const result = state.filters.aigcVideoResult || "";
+  const rows = aigcVideoRows.filter((row) => (!result || row.reviewResult === result) && (!keyword || [row.videoId, row.title, row.projectName, row.pipelineName, row.taskId, row.owner, row.creatorName].some((value) => value.toLowerCase().includes(keyword))));
+  return `${pageHead("AIGC量产管理", "视频管理", "查看量产视频的归属项目、责任人和审核结果，支持进入作品详情。", `<a class="btn" href="#/aigc-analysis">去数据分析</a>`)}<div class="metric-grid"><div class="metric-card"><div class="metric-label">视频总数</div><div class="metric-value">${aigcVideoRows.length}</div><div class="metric-trend">当前 Mock 数据</div><div class="metric-icon">▤</div></div><div class="metric-card"><div class="metric-label">已通过</div><div class="metric-value">${aigcVideoRows.filter((row) => row.reviewResult === "通过").length}</div><div class="metric-trend">可进入后续生产</div><div class="metric-icon">✓</div></div><div class="metric-card"><div class="metric-label">待审核</div><div class="metric-value">${aigcVideoRows.filter((row) => row.reviewResult === "待审核").length}</div><div class="metric-trend">需要审核队列处理</div><div class="metric-icon">◷</div></div><div class="metric-card"><div class="metric-label">已驳回</div><div class="metric-value">${aigcVideoRows.filter((row) => row.reviewResult === "驳回").length}</div><div class="metric-trend metric-alert-red">重点关注驳回理由</div><div class="metric-icon">!</div></div></div><div class="card filter-card"><div class="filter-row"><span class="filter-label">视频筛选</span><div class="field-wrap"><span class="search-icon">⌕</span><input class="field search" data-filter="aigcVideoKeyword" value="${escapeHtml(state.filters.aigcVideoKeyword || "")}" placeholder="搜索视频 / 项目 / 责任人" /></div><select class="field select-field" data-filter="aigcVideoResult"><option value="">全部审核结果</option><option value="通过" ${result === "通过" ? "selected" : ""}>通过</option><option value="驳回" ${result === "驳回" ? "selected" : ""}>驳回</option><option value="待审核" ${result === "待审核" ? "selected" : ""}>待审核</option></select><span class="filter-spacer"></span><button class="btn btn-small" data-action="clear-filters">清空筛选</button></div></div><div class="card table-card"><div class="table-head"><div><span class="table-title">AIGC 视频列表</span><span class="table-caption">共 ${rows.length} 条</span></div></div><div class="table-wrap"><table class="aigc-table"><thead><tr><th>视频 ID</th><th>标题</th><th>项目</th><th>产线</th><th>任务 ID</th><th>责任人</th><th>博主</th><th>审核结果</th><th>驳回理由</th><th>提交日期</th><th class="action-col">操作</th></tr></thead><tbody>${aigcWorkListRows(rows) || `<tr><td colspan="11">${emptyState("暂无视频", "换一个关键词或清空筛选试试")}</td></tr>`}</tbody></table></div></div>`;
 }
 
 function renderMicroCourse() {
@@ -670,6 +749,9 @@ function handleClick(event) {
   if (action === "clear-filters") { state.filters = {}; render(); return; }
   if (action === "set-income-view") { state.filters.incomeView = target.dataset.view || "authors"; render(); return; }
   if (action === "set-workboard-view") { state.filters.workboardView = target.dataset.view || "authors"; render(); return; }
+  if (action === "set-aigc-view") { state.filters.aigcView = target.dataset.view || "pipeline"; render(); return; }
+  if (action === "view-aigc-group") { openAigcGroupDrawer(target.dataset.groupType, target.dataset.groupId); return; }
+  if (action === "view-aigc-video") { openAigcVideoDrawer(target.dataset.videoId); return; }
   if (action === "sort-income") {
     const key = target.dataset.sortKey;
     if (!["collections", "gross"].includes(key)) return;
@@ -753,6 +835,12 @@ function handleClick(event) {
     toast("看板明细已导出");
     return;
   }
+  if (action === "export-aigc-analysis") {
+    const rows = aigcFilteredRows(state.filters.aigcPeriod || "30", state.filters.aigcKeyword, state.filters.aigcResult).map((row) => ({ videoId: row.videoId, title: row.title, projectId: row.projectId, projectName: row.projectName, pipelineId: row.pipelineId, pipelineName: row.pipelineName, taskId: row.taskId, owner: row.owner, creatorName: row.creatorName, reviewResult: row.reviewResult, rejectionReason: row.rejectionReason, submittedAt: row.submittedAt }));
+    downloadCsv("aigc-review-analysis.csv", rows, ["视频 ID", "标题", "项目 ID", "项目名称", "产线 ID", "产线名称", "任务 ID", "责任人", "博主", "审核结果", "驳回理由", "提交日期"]);
+    toast("AIGC 审核分析明细已导出");
+    return;
+  }
   if (action === "off-collection") { const item = collectionById(target.dataset.id); confirmAction("确认下架合集？", `下架后「${item.title}」将不再对用户展示，但历史播放和收入数据会保留。`, () => { item.status = "off"; render(); toast("合集已下架"); }); return; }
   if (action === "republish-collection") { const item = collectionById(target.dataset.id); confirmAction("确认重新上架合集？", `上架后「${item.title}」会恢复对用户展示。`, () => { item.status = "on"; render(); toast("合集已重新上架"); }); return; }
   if (action === "remove-micro") { const micro = microCourseItems.find((entry) => entry.collectionId === target.dataset.id); const item = collectionById(target.dataset.id); confirmAction("确认移出微课？", `移出后「${item.title}」会从微课 Tab 资源位移除，但合集本身仍保持当前状态。`, () => { micro.status = "off"; render(); toast("已移出微课"); }); return; }
@@ -812,6 +900,29 @@ function openVideoModal(collectionId, episodeIndex) {
   if (!item || !episode) return;
   $("#modal-wrap").innerHTML = `<div class="modal video-modal"><div class="modal-head"><div><h2>${escapeHtml(episode.title)}</h2><p>${escapeHtml(item.title)} · 第 ${activeEpisodes(item).findIndex((entry) => entry.index === episodeIndex) + 1} 集 · ${escapeHtml(episode.videoId)}</p></div><button class="close-btn" data-action="close-modal">×</button></div><div class="video-body"><video controls autoplay muted playsinline poster="" src="video-preview.mp4"><span>当前浏览器不支持视频播放</span></video><div class="video-caption"><span>播放预览 · ${episode.duration}</span><span>近30天播放量 ${formatNumber(episode.plays30)} 次</span></div></div></div>`;
   $("#modal-wrap").classList.remove("hidden");
+}
+
+function openAigcGroupDrawer(groupType, groupId) {
+  const rows = aigcVideoRows.filter((row) => groupType === "blogger" ? row.creatorId === groupId : row.projectId === groupId);
+  if (!rows.length) return;
+  const first = rows[0];
+  const title = groupType === "blogger" ? first.creatorName : first.projectName;
+  const reviewed = rows.filter((row) => row.reviewResult !== "待审核").length;
+  const approved = rows.filter((row) => row.reviewResult === "通过").length;
+  const rejected = rows.filter((row) => row.reviewResult === "驳回").length;
+  const passRate = reviewed ? (approved / reviewed * 100).toFixed(1) : "0.0";
+  const completionRate = rows.length ? (reviewed / rows.length * 100).toFixed(1) : "0.0";
+  $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>${escapeHtml(title)} · 作品清单</h2><p>${escapeHtml(groupId)} · 共 ${rows.length} 个作品</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body"><div class="detail-grid"><div class="detail-metric"><span>提交审核</span><strong>${rows.length}</strong></div><div class="detail-metric"><span>审核通过</span><strong>${approved}</strong></div><div class="detail-metric"><span>整体通过率</span><strong>${passRate}%</strong></div><div class="detail-metric"><span>审核完成率</span><strong>${completionRate}%</strong></div></div><div class="detail-section"><div class="detail-section-head"><h4>审核作品清单</h4><span class="muted">通过 ${approved} · 驳回 ${rejected} · 待审核 ${rows.length - reviewed}</span></div><div class="table-wrap aigc-drawer-table"><table class="aigc-table"><thead><tr><th>视频 ID</th><th>标题</th><th>任务 ID</th><th>责任人</th><th>审核结果</th><th>驳回理由</th><th>操作</th></tr></thead><tbody>${rows.map((row) => `<tr><td><button class="link-id" data-action="view-aigc-video" data-video-id="${escapeHtml(row.videoId)}">${escapeHtml(row.videoId)}</button></td><td>${escapeHtml(row.title)}</td><td>${escapeHtml(row.taskId)}</td><td>${escapeHtml(row.owner)}</td><td>${aigcResultTag(row.reviewResult)}</td><td class="muted">${escapeHtml(row.rejectionReason)}</td><td><button class="btn-text" data-action="view-aigc-video" data-video-id="${escapeHtml(row.videoId)}">查看详情</button></td></tr>`).join("")}</tbody></table></div></div></div>`;
+  $("#overlay").classList.remove("hidden");
+  $("#drawer").classList.remove("hidden");
+}
+
+function openAigcVideoDrawer(videoId) {
+  const row = aigcVideoRows.find((item) => item.videoId === videoId);
+  if (!row) return;
+  $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>作品审核详情</h2><p>${escapeHtml(row.videoId)} · ${escapeHtml(row.submittedAt)}</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body"><div class="detail-hero"><div class="cover cover-3">AI</div><div><h3>${escapeHtml(row.title)}</h3><p>${escapeHtml(row.creatorName)} · ${escapeHtml(row.projectName)}</p><div class="tag-row">${aigcResultTag(row.reviewResult)}<span class="type-tag source-pgc">${escapeHtml(row.pipelineName)}</span></div></div></div><div class="detail-section"><div class="detail-section-head"><h4>基础信息</h4></div><div class="aigc-detail-grid"><div><span>视频 ID</span><strong>${escapeHtml(row.videoId)}</strong></div><div><span>项目 ID</span><strong>${escapeHtml(row.projectId)}</strong></div><div><span>产线 ID</span><strong>${escapeHtml(row.pipelineId)}</strong></div><div><span>任务 ID</span><strong>${escapeHtml(row.taskId)}</strong></div><div><span>产线负责人</span><strong>${escapeHtml(row.pipelineOwner)}</strong></div><div><span>责任人</span><strong>${escapeHtml(row.owner)}</strong></div><div><span>博主</span><strong>${escapeHtml(row.creatorName)}</strong></div><div><span>提交时间</span><strong>${escapeHtml(row.submittedAt)}</strong></div></div></div><div class="detail-section"><div class="detail-section-head"><h4>审核结果</h4></div><div class="aigc-review-result"><span>当前状态</span>${aigcResultTag(row.reviewResult)}<span>审核时间</span><strong>${escapeHtml(row.reviewedAt)}</strong></div><div class="aigc-rejection-box ${row.reviewResult === "驳回" ? "is-rejected" : ""}"><span>驳回理由</span><strong>${escapeHtml(row.rejectionReason)}</strong></div></div></div>`;
+  $("#overlay").classList.remove("hidden");
+  $("#drawer").classList.remove("hidden");
 }
 
 function openCreatorIncomeDrawer(authorId) {
