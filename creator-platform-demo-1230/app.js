@@ -41,32 +41,12 @@ const trendData = {
 metricData.today = { label: '今日', overall: { plays: 3260, likes: 198, comments: 31, shares: 46, complete: 89.8, income: 0 }, works: { 1: { plays: 1420, likes: 92, shares: 18, comments: 14, complete: 91.2, income: 0 }, 2: { plays: 1060, likes: 64, shares: 17, comments: 10, complete: 87.1, income: 0 }, 3: { plays: 780, likes: 42, shares: 11, comments: 7, complete: 89.4, income: 0 } } };
 trendData.today = [{ day: '今日', plays: 3260, income: 0 }];
 
-const incentivePolicy = {
-  baseConversionRate: 25,
-  baseWatchRate: 25,
-  conversionBonus: 5,
-  watchBonus: 3,
-  effectiveFrom: '2026-12-01',
-  effectiveTo: '2026-12-31',
-  policyName: '12 月创作者专属增长方案'
-};
-
-const incentiveTasks = [
-  { title: '12 月付费内容增长任务', detail: '退款后有效付费 GMV 达到 ¥10,000', metric: 'money', progress: 7860, target: 10000, reward: 800, status: '进行中', tone: 'blue' },
-  { title: '高质量连播任务', detail: '付费视频 80% 完播率达到 65%', metric: 'percent', progress: 61.7, target: 65, reward: 500, status: '进行中', tone: 'blue' }
-];
-
-const revenueBreakdowns = {
-  1: { attributedGmv: 4280, conversionRate: 30, conversionShare: 1284, dailyGmv: 6120, watchShareRate: 28, watchTimeRatio: 0.36, watchShare: 616.90, bonus: 186.40, taskReward: 420, refund: 36, total: 2471.30 },
-  2: { attributedGmv: 2860, conversionRate: 30, conversionShare: 858, dailyGmv: 4380, watchShareRate: 28, watchTimeRatio: 0.29, watchShare: 355.54, bonus: 112.80, taskReward: 260, refund: 24, total: 1562.34 },
-  3: { attributedGmv: 980, conversionRate: 30, conversionShare: 294, dailyGmv: 1960, watchShareRate: 28, watchTimeRatio: 0.18, watchShare: 98.78, bonus: 32.40, taskReward: 120, refund: 12, total: 533.18 }
-};
-
 const initialState = {
   authenticated: false,
-  authForm: { phone: '', code: '', agreed: false },
+  authForm: { phone: '', code: '', password: '', agreed: false },
+  authMode: 'code',
   codeSent: false,
-  creator: { name: '小王的科学大厅', appName: '小王的科学大厅', phone: '13812345678', contractPhone: '13812345678', verified: false, idStatus: 'unverified', isMinor: false, employee: false, workId: '', identity: null, bank: null, enterprise: null, platformRegistered: false, contractStatus: 'unsigned', payee: '微信 · 小王' },
+  creator: { name: '小王的科学大厅', appName: '小王的科学大厅', phone: '13812345678', loginPassword: '123456', contractPhone: '13812345678', avatar: '', avatarFileName: '', avatarReviewStatus: '', avatarLastChangedAt: null, nicknameReviewStatus: '', nicknameLastChangedAt: null, verified: false, idStatus: 'unverified', isMinor: false, employee: false, workId: '', identity: null, bank: null, enterprise: null, platformRegistered: false, contractStatus: 'unsigned', payee: '微信 · 小王' },
   managedWorks: [
     { id: 'video-1', title: '为什么鸟能飞起来？', cover: 'orange', coverFileName: 'bird-flight-cover.jpg', videoFileName: 'bird-flight.mp4', createdAt: '2026-11-11T15:19:00', reviewStatus: '审核通过', status: '已上架', knowledgePath: ['科学', '自然科学', '物理', '力与运动'], knowledgeTags: ['空气动力学', '动物科学'], topicTags: ['鸟类', '飞行'], visualTags: ['动画讲解', '实验演示'], stats: { plays: 223, likes: 18, comments: 2, danmaku: 5 }, comments: [{ id: 'comment-1', user: '小小观察员', text: '讲得很清楚，终于理解鸟为什么能飞了！', reply: '' }, { id: 'comment-2', user: '科学小博士', text: '可以再讲讲翅膀的形状吗？', reply: '' }], pinned: false },
     { id: 'video-2', title: '为什么月亮有时候圆有时候不圆？', cover: 'blue', coverFileName: 'moon-cover.jpg', videoFileName: 'moon-phase.mp4', createdAt: '2026-11-10T19:15:00', reviewStatus: '审核中', status: '审核中', knowledgePath: ['科学', '自然科学', '天文学', '月相'], knowledgeTags: ['天文', '月相'], topicTags: ['月亮', '自然观察'], visualTags: ['实拍', '图文讲解'], stats: { plays: 274, likes: 8, comments: 1, danmaku: 3 }, comments: [{ id: 'comment-3', user: '月亮观察员', text: '月相变化的周期是多少？', reply: '' }], pinned: false },
@@ -77,7 +57,9 @@ const initialState = {
     { id: 'video-7', title: '月亮为什么会发光？', cover: 'blue', coverFileName: 'moonlight-cover.jpg', videoFileName: 'moonlight.mp4', createdAt: '2026-11-05T14:15:00', reviewStatus: '审核通过', status: '已上架', knowledgePath: ['科学', '自然科学', '天文学', '宇宙探索'], knowledgeTags: ['月光'], topicTags: ['趣味', '自然观察'], visualTags: ['3D', '电影调色'], stats: { plays: 194, likes: 11, comments: 2, danmaku: 3 }, comments: [], pinned: false }
   ],
   collections: [
-    { id: 'collection-1', title: '小小科学家·自然探索', cover: 'orange', coverFileName: 'nature-collection.jpg', description: '从身边的自然现象出发，探索科学原理。', videoIds: ['video-1'], paidVideoIds: [] }
+    { id: 'collection-1', title: '小小科学家·自然探索', cover: 'orange', coverFileName: 'nature-collection.jpg', description: '从身边的自然现象出发，探索科学原理。', videoIds: ['video-1'], paidVideoIds: [], reviewStatus: '审核通过' },
+    { id: 'collection-2', title: '小小科学家·星空观察', cover: 'blue', coverFileName: 'space-collection.jpg', description: '观察月相与星空，认识身边的天文现象。', videoIds: [], paidVideoIds: [], reviewStatus: '修改审核中' },
+    { id: 'collection-3', title: '演示合集·自然实验', cover: 'green', coverFileName: 'experiment-collection.jpg', description: '用简单实验理解常见自然现象。', videoIds: [], paidVideoIds: [], reviewStatus: '审核驳回', reviewReason: '合集简介需要补充内容范围说明，请修改后重新提交。' }
   ],
   worksTab: 'videos',
   worksFilter: 'all',
@@ -249,12 +231,18 @@ function sendContractCode() {
 function submitAuth() {
   const form = state.authForm;
   if (!form.agreed) return setToast('error', '请先勾选协议', '请阅读并同意《创作者版权协议》和《用户隐私声明xxx》');
+  if (state.authMode === 'password') {
+    if (!/^1\d{10}$/.test(String(form.phone || ''))) return setToast('error', '手机号格式不正确', '请输入 11 位中国大陆手机号');
+    if (!form.password) return setToast('error', '请输入密码', '请输入登录密码');
+    if (form.password !== state.creator.loginPassword) return setToast('error', '密码错误', '请输入正确的登录密码，Demo 初始密码为 123456');
+  }
   // Demo 登录可跳过真实手机号和验证码输入；真实产品接入手机号验证码服务后再启用接口校验。
   state.creator.phone = form.phone || state.creator.phone || '13812345678';
   if (!state.creator.identity) state.creator.contractPhone = state.creator.phone;
   state.authenticated = true;
   state.activeView = 'data';
-  state.authForm = { phone: '', code: '', agreed: false };
+  state.authForm = { phone: '', code: '', password: '', agreed: false };
+  state.authMode = 'code';
   render();
   setToast('success', '登录成功', '已自动关联天天学 App 账号，并读取 App 名称');
   startOnboarding();
@@ -262,6 +250,19 @@ function submitAuth() {
 
 function updateAuthField(field, value) {
   state.authForm[field] = value;
+}
+
+function savePassword() {
+  const current = String(state.form.currentPassword || '');
+  const next = String(state.form.newPassword || '');
+  const confirm = String(state.form.confirmPassword || '');
+  if (current !== state.creator.loginPassword) return setToast('error', '旧密码错误', '请输入当前正在使用的登录密码');
+  if (next.length < 6 || next.length > 20) return setToast('error', '新密码格式不正确', '新密码长度需为 6–20 位');
+  if (next !== confirm) return setToast('error', '两次密码不一致', '请重新确认新密码');
+  if (next === current) return setToast('error', '新密码未变化', '请设置与旧密码不同的新密码');
+  state.creator.loginPassword = next;
+  closeSheet();
+  setToast('success', '密码修改成功', '下次登录请使用新密码');
 }
 
 function verifyIdentity(result) {
@@ -347,9 +348,25 @@ function backToIdentityEdit() {
 function saveNickname() {
   const name = String(state.form.nickname || '').trim();
   if (name.length < 2) return setToast('error', '昵称太短', '昵称至少需要 2 个字符');
+  if (name.length > 8) return setToast('error', '昵称过长', '昵称最多 8 个字');
+  if (state.creator.nicknameLastChangedAt && Date.now() - new Date(state.creator.nicknameLastChangedAt).getTime() < 7 * 24 * 60 * 60 * 1000) return setToast('error', '暂不可修改', '昵称每 7 天只能修改一次');
   state.creator.name = name;
+  state.creator.nicknameReviewStatus = '审核中';
+  state.creator.nicknameLastChangedAt = new Date().toISOString();
   closeSheet();
-  setToast('success', '昵称已更新', '新的昵称已保存');
+  setToast('success', '昵称已提交审核', '审核通过后将正式生效');
+}
+
+function saveAvatar() {
+  if (state.creator.avatarLastChangedAt && Date.now() - new Date(state.creator.avatarLastChangedAt).getTime() < 30 * 24 * 60 * 60 * 1000) return setToast('error', '暂不可修改', '头像每 30 天只能修改一次');
+  if (!state.form.avatarPreview) return setToast('error', '请选择头像', '请上传一张图片后再保存');
+  if (state.form.avatarValidation?.type === 'error') return setToast('error', '头像校验失败', state.form.avatarValidation.message);
+  state.creator.avatar = state.form.avatarPreview;
+  state.creator.avatarFileName = state.form.avatarFileName || '头像图片';
+  state.creator.avatarReviewStatus = '审核中';
+  state.creator.avatarLastChangedAt = new Date().toISOString();
+  closeSheet();
+  setToast('success', '头像已提交审核', '审核通过后将正式生效');
 }
 
 function savePhone() {
@@ -480,12 +497,15 @@ function chartSvg() {
 
 function renderDemoToolbar() {
   const mode = !state.authenticated ? '未登录' : state.creator.employee ? '内部员工已登录' : state.creator.verified ? '外部人员已登录' : '未实名认证';
-  return `<aside class="demo-toolbar" aria-label="产品演示状态"><span class="demo-toolbar-label">1230 Demo（仅供演示）：${mode}</span><div class="demo-toolbar-actions"><button data-action="demo-logout">退出登录</button><button data-action="demo-internal-login">内部员工已登录</button><button data-action="demo-external-login">外部人员已登录</button><button data-action="demo-unverified-login">未认证</button></div></aside>`;
+  return `<aside class="demo-toolbar" aria-label="产品演示状态"><span class="demo-toolbar-label">Demo 状态（仅供演示）：${mode}</span><div class="demo-toolbar-actions"><button data-action="demo-logout">退出登录</button><button data-action="demo-internal-login">内部员工已登录</button><button data-action="demo-external-login">外部人员已登录</button><button data-action="demo-unverified-login">未认证</button></div></aside>`;
 }
 
 function renderAuth() {
   // 产品交互注释：登录成功后自动关联天天学 App 账号并读取 App 名称，无需填写创作者昵称；该规则不在真实登录页展示。
-  return `<div class="h5-app is-auth">${renderDemoToolbar()}<main class="h5-auth"><div class="auth-brand"><span class="brand-mark">T</span><div><strong>天天学</strong><small>CREATOR CENTER</small></div></div><div class="auth-intro"><h1>登录创作者中心</h1><p>手机号验证码登录，新用户登录后将自动注册创建账号。</p></div><form class="auth-form" onsubmit="return false"><div class="field"><label class="field-label">手机号</label><input class="field-control" inputmode="numeric" maxlength="11" placeholder="请输入手机号" value="${esc(state.authForm.phone)}" data-auth-field="phone" /></div><div class="field"><label class="field-label">验证码</label><div class="code-row"><input class="field-control" inputmode="numeric" maxlength="6" placeholder="请输入验证码" value="${esc(state.authForm.code)}" data-auth-field="code" /><button class="code-button" data-action="auth-code" ${state.codeSent ? 'disabled' : ''}>${state.codeSent ? '已发送' : '获取验证码'}</button></div></div><label class="auth-agree"><input type="checkbox" ${state.authForm.agreed ? 'checked' : ''} data-auth-field="agreed" /><span>我已阅读并同意 <a href="#" data-action="open-agreement">《创作者版权协议》</a>、<a href="#" data-action="open-privacy">《用户隐私声明xxx》</a></span></label><button class="primary-btn" data-action="auth-submit">登录并继续</button></form><div class="auth-note">天天学创作者中心 · 本地 Demo<br />不会提交真实身份、银行卡或验证码信息</div></main>${state.sheet === 'agreement' || state.sheet === 'privacy' ? renderSheet() : ''}</div>`;
+  const passwordMode = state.authMode === 'password';
+  const loginMethod = `<div class="auth-mode-tabs"><button type="button" class="${passwordMode ? '' : 'active'}" data-action="toggle-auth-mode" data-auth-mode="code">验证码登录</button><button type="button" class="${passwordMode ? 'active' : ''}" data-action="toggle-auth-mode" data-auth-mode="password">密码登录</button></div>`;
+  const credentialField = passwordMode ? `<div class="field"><label class="field-label">登录密码</label><input class="field-control" type="password" maxlength="20" placeholder="请输入登录密码" value="${esc(state.authForm.password)}" data-auth-field="password" /><div class="field-tip">Demo 初始密码为 123456</div></div>` : `<div class="field"><label class="field-label">验证码</label><div class="code-row"><input class="field-control" inputmode="numeric" maxlength="6" placeholder="请输入验证码" value="${esc(state.authForm.code)}" data-auth-field="code" /><button class="code-button" data-action="auth-code" ${state.codeSent ? 'disabled' : ''}>${state.codeSent ? '已发送' : '获取验证码'}</button></div></div>`;
+  return `<div class="h5-app is-auth">${renderDemoToolbar()}<main class="h5-auth"><div class="auth-brand"><span class="brand-mark">T</span><div><strong>天天学</strong><small>CREATOR CENTER</small></div></div><div class="auth-intro"><h1>登录创作者中心</h1><p>${passwordMode ? '使用手机号和密码登录创作者中心。' : '手机号验证码登录，新用户登录后将自动注册创建账号。'}</p></div><form class="auth-form" onsubmit="return false">${loginMethod}<div class="field"><label class="field-label">手机号</label><input class="field-control" inputmode="numeric" maxlength="11" placeholder="请输入手机号" value="${esc(state.authForm.phone)}" data-auth-field="phone" /></div>${credentialField}<label class="auth-agree"><input type="checkbox" ${state.authForm.agreed ? 'checked' : ''} data-auth-field="agreed" /><span>我已阅读并同意 <a href="#" data-action="open-agreement">《创作者版权协议》</a>、<a href="#" data-action="open-privacy">《用户隐私声明xxx》</a></span></label><button class="primary-btn" data-action="auth-submit">登录并继续</button></form><div class="auth-note">天天学创作者中心 · 本地 Demo<br />不会提交真实身份、银行卡或验证码信息</div></main>${state.sheet === 'agreement' || state.sheet === 'privacy' ? renderSheet() : ''}</div>`;
 }
 
 function topbar(title, right = '') {
@@ -546,10 +566,12 @@ function renderCollectionDetail(collectionId) {
     return renderWorksContent();
   }
   const included = collection.videoIds.map((id) => state.managedWorks.find((video) => video.id === id)).filter(Boolean);
+  const collectionReviewBadge = collection.reviewStatus && collection.reviewStatus !== '审核通过' ? `<span class="inline-status ${collection.reviewStatus === '审核驳回' ? 'danger' : 'warning'}">${esc(collection.reviewStatus)}</span>` : '';
+  const collectionReviewReason = collection.reviewStatus === '审核驳回' ? `<div class="management-review-note danger">驳回理由：${esc(collection.reviewReason || '合集内容未通过审核，请修改后重新提交。')}</div>` : '';
   const available = state.managedWorks.filter((video) => video.reviewStatus === '审核通过' && video.status === '已上架' && !collection.videoIds.includes(video.id) && !collectionForVideo(video.id));
   const paid = new Set(collection.paidVideoIds || []);
   const includedHtml = included.length ? included.map((video, index) => `<article class="collection-detail-video"><div class="collection-detail-thumb ${esc(video.cover || 'orange')}">${video.cover === 'blue' ? '◐' : video.cover === 'green' ? '☼' : '✦'}</div><div class="collection-detail-info"><b>${video.pinned ? '📌 ' : ''}${esc(video.title)}</b><span>${esc(video.videoFileName || '未选择视频')}</span><div class="collection-detail-actions"><span class="inline-status ${paid.has(video.id) ? 'warning' : 'success'}">${paid.has(video.id) ? '付费视频' : '免费'}</span><button class="link-btn danger-link" data-action="remove-collection-video" data-content-id="${esc(video.id)}">移出合集</button></div></div><div class="collection-detail-order"><button class="icon-btn" data-action="move-collection-video" data-content-id="${esc(video.id)}" data-direction="up" ${index === 0 ? 'disabled' : ''}>↑</button><button class="icon-btn" data-action="move-collection-video" data-content-id="${esc(video.id)}" data-direction="down" ${index === included.length - 1 ? 'disabled' : ''}>↓</button></div></article>`).join('') : '<div class="empty-card">合集还没有视频，请点击“添加作品”。</div>';
-  return `${topbar('合集详情', '<button class="topbar-action" data-action="close-collection-detail">返回作品管理</button>')}<main class="h5-main"><div class="collection-detail-header"><div class="collection-cover large ${esc(collection.cover || 'orange')}">▤</div><div><h2>${esc(collection.title)}</h2><p>${esc(collection.description || '暂无简介')}</p><span class="inline-status success">${included.length} 个视频 · 排他合集</span></div><button class="secondary-btn" data-action="edit-collection" data-content-id="${esc(collection.id)}">编辑合集信息</button></div><section class="h5-panel collection-detail-section"><div class="h5-panel-head collection-detail-section-head"><div><b>合集内作品</b><span>可排序、移出和设置付费</span></div><button class="primary-btn blue collection-add-button" data-action="open-collection-picker" data-content-id="${esc(collection.id)}">＋ 添加作品</button></div><div class="collection-detail-list">${includedHtml}</div></section></main>${bottomNav()}`;
+  return `${topbar('合集详情', '<button class="topbar-action" data-action="close-collection-detail">返回作品管理</button>')}<main class="h5-main"><div class="collection-detail-header"><div class="collection-cover large ${esc(collection.cover || 'orange')}">▤</div><div><h2>${esc(collection.title)}</h2><p>${esc(collection.description || '暂无简介')}</p><div class="collection-detail-status"><span class="inline-status success">${included.length} 个视频 · 排他合集</span>${collectionReviewBadge}</div>${collectionReviewReason}</div><button class="secondary-btn" data-action="edit-collection" data-content-id="${esc(collection.id)}">编辑合集信息</button></div><section class="h5-panel collection-detail-section"><div class="h5-panel-head collection-detail-section-head"><div><b>合集内作品</b><span>可排序、移出和设置付费</span></div><button class="primary-btn blue collection-add-button" data-action="open-collection-picker" data-content-id="${esc(collection.id)}">＋ 添加作品</button></div><div class="collection-detail-list">${includedHtml}</div></section></main>${bottomNav()}`;
 }
 
 function renderCollectionVideoPickerSheet() {
@@ -607,7 +629,9 @@ function renderManagedVideoCard(video, index) {
 
 function renderManagedCollectionCard(collection, index) {
   const titles = collection.videoIds.map((id) => state.managedWorks.find((video) => video.id === id)?.title).filter(Boolean);
-  return `<article class="management-card collection-card"><div class="management-card-head"><div class="collection-cover ${esc(collection.cover || 'orange')}">▤</div><div class="management-card-title"><b>${esc(collection.title)}</b><div class="management-status"><button class="collection-count-link" data-action="open-collection-detail" data-content-id="${esc(collection.id)}">${titles.length} 个视频</button><span>排他合集</span></div></div></div><p class="collection-description">${esc(collection.description || '暂无简介')}</p><div class="management-actions"><button class="secondary-btn" data-action="open-collection-detail" data-content-id="${esc(collection.id)}">查看合集详情</button><button class="secondary-btn" data-action="edit-collection" data-content-id="${esc(collection.id)}">编辑合集</button><button class="secondary-btn" data-action="delete-content" data-content-type="collection" data-content-id="${esc(collection.id)}">解散</button><button class="icon-btn" data-action="move-content" data-content-type="collection" data-content-id="${esc(collection.id)}" data-direction="up" ${index === 0 ? 'disabled' : ''}>↑</button><button class="icon-btn" data-action="move-content" data-content-type="collection" data-content-id="${esc(collection.id)}" data-direction="down" ${index === state.collections.length - 1 ? 'disabled' : ''}>↓</button></div></article>`;
+  const reviewBadge = collection.reviewStatus && collection.reviewStatus !== '审核通过' ? `<span class="inline-status ${collection.reviewStatus === '审核驳回' ? 'danger' : 'warning'}">${esc(collection.reviewStatus)}</span>` : '';
+  const reviewReason = collection.reviewStatus === '审核驳回' ? `<div class="management-review-note danger">驳回理由：${esc(collection.reviewReason || '合集内容未通过审核，请修改后重新提交。')}</div>` : '';
+  return `<article class="management-card collection-card"><div class="management-card-head"><div class="collection-cover ${esc(collection.cover || 'orange')}">▤</div><div class="management-card-title"><b>${esc(collection.title)}</b><div class="management-status"><button class="collection-count-link" data-action="open-collection-detail" data-content-id="${esc(collection.id)}">${titles.length} 个视频</button><span>排他合集</span>${reviewBadge}</div></div></div><p class="collection-description">${esc(collection.description || '暂无简介')}</p>${reviewReason}<div class="management-actions"><button class="secondary-btn" data-action="open-collection-detail" data-content-id="${esc(collection.id)}">查看合集详情</button><button class="secondary-btn" data-action="edit-collection" data-content-id="${esc(collection.id)}">编辑合集</button><button class="secondary-btn" data-action="delete-content" data-content-type="collection" data-content-id="${esc(collection.id)}">解散</button><button class="icon-btn" data-action="move-content" data-content-type="collection" data-content-id="${esc(collection.id)}" data-direction="up" ${index === 0 ? 'disabled' : ''}>↑</button><button class="icon-btn" data-action="move-content" data-content-type="collection" data-content-id="${esc(collection.id)}" data-direction="down" ${index === state.collections.length - 1 ? 'disabled' : ''}>↓</button></div></article>`;
 }
 
 function renderWorksContent() {
@@ -654,10 +678,8 @@ function renderDataWithContest() {
     const incomeAction = state.range === 'today' ? ' data-action="today-income"' : '';
     return `<article class="h5-work-card"><header class="h5-work-head"><div class="h5-work-cover ${work.color}">${work.id === 1 ? '✦' : work.id === 2 ? '◐' : '☼'}</div><div class="h5-work-title"><b>${work.title}</b>${work.vip ? '<span class="vip-tag">付费VIP</span>' : ''}</div></header><div class="h5-primary-metrics"><div><strong>${formatCount(item.plays)}</strong><span>播放</span></div><div><strong>${formatCount(item.likes)}</strong><span>点赞</span></div><div><strong>${formatCount(item.comments)}</strong><span>评论</span></div><div><strong>${formatCount(item.shares)}</strong><span>分享</span></div></div><div class="h5-secondary-metrics"><div><span>完播率</span><em>${item.complete}%</em></div><div><span>互动率</span><em>${interaction}%</em></div><div><span>付费观看时长</span><em>${watchHours(item.watchHours || item.plays / 50)}</em></div><div${incomeAction}><span>预估收益</span><em>${estimatedIncome(item.income)}</em></div></div></article>`;
   }).join('');
-  const totalRevenue = Object.values(revenueBreakdowns).reduce((sum, item) => sum + item.total, 0);
-  const revenuePanel = `<section class="h5-panel incentive-panel"><div class="h5-panel-head"><div><b>收益构成</b><span>按作品查看每日 / 累计分成与激励</span></div><button class="earnings-link" data-action="open-earnings-rules">查看专属方案　›</button></div><div class="incentive-rate-banner"><div><small>当前生效比例</small><strong>转化 ${incentivePolicy.baseConversionRate + incentivePolicy.conversionBonus}%　·　时长 ${incentivePolicy.baseWatchRate + incentivePolicy.watchBonus}%</strong></div><span>有效期 ${incentivePolicy.effectiveFrom.replaceAll('-', '/')}—${incentivePolicy.effectiveTo.replaceAll('-', '/')}</span></div><div class="revenue-breakdown-list">${works.map((work) => { const item = revenueBreakdowns[work.id]; return `<button class="revenue-breakdown-row" data-action="open-revenue-breakdown" data-work-id="${work.id}"><span><b>${work.title}</b><small>今日 ${money(item.total * 0.08)} · 累计 ${money(item.total)} · 退款后归因 GMV ${money(item.attributedGmv)}</small></span><strong>${money(item.total)}</strong><em>查看明细　›</em></button>`; }).join('')}</div><div class="incentive-total"><span>本期分成与激励预估</span><strong>${money(totalRevenue)}</strong></div></section>`;
   const incomeAction = state.range === 'today' ? ' data-action="today-income"' : '';
-  return `${topbar('数据中心', '<small>更新于 8/31 17:30</small>')}<main class="h5-main"><section class="h5-contest"><div class="h5-contest-top"><div class="h5-contest-identity"><b>${esc(state.creator.name)}</b><span>小学组 · 科学</span></div><a class="h5-contest-link" href="#" data-action="ranking">大赛排名　›</a></div><div class="h5-contest-ranks"><div><small>赛道排名</small><strong>第 18 <em>名</em></strong></div><div><small>全局排名</small><strong>第 126 <em>名</em></strong></div></div></section><section class="h5-panel"><div class="h5-panel-head h5-panel-head-stack"><div class="h5-panel-title-row"><b>作品数据</b><span>${metrics.label}</span></div><div class="h5-presets h5-presets-scroll">${[['today','今日'],['yesterday','昨日'],['7d','7天'],['30d','30天'],['custom','自定义']].map(([key,label]) => `<button class="${state.range === key ? 'active' : ''}" data-action="set-range" data-range="${key}">${label}</button>`).join('')}</div>${state.range === 'custom' ? `<div class="h5-custom-range"><label>开始日期<input type="date" value="${state.customStart}" data-date-field="customStart" max="${state.customEnd}" /></label><label>结束日期<input type="date" value="${state.customEnd}" data-date-field="customEnd" min="${state.customStart}" max="2026-08-31" /></label></div>` : ''}</div><div class="h5-primary-metrics"><div><strong>${formatCount(overall.plays)}</strong><span>播放</span></div><div><strong>${formatCount(overall.likes)}</strong><span>点赞</span></div><div><strong>${formatCount(overall.comments)}</strong><span>评论</span></div><div><strong>${formatCount(overall.shares)}</strong><span>分享</span></div></div><div class="h5-secondary-metrics"><div><span>完播率</span><em>${overall.complete}%</em></div><div><span>互动率</span><em>${((overall.likes + overall.shares + overall.comments) / overall.plays * 100).toFixed(1)}%</em></div><div><span>付费观看时长</span><em>${watchHours(overall.watchHours || overall.plays / 50)}</em></div><div${incomeAction}><span>预估收益</span><em>${estimatedIncome(overall.income)}</em></div></div></section>${revenuePanel}<section class="h5-panel"><div class="h5-panel-head"><b>数据趋势</b><div class="h5-presets"><button class="${state.trend === 'plays' ? 'active' : ''}" data-action="set-trend" data-trend="plays">播放</button><button class="${state.trend === 'income' ? 'active' : ''}" data-action="set-trend" data-trend="income">收益</button></div></div><p class="h5-trend-meta">${metrics.label} · ${state.trend === 'plays' ? '每日播放量' : '每日收益'}</p><div class="h5-chart-wrap">${chartSvg()}</div></section><section class="h5-panel"><div class="h5-panel-head"><b>单作品数据</b><span>${works.length} 个作品 · ${metrics.label}</span></div><div class="h5-work-list">${workCards}</div></section></main>${bottomNav()}`;
+  return `${topbar('数据中心', '<small>更新于 8/31 17:30</small>')}<main class="h5-main"><section class="h5-contest"><div class="h5-contest-top"><div class="h5-contest-identity"><b>${esc(state.creator.name)}</b><span>小学组 · 科学</span></div><a class="h5-contest-link" href="#" data-action="ranking">大赛排名　›</a></div><div class="h5-contest-ranks"><div><small>赛道排名</small><strong>第 18 <em>名</em></strong></div><div><small>全局排名</small><strong>第 126 <em>名</em></strong></div></div></section><section class="h5-panel"><div class="h5-panel-head h5-panel-head-stack"><div class="h5-panel-title-row"><b>作品数据</b><span>${metrics.label}</span></div><div class="h5-presets h5-presets-scroll">${[['today','今日'],['yesterday','昨日'],['7d','7天'],['30d','30天'],['custom','自定义']].map(([key,label]) => `<button class="${state.range === key ? 'active' : ''}" data-action="set-range" data-range="${key}">${label}</button>`).join('')}</div>${state.range === 'custom' ? `<div class="h5-custom-range"><label>开始日期<input type="date" value="${state.customStart}" data-date-field="customStart" max="${state.customEnd}" /></label><label>结束日期<input type="date" value="${state.customEnd}" data-date-field="customEnd" min="${state.customStart}" max="2026-08-31" /></label></div>` : ''}</div><div class="h5-primary-metrics"><div><strong>${formatCount(overall.plays)}</strong><span>播放</span></div><div><strong>${formatCount(overall.likes)}</strong><span>点赞</span></div><div><strong>${formatCount(overall.comments)}</strong><span>评论</span></div><div><strong>${formatCount(overall.shares)}</strong><span>分享</span></div></div><div class="h5-secondary-metrics"><div><span>完播率</span><em>${overall.complete}%</em></div><div><span>互动率</span><em>${((overall.likes + overall.shares + overall.comments) / overall.plays * 100).toFixed(1)}%</em></div><div><span>付费观看时长</span><em>${watchHours(overall.watchHours || overall.plays / 50)}</em></div><div${incomeAction}><span>预估收益</span><em>${estimatedIncome(overall.income)}</em></div></div></section><section class="h5-panel"><div class="h5-panel-head"><b>数据趋势</b><div class="h5-presets"><button class="${state.trend === 'plays' ? 'active' : ''}" data-action="set-trend" data-trend="plays">播放</button><button class="${state.trend === 'income' ? 'active' : ''}" data-action="set-trend" data-trend="income">收益</button></div></div><p class="h5-trend-meta">${metrics.label} · ${state.trend === 'plays' ? '每日播放量' : '每日收益'}</p><div class="h5-chart-wrap">${chartSvg()}</div></section><section class="h5-panel"><div class="h5-panel-head"><b>单作品数据</b><span>${works.length} 个作品 · ${metrics.label}</span></div><div class="h5-work-list">${workCards}</div></section></main>${bottomNav()}`;
 }
 
 function renderData() {
@@ -680,7 +702,10 @@ function renderSettingsV2Base() {
   const identityValue = state.creator.verified && state.creator.identity ? `${maskIdentityName(state.creator.identity.name)} ${maskIdentityNumber(state.creator.identity.idNumber)} · 点击查看` : idStatusLabel();
   const contractNotice = state.creator.platformRegistered && state.creator.contractStatus === 'pending' ? '<div class="notice-card contract-notice"><strong>重要提醒！</strong>已向登录手机号发送创作者签约短信，请及时查看并在30日内完成电子签约，未及时签约将影响收入分成。</div>' : '';
   const employeeRow = '';
-  return `${topbar('账号设置', '<button class="topbar-action" data-action="logout">退出</button>')}<main class="h5-main"><section class="profile-card"><div class="profile-avatar">${esc(state.creator.name.slice(0, 1))}</div><div><strong>${esc(state.creator.name)}</strong><small>${formatPhone(state.creator.phone)} · 已关联天天学 App</small></div></section>${contractNotice}<section class="earnings-card"><div class="earnings-top"><span>分成收益</span><button class="earnings-link" data-action="open-earnings-rules">创作者激励　›</button></div><div class="earnings-value">${rmbFixed(state.earnings.gross)}</div><div class="earnings-estimate">预估税后+${rmbFixed(state.earnings.estimatedAfterTax)}</div><div class="earnings-foot"><span>结算中${rmbFixed(state.earnings.settling)}</span><button data-action="open-earnings-history">历史收益</button></div></section><section class="settings-group"><div class="settings-label">账号资料</div><div class="h5-list"><button class="setting-row" data-action="edit-nickname"><span class="row-left"><span class="row-icon">✎</span><span class="row-title">昵称</span></span><span class="row-value">${esc(state.creator.name)} <span class="chevron">›</span></span></button><button class="setting-row" data-action="edit-phone"><span class="row-left"><span class="row-icon">☎</span><span class="row-title">绑定手机号</span></span><span class="row-value">${formatPhone(state.creator.phone)} <span class="chevron">›</span></span></button></div></section><section class="settings-group"><div class="settings-label">身份与收款</div><div class="h5-list"><button class="setting-row" data-action="open-identity"><span class="row-left"><span class="row-icon">✓</span><span class="row-title">实名认证</span></span><span class="row-value"><span class="inline-status ${idStatusTone()}">${esc(identityValue)}</span><span class="chevron">›</span></span></button>${employeeRow}<button class="setting-row" data-action="edit-bank"><span class="row-left"><span class="row-icon">¥</span><span class="row-title">绑定银行卡</span></span><span class="row-value">${esc(bankValue)} <span class="chevron">›</span></span></button></div></section><section class="settings-group"><div class="settings-label">安全与协议</div><div class="h5-list"><button class="setting-row" data-action="open-agreement"><span class="row-left"><span class="row-icon">§</span><span class="row-title">创作者版权协议</span></span><span class="row-value">已同意 <span class="chevron">›</span></span></button><button class="setting-row" data-action="open-privacy"><span class="row-left"><span class="row-icon">i</span><span class="row-title">用户隐私声明xxx</span></span><span class="chevron">›</span></button><button class="setting-row" data-action="logout"><span class="row-left"><span class="row-icon">↪</span><span class="row-title">退出登录</span></span><span class="chevron">›</span></button></div></section></main>${bottomNav()}`;
+  const avatarStatus = state.creator.avatarReviewStatus === '审核中' ? '<span class="inline-status warning">审核中</span>' : state.creator.avatar ? '已设置' : '未设置';
+  const avatarMarkup = state.creator.avatar ? `<div class="profile-avatar has-avatar" style="background-image:url(&quot;${esc(state.creator.avatar)}&quot;)"></div>` : `<div class="profile-avatar">${esc(state.creator.name.slice(0, 1))}</div>`;
+  const nicknameStatus = state.creator.nicknameReviewStatus === '审核中' ? '<span class="inline-status warning">审核中</span>' : '';
+  return `${topbar('账号设置', '<button class="topbar-action" data-action="logout">退出</button>')}<main class="h5-main"><section class="profile-card">${avatarMarkup}<div><strong>${esc(state.creator.name)}</strong><small>${formatPhone(state.creator.phone)} · 已关联天天学 App</small></div></section>${contractNotice}<section class="earnings-card"><div class="earnings-top"><span>分成收益</span><button class="earnings-link" data-action="open-earnings-rules">创作者激励　›</button></div><div class="earnings-value">${rmbFixed(state.earnings.gross)}</div><div class="earnings-estimate">预估税后+${rmbFixed(state.earnings.estimatedAfterTax)}</div><div class="earnings-foot"><span>结算中${rmbFixed(state.earnings.settling)}</span><button data-action="open-earnings-history">历史收益</button></div></section><section class="settings-group"><div class="settings-label">账号资料</div><div class="h5-list"><button class="setting-row" data-action="edit-avatar"><span class="row-left"><span class="row-icon">●</span><span class="row-title">头像</span></span><span class="row-value">${avatarStatus} <span class="chevron">›</span></span></button><button class="setting-row" data-action="edit-nickname"><span class="row-left"><span class="row-icon">✎</span><span class="row-title">昵称</span></span><span class="row-value">${esc(state.creator.name)} ${nicknameStatus}<span class="chevron">›</span></span></button><button class="setting-row" data-action="edit-phone"><span class="row-left"><span class="row-icon">☎</span><span class="row-title">绑定手机号</span></span><span class="row-value">${formatPhone(state.creator.phone)} <span class="chevron">›</span></span></button></div></section><section class="settings-group"><div class="settings-label">身份与收款</div><div class="h5-list"><button class="setting-row" data-action="open-identity"><span class="row-left"><span class="row-icon">✓</span><span class="row-title">实名认证</span></span><span class="row-value"><span class="inline-status ${idStatusTone()}">${esc(identityValue)}</span><span class="chevron">›</span></span></button>${employeeRow}<button class="setting-row" data-action="edit-bank"><span class="row-left"><span class="row-icon">¥</span><span class="row-title">绑定银行卡</span></span><span class="row-value">${esc(bankValue)} <span class="chevron">›</span></span></button></div></section><section class="settings-group"><div class="settings-label">安全与协议</div><div class="h5-list"><button class="setting-row" data-action="open-change-password"><span class="row-left"><span class="row-icon">⌑</span><span class="row-title">修改密码</span></span><span class="row-value">登录密码 <span class="chevron">›</span></span></button><button class="setting-row" data-action="open-agreement"><span class="row-left"><span class="row-icon">§</span><span class="row-title">创作者版权协议</span></span><span class="row-value">已同意 <span class="chevron">›</span></span></button><button class="setting-row" data-action="open-privacy"><span class="row-left"><span class="row-icon">i</span><span class="row-title">用户隐私声明xxx</span></span><span class="chevron">›</span></button><button class="setting-row" data-action="logout"><span class="row-left"><span class="row-icon">↪</span><span class="row-title">退出登录</span></span><span class="chevron">›</span></button></div></section></main>${bottomNav()}`;
 }
 
 function renderSettingsV2() {
@@ -797,6 +822,33 @@ function assignCoverFile(file) {
   image.src = objectUrl;
 }
 
+function assignAvatarFile(file) {
+  state.form.avatarFileName = file?.name || '';
+  if (!file) return;
+  if (!file.type || !file.type.startsWith('image/')) {
+    state.form.avatarPreview = '';
+    state.form.avatarValidation = { type: 'error', message: '头像仅支持图片格式。' };
+    return render();
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    state.form.avatarPreview = '';
+    state.form.avatarValidation = { type: 'error', message: '头像图片不能超过 5MB。' };
+    return render();
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.form.avatarPreview = reader.result;
+    state.form.avatarValidation = { type: 'success', message: '图片校验通过，可在圆形预览中确认头像效果。' };
+    render();
+  };
+  reader.onerror = () => {
+    state.form.avatarPreview = '';
+    state.form.avatarValidation = { type: 'error', message: '无法读取头像图片，请更换文件后重试。' };
+    render();
+  };
+  reader.readAsDataURL(file);
+}
+
 function startVideoUpload() {
   if (state.form.videoValidation?.type === 'error') return setToast('error', '视频校验失败', state.form.videoValidation.message);
   if (state.form.coverValidation?.type === 'error') return setToast('error', '封面校验失败', state.form.coverValidation.message);
@@ -873,7 +925,7 @@ function saveManagedCollection() {
   const existing = state.collections.find((collection) => collection.id === state.form.contentId);
   const title = String(state.form.title || '').trim() || (!existing ? `演示合集 ${state.collections.length + 1}` : '');
   if (!title) return setToast('error', '请填写合集标题', '合集标题不能为空');
-  const collection = { id: existing?.id || `collection-${Date.now()}`, title, cover: state.form.cover || existing?.cover || 'orange', coverFileName: state.form.coverFileName || existing?.coverFileName || 'demo-collection-cover.jpg', description: String(state.form.description || '').trim() || '这是一个用于演示作品管理的模拟合集。', videoIds: [...(existing?.videoIds || [])], paidVideoIds: [...(existing?.paidVideoIds || [])] };
+  const collection = { id: existing?.id || `collection-${Date.now()}`, title, cover: state.form.cover || existing?.cover || 'orange', coverFileName: state.form.coverFileName || existing?.coverFileName || 'demo-collection-cover.jpg', description: String(state.form.description || '').trim() || '这是一个用于演示作品管理的模拟合集。', videoIds: [...(existing?.videoIds || [])], paidVideoIds: [...(existing?.paidVideoIds || [])], reviewStatus: existing ? '修改审核中' : '修改审核中', reviewReason: '' };
   if (existing) Object.assign(existing, collection);
   else state.collections.push(collection);
   state.collectionDetailId = collection.id;
@@ -999,7 +1051,8 @@ function renderSheet() {
     privacy: renderPrivacySheet,
     earningsRules: renderEarningsRulesSheet,
     earningsHistory: renderEarningsHistorySheet,
-    revenueBreakdown: renderRevenueBreakdownSheet,
+    changePassword: renderChangePasswordSheet,
+    avatar: renderAvatarSheet,
     nickname: renderNicknameSheet,
     phone: renderPhoneSheet,
     workId: renderWorkIdSheet,
@@ -1055,13 +1108,6 @@ function renderDeleteContentSheet() {
 function renderAgreementSheet() { return `${sheetHead('创作者版权协议')}<div class="sheet-note" style="background:#fff">一、创作者保证上传、发布及参与激励的内容拥有合法、完整、有效的著作权或已取得必要授权。<br/><br/>二、创作者不得上传侵犯他人知识产权、肖像权、隐私权或其他合法权益的内容。<br/><br/>三、平台有权对内容进行审核，并对违规内容采取下架、限流、取消激励或终止合作等措施。<br/><br/>四、创作者应配合平台进行实名、未成年人保护和收益结算相关的合规核验。</div><div class="sheet-actions"><button class="primary-btn" data-action="close-sheet">返回登录</button></div>`; }
 function renderPrivacySheet() { return `${sheetHead('用户隐私声明xxx')}<div class="sheet-note" style="background:#fff">平台将基于手机号验证码关联天天学 App 账号，并在获得授权后读取 App 名称。实名认证、银行卡和收益结算信息仅用于作品分发、收益结算及合规校验。</div><div class="sheet-actions"><button class="primary-btn" data-action="close-sheet">返回登录</button></div>`; }
 function renderEarningsRulesSheet() { return `${sheetHead('收益核算规则', '创作者激励收益的计算与结算说明')}<div class="detail-lines"><div class="detail-line"><span>收益来源</span><span>会员拉新分成、付费视频播放分成等</span></div><div class="detail-line"><span>统计周期</span><span>上月 25 日至本月 24 日</span></div><div class="detail-line"><span>数据更新时间</span><span>次日 10:00 更新前一日收益</span></div><div class="detail-line"><span>收益回退</span><span>订单退费、视频下架等情况，收益自动回退</span></div><div class="detail-line"><span>结算打款</span><span>公民需合法纳税，系统将在次月 15 日前将税后收入打款至绑定银行卡。</span></div></div><div class="sheet-note" style="margin-top:15px">分成收益以平台最终结算账单为准，税前收益和税后实际打款金额会在历史收益中分别展示。</div><div class="sheet-actions"><button class="primary-btn blue" data-action="close-sheet">我知道了</button></div>`; }
-function renderEarningsRulesSheet() { return `${sheetHead('我的专属收益方案', '平台会按当前生效规则核算每日和累计收益')}<div class="incentive-rule-hero"><small>${incentivePolicy.policyName}</small><strong>转化 ${incentivePolicy.baseConversionRate + incentivePolicy.conversionBonus}%　·　观看时长 ${incentivePolicy.baseWatchRate + incentivePolicy.watchBonus}%</strong><span>有效期：${incentivePolicy.effectiveFrom.replaceAll('-', '/')}—${incentivePolicy.effectiveTo.replaceAll('-', '/')}</span></div><div class="detail-lines"><div class="detail-line"><span>基础分成</span><span>转化 ${incentivePolicy.baseConversionRate}% · 时长 ${incentivePolicy.baseWatchRate}%</span></div><div class="detail-line"><span>本期额外加成</span><span style="color:#168a6b">转化 +${incentivePolicy.conversionBonus}% · 时长 +${incentivePolicy.watchBonus}%</span></div><div class="detail-line"><span>收益回退</span><span>订单退费后，对应分成和奖励按结算规则回退</span></div></div><div class="sheet-section-title">进行中的激励任务</div><div class="task-list">${incentiveTasks.map((task) => { const ratio = Math.min(100, task.progress / task.target * 100); const progressLabel = task.metric === 'money' ? `${money(task.progress)} / ${money(task.target)}` : `${task.progress}% / ${task.target}%`; return `<div class="task-card"><div class="task-card-head"><b>${task.title}</b><span class="task-status ${task.tone}">${task.status}</span></div><p>${task.detail}</p><div class="task-progress"><i style="width:${ratio}%"></i></div><div class="task-card-foot"><span>进度 ${progressLabel}</span><strong>完成奖励 ${money(task.reward)}</strong></div></div>`; }).join('')}</div><div class="sheet-note" style="margin-top:15px">任务奖励与分成收益独立核算，可同时获得；最终金额以结算明细为准。</div><div class="sheet-actions"><button class="primary-btn blue" data-action="close-sheet">我知道了</button></div>`; }
-function renderRevenueBreakdownSheet() {
-  const workId = Number(state.form.workId || 1);
-  const work = works.find((item) => item.id === workId) || works[0];
-  const item = revenueBreakdowns[work.id];
-  return `${sheetHead(`${work.title} · 收益明细`, '当前展示 2026 年 12 月累计预估值')}<div class="formula-note">退款后可归因转化订单 GMV × 转化分成比例 + 单日 GMV × 观看时长占比 × 观看时长分成比例</div><div class="detail-lines"><div class="detail-line"><span>转化订单分成</span><span>${money(item.attributedGmv)} × ${item.conversionRate}% = ${money(item.conversionShare)}</span></div><div class="detail-line"><span>观看时长分成</span><span>${money(item.dailyGmv)} × ${(item.watchTimeRatio * 100).toFixed(0)}% × ${item.watchShareRate}% = ${money(item.watchShare)}</span></div><div class="detail-line"><span>临时分成加成</span><span style="color:#168a6b">${money(item.bonus)}</span></div><div class="detail-line"><span>激励任务奖励</span><span style="color:#168a6b">${money(item.taskReward)}</span></div><div class="detail-line"><span>退款回退</span><span style="color:#c54b4b">-${money(item.refund)}</span></div><div class="detail-line total-line"><span>本期预估收益</span><strong>${money(item.total)}</strong></div></div><div class="sheet-actions"><button class="primary-btn blue" data-action="close-sheet">关闭</button></div>`;
-}
 function renderEarningsHistorySheet() {
   const records = [
     { date: '2026-08-31', updatedAt: '2026-09-01', title: '2026 年 08 月内容分成', status: 'settling', statusText: '结算中', beforeTax: 962.00 },
@@ -1080,7 +1126,13 @@ function renderEarningsHistorySheet() {
   const list = visibleRecords.length ? visibleRecords.map((record) => `<div class="settlement-row"><div class="settlement-head"><span class="row-left"><span class="row-icon">¥</span><span><span class="row-title">${record.title}</span><small class="row-sub">更新时间 ${record.updatedAt}</small></span></span><span class="settlement-status ${record.status}">${record.statusText}</span></div><div class="settlement-amounts"><span>税前收益 ${rmb(record.beforeTax)}</span></div></div>`).join('') : '<div class="empty-card">当前时间范围内暂无月分成结算记录</div>';
   return `${sheetHead('结算明细', '结算周期为上月20日至本月19日产生的收益。当前页面仅展示结算的税前收益，实际收入以到账金额为准')}<div class="history-filter"><div class="h5-presets">${filters}</div>${rangePicker}</div><div class="settlement-list">${list}</div>`;
 }
-function renderNicknameSheet() { return `${sheetHead('修改昵称', '昵称会展示在创作者数据中心和个人主页')}<div class="field"><label class="field-label">新昵称</label><input class="field-control" maxlength="20" value="${esc(state.form.nickname || state.creator.name)}" data-sheet-field="nickname" /></div><div class="sheet-actions"><button class="primary-btn blue" data-action="save-nickname">保存昵称</button></div>`; }
+function renderChangePasswordSheet() { return `${sheetHead('修改密码', '修改成功后，下次登录请使用新密码')}<div class="field"><label class="field-label">旧密码</label><input class="field-control" type="password" maxlength="20" placeholder="请输入旧密码" value="${esc(state.form.currentPassword || '')}" data-sheet-field="currentPassword" /></div><div class="field"><label class="field-label">新密码</label><input class="field-control" type="password" maxlength="20" placeholder="请输入 6–20 位新密码" value="${esc(state.form.newPassword || '')}" data-sheet-field="newPassword" /></div><div class="field"><label class="field-label">确认新密码</label><input class="field-control" type="password" maxlength="20" placeholder="请再次输入新密码" value="${esc(state.form.confirmPassword || '')}" data-sheet-field="confirmPassword" /></div><div class="sheet-note">Demo 初始密码为 123456</div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-password">确认修改</button></div>`; }
+function renderAvatarSheet() {
+  const preview = state.form.avatarPreview || '';
+  const previewStyle = preview ? ` style="background-image:url(&quot;${esc(preview)}&quot;)"` : '';
+  return `${sheetHead('修改头像')}<div class="sheet-note edit-limit-note">头像每 30 天只能修改一次，修改后需要通过安全审核。</div><div class="avatar-preview${preview ? ' has-image' : ''}"${previewStyle}>${preview ? '' : '头像预览'}</div><div class="field"><label class="field-label">上传头像</label><input class="field-control file-control" type="file" accept="image/*" data-file-field="avatarFile" /><small class="file-name">${esc(state.form.avatarFileName || '未选择图片')}</small>${state.form.avatarValidation ? `<div class="upload-validation ${state.form.avatarValidation.type}">${esc(state.form.avatarValidation.message)}</div>` : ''}</div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-avatar">保存头像</button></div>`;
+}
+function renderNicknameSheet() { return `${sheetHead('修改昵称', '昵称会展示在创作者数据中心和个人主页')}<div class="sheet-note edit-limit-note">昵称最多 8 个字，每 7 天只能修改一次，修改后需要通过安全审核。</div><div class="field"><label class="field-label">新昵称</label><input class="field-control" maxlength="8" value="${esc(state.form.nickname || state.creator.name)}" data-sheet-field="nickname" /><div class="field-tip">最多 8 个字</div></div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-nickname">保存昵称</button></div>`; }
 function renderPhoneSheet() { return `${sheetHead('修改绑定手机号', '更换手机号需要完成验证码校验')}<div class="field"><label class="field-label">新手机号</label><input class="field-control" inputmode="numeric" maxlength="11" placeholder="请输入新手机号" value="${esc(state.form.newPhone || '')}" data-sheet-field="newPhone" /></div><div class="field"><label class="field-label">验证码</label><div class="code-row"><input class="field-control" inputmode="numeric" maxlength="6" placeholder="请输入验证码" value="${esc(state.form.code || '')}" data-sheet-field="code" /><button class="code-button" data-action="sheet-code">获取验证码</button></div></div><div class="sheet-actions"><button class="primary-btn blue" data-action="save-phone">确认更换</button></div>`; }
 function renderWorkIdSheet() { return `${sheetHead('绑定好未来工号', '内部员工奖金收入将合并工资发放')}<div class="field"><label class="field-label">工号</label><input class="field-control" maxlength="30" placeholder="请输入工号" value="${esc(state.form.workId || state.creator.workId || '')}" data-sheet-field="workId" /></div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-work-id">确认绑定</button></div>`; }
 function renderIdentitySheet() {
@@ -1213,6 +1265,7 @@ function handleAction(action, target) {
     case 'demo-internal-login': setDemoLogin(true); break;
     case 'demo-external-login': setDemoLogin(false); break;
     case 'demo-unverified-login': setDemoUnverified(); break;
+    case 'toggle-auth-mode': state.authMode = target.dataset.authMode === 'password' ? 'password' : 'code'; render(); break;
     case 'auth-code': sendCode(); break;
     case 'contract-code': sendContractCode(); break;
     case 'auth-submit': submitAuth(); break;
@@ -1283,10 +1336,14 @@ function handleAction(action, target) {
     }
     case 'confirm-delete-content': deleteContent(state.form.contentType, state.form.contentId); break;
     case 'move-content': moveContent(target.dataset.contentType, target.dataset.contentId, target.dataset.direction); break;
+    case 'edit-avatar': openSheet('avatar', { avatarPreview: state.creator.avatar || '', avatarFileName: state.creator.avatarFileName || '' }); break;
+    case 'open-change-password': openSheet('changePassword', { currentPassword: '', newPassword: '', confirmPassword: '' }); break;
     case 'edit-nickname': openSheet('nickname', { nickname: state.creator.name }); break;
     case 'edit-phone': break;
     case 'sheet-code': sendCode(); break;
+    case 'save-avatar': saveAvatar(); break;
     case 'save-nickname': saveNickname(); break;
+    case 'save-password': savePassword(); break;
     case 'save-phone': savePhone(); break;
     case 'open-work-id': if (state.creator.employee) openSheet('workId', { workId: state.creator.workId || '' }); break;
     case 'save-work-id': {
@@ -1306,7 +1363,6 @@ function handleAction(action, target) {
     case 'open-withdrawal': state.activeView = 'withdrawal'; render(); break;
     case 'open-earnings-rules': openSheet('earningsRules'); break;
     case 'open-earnings-history': openSheet('earningsHistory'); break;
-    case 'open-revenue-breakdown': openSheet('revenueBreakdown', { workId: target.dataset.workId }); break;
     case 'open-withdraw-form': if (!state.creator.verified || state.creator.isMinor) return openSheet('identity'); if (!state.creator.enterprise && !state.creator.bank) return openSheet('bank'); openSheet('withdrawal'); break;
     case 'submit-withdraw': submitWithdraw(); break;
     case 'simulate-approve': approveWithdraw(); break;
@@ -1318,7 +1374,7 @@ function handleAction(action, target) {
     case 'set-history-range': state.historyRange = target.dataset.historyRange; render(); break;
     case 'app-hint': setToast('info', '请打开天天学 App', '进入「我的 · 个人中心」即可上传和管理作品'); break;
     case 'ranking': setToast('info', '大赛排名', 'Demo 中展示当前赛道第 18 名、全局第 126 名'); break;
-    case 'logout': state.authenticated = false; state.authForm = { phone: '', code: '', agreed: false }; state.codeSent = false; state.sheet = null; state.form = {}; state.postLoginPendingIdentity = false; state.onboardingQueue = []; state.onboardingActive = false; render(); setToast('info', '已退出登录', '再次登录会根据当前实名和银行卡状态继续校验'); break;
+    case 'logout': state.authenticated = false; state.authForm = { phone: '', code: '', password: '', agreed: false }; state.authMode = 'code'; state.codeSent = false; state.sheet = null; state.form = {}; state.postLoginPendingIdentity = false; state.onboardingQueue = []; state.onboardingActive = false; render(); setToast('info', '已退出登录', '再次登录会根据当前实名和银行卡状态继续校验'); break;
     case 'close-sheet': state.onboardingActive ? skipOnboardingStep() : closeSheet(); break;
     default: break;
   }
@@ -1367,7 +1423,7 @@ document.addEventListener('input', (event) => {
 });
 
 document.addEventListener('change', (event) => {
-  if (event.target.dataset.fileField) { const file = event.target.files?.[0]; if (event.target.dataset.fileField === 'videoFile' && file) assignVideoFile(file); else if (event.target.dataset.fileField === 'coverFile' && file) assignCoverFile(file); else { state.form[event.target.dataset.fileField] = file?.name || ''; render(); } }
+  if (event.target.dataset.fileField) { const file = event.target.files?.[0]; if (event.target.dataset.fileField === 'videoFile' && file) assignVideoFile(file); else if (event.target.dataset.fileField === 'coverFile' && file) assignCoverFile(file); else if (event.target.dataset.fileField === 'avatarFile' && file) assignAvatarFile(file); else { state.form[event.target.dataset.fileField] = file?.name || ''; render(); } }
   if (event.target.dataset.collectionVideo) { const ids = new Set(state.form.selectedVideoIds || []); if (event.target.checked) ids.add(event.target.dataset.collectionVideo); else ids.delete(event.target.dataset.collectionVideo); state.form.selectedVideoIds = [...ids]; }
   if (event.target.dataset.collectionDetailVideo) { const ids = new Set(state.form.collectionDetailSelectedVideoIds || []); if (event.target.checked) ids.add(event.target.dataset.collectionDetailVideo); else ids.delete(event.target.dataset.collectionDetailVideo); state.form.collectionDetailSelectedVideoIds = [...ids]; }
   if (event.target.dataset.collectionPickerVideo) { const ids = new Set(state.form.collectionPickerSelectedVideoIds || []); if (event.target.checked) ids.add(event.target.dataset.collectionPickerVideo); else ids.delete(event.target.dataset.collectionPickerVideo); state.form.collectionPickerSelectedVideoIds = [...ids]; }
