@@ -35,6 +35,14 @@ let activeLogPage = 1;
 const LOG_PAGE_SIZE = 10;
 const authorTagOptions = ['高危-恶意投稿', '提醒-不通过率高', '待关注', '优质'];
 const workTagOptions = ['存疑'];
+const qualityRejectOptions = [
+  { level: 'P0', name: '严重质量问题', tags: ['内容不完整', '叙事无头无尾', '视频时长异常', '知识明显错误', '音频缺失/丢音/双音轨', '音画严重不一致'] },
+  { level: 'P1', name: '主要质量问题', tags: ['角色音色串用', '人物形象漂移', '人物重复', '字幕与台词不一致', 'BGM 过响', '画面卡顿', '转场异常', '上下文衔接错误', '知识点不完整'] },
+  { level: 'P2', name: '一般质量问题', tags: ['字幕黑框/灰带/双层字幕', '画面黑边', '手部异常', '局部画面崩坏', '低频无关音频'] },
+  { level: 'P3', name: '其他问题', tags: ['其他内容质量问题', '自定义'] }
+];
+const qualityTagOptions = qualityRejectOptions.flatMap((group) => group.tags.map((tag) => ({ value: `${group.level}:${tag}`, label: tag, level: group.level })));
+const qualityTagMap = new Map(qualityTagOptions.map((option) => [option.value, option]));
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -43,6 +51,15 @@ const statusLabel = { pending: '待审核', approved: '已通过', rejected: '�
 const imageTextTypeLabel = { video: '视频封面标题', collection: '合集封面标题' };
 const statusClass = (status) => status === 'pending' ? 'pending' : status === 'rejected' ? 'rejected' : 'approved';
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
+const getQualityTags = (video) => Array.isArray(video.qualityTags) ? video.qualityTags : [];
+const formatQualityTag = (tag) => { const option = qualityTagMap.get(tag); return option ? `${option.level} · ${option.label}` : tag; };
+const qualityReasonItems = (video) => getQualityTags(video).map((tag) => `内容质量 · ${formatQualityTag(tag)}${tag === 'P3:自定义' && video.qualityCustomReason ? `：${video.qualityCustomReason}` : ''}`);
+function syncQualityReviewTags(video) { video.reviewTags = video.reviewTags.filter((tag) => !tag.startsWith('内容质量审核:')); getQualityTags(video).forEach((tag) => video.reviewTags.push(`内容质量审核:${tag}`)); }
+function renderQualityRejectFields(video) {
+  const selectedTags = getQualityTags(video);
+  const groups = qualityRejectOptions.map((group) => `<div class="quality-option-group"><strong><span class="quality-level quality-level-${group.level.toLowerCase()}">${group.level}</span>${group.name}</strong><div class="quality-option-list">${group.tags.map((tag) => { const value = `${group.level}:${tag}`; return `<label class="quality-check"><input type="checkbox" name="qualityRejectTag" value="${escapeHtml(value)}" ${selectedTags.includes(value) ? 'checked' : ''} /><span>${escapeHtml(tag)}</span></label>`; }).join('')}</div></div>`).join('');
+  return `<div class="quality-reject-section new-change-highlight"><div class="reason-label">内容质量问题（可多选）</div><div class="multi-select quality-reject-select" id="qualityRejectSelect"><button class="multi-select-trigger" id="qualityRejectTrigger" type="button" aria-expanded="false">${selectedTags.length ? `已选 ${selectedTags.length} 项` : '选择内容质量问题'} <span>⌄</span></button><div class="multi-select-menu quality-reject-menu" id="qualityRejectMenu" hidden>${groups}</div></div><input id="qualityCustomReason" class="quality-custom-input" type="text" placeholder="选择 P3 · 自定义后填写具体内容" value="${escapeHtml(video.qualityCustomReason || '')}" ${selectedTags.includes('P3:自定义') ? '' : 'hidden'} /></div>`;
+}
 
 function renderVideoList() {
   const list = $('#videoList');
@@ -54,9 +71,9 @@ function renderVideoList() {
   }
   list.innerHTML = filteredVideos.map((video) => `
     <article class="video-item ${video.id === selectedId ? 'is-selected' : ''}" data-video-id="${video.id}" tabindex="0" role="button" aria-label="查看 ${escapeHtml(video.title)}">
-      <div class="video-item-top"><div class="video-item-heading"><input class="video-select" type="checkbox" data-select-video="${video.id}" ${selectedIds.has(video.id) ? 'checked' : ''} aria-label="选择 ${escapeHtml(video.title)}" /><div class="video-item-title">${escapeHtml(video.title)}</div></div><div class="video-item-statuses">${video.workTags.includes('存疑') ? '<span class="work-status-pill change-highlight-inline">存疑</span>' : ''}<span class="status-pill ${statusClass(video.status)}">${statusLabel[video.status]}</span></div></div>
+      <div class="video-item-top"><div class="video-item-heading"><input class="video-select" type="checkbox" data-select-video="${video.id}" ${selectedIds.has(video.id) ? 'checked' : ''} aria-label="选择 ${escapeHtml(video.title)}" /><div class="video-item-title">${escapeHtml(video.title)}</div></div><div class="video-item-statuses">${video.workTags.includes('存疑') ? '<span class="work-status-pill">存疑</span>' : ''}<span class="status-pill ${statusClass(video.status)}">${statusLabel[video.status]}</span></div></div>
       <div class="video-item-meta">${escapeHtml(video.submittedAt)} · ${escapeHtml(video.producer)}</div>
-      <div class="video-item-author change-highlight-inline">作者：${escapeHtml(video.author.name)} <span>${escapeHtml(video.author.id)}</span>${video.authorTags.length ? `<span class="author-tag-inline">${video.authorTags.map((tag) => escapeHtml(tag)).join(' · ')}</span>` : ''}</div>
+      <div class="video-item-author">作者：${escapeHtml(video.author.name)} <span>${escapeHtml(video.author.id)}</span>${video.authorTags.length ? `<span class="author-tag-inline">${video.authorTags.map((tag) => escapeHtml(tag)).join(' · ')}</span>` : ''}</div>
       <div class="video-item-id">视频 #${escapeHtml(video.id)}</div>
     </article>`).join('');
   $$('.video-item[data-video-id]').forEach((item) => {
@@ -75,29 +92,31 @@ function renderVideoStage(video) {
   }
   $('#videoStage').innerHTML = `
     <div class="video-art"><div class="video-art-lines"></div></div>
-    <div class="video-overlay"><h2>${escapeHtml(video.title)}</h2><p>${escapeHtml(video.business)} · ${escapeHtml(video.id)}</p><p class="video-author-line change-highlight-inline">作者：${escapeHtml(video.author.name)} · ${escapeHtml(video.author.id)}</p></div>
+    <div class="video-overlay"><h2>${escapeHtml(video.title)}</h2><p>${escapeHtml(video.business)} · ${escapeHtml(video.id)}</p><p class="video-author-line">作者：${escapeHtml(video.author.name)} · ${escapeHtml(video.author.id)}</p></div>
     <div class="video-center-copy"><div class="play-circle">▶</div><strong>${escapeHtml(video.scene)} · 固定占位画面</strong><small>此处模拟视频播放区域</small></div>
     <div class="video-controls"><div class="progress"><span></span></div><div class="controls-row"><div class="controls-left"><span class="control-play">▶</span><span>0:00 / ${escapeHtml(video.duration)}</span></div><span>◉　⛶　⋮</span></div></div>`;
 }
 
 function renderInsight(video) {
   if (!video) { $('#insightColumn').innerHTML = ''; return; }
-  const reasons = video.reasons.length ? video.reasons.map((reason) => `<div class="reason-item">${escapeHtml(reason)}</div>`).join('') : '<div class="ai-message">请选择预置原因，或补充自定义说明</div>';
+  const displayedReasons = [...video.reasons, ...qualityReasonItems(video).filter((reason) => !video.reasons.includes(reason))];
+  const reasons = displayedReasons.length ? displayedReasons.map((reason) => `<div class="reason-item">${escapeHtml(reason)}</div>`).join('') : '<div class="ai-message">请选择预置原因，或补充自定义说明</div>';
   const actionArea = video.status === 'pending' ? `
     <form class="reject-form" id="rejectForm">
       <label class="reason-label" for="rejectPreset">驳回理由</label>
       <select id="rejectPreset"><option value="">选择常用理由</option><option value="存在外部平台水印">存在外部平台水印</option><option value="内容与标题不符">内容与标题不符</option><option value="疑似重复投稿">疑似重复投稿</option><option value="素材版权信息不完整">素材版权信息不完整</option></select>
       <input id="rejectReason" type="text" placeholder="补充具体说明（可选）" />
+      ${renderQualityRejectFields(video)}
       <div class="review-actions"><button class="approve-button" id="approveVideo" type="button">✓ 通过</button><button class="confirm-reject" type="submit">× 驳回</button></div>
     </form>` : `<div class="review-actions"><button class="ghost-button" type="button" disabled>本轮已完成审核</button></div>`;
   const authorTags = authorTagOptions.map((tag) => `<button class="tag-toggle ${video.authorTags.includes(tag) ? 'is-active' : ''}" data-tag-type="author" data-tag-value="${escapeHtml(tag)}" type="button">${video.authorTags.includes(tag) ? '✓ ' : '+ '}${escapeHtml(tag)}</button>`).join('');
   const workTags = workTagOptions.map((tag) => `<button class="tag-toggle ${video.workTags.includes(tag) ? 'is-active' : ''}" data-tag-type="work" data-tag-value="${escapeHtml(tag)}" type="button">${video.workTags.includes(tag) ? '✓ ' : '+ '}${escapeHtml(tag)}</button>`).join('');
   $('#insightColumn').innerHTML = `
     <section class="insight-card"><h3>当前最终结果 <span>${statusLabel[video.status]}</span></h3><div class="card-rule"></div><div class="result-detail"><strong>${escapeHtml(video.finalResult)}</strong><br>${escapeHtml(video.finalBy)} · ${escapeHtml(video.finalAt)}<br><span>${video.status === 'rejected' ? '可重新提交，需补充整改说明' : video.status === 'approved' ? '审核结论已生效' : '等待人工审核结论'}</span></div></section>
-    <section class="insight-card tag-card change-highlight-panel"><h3>作者 / 作品标签 <span>可编辑</span></h3><div class="card-rule"></div><div class="tag-section-title">作者标签</div><div class="tag-toggle-list">${authorTags}</div><div class="tag-section-title">作品标签</div><div class="tag-toggle-list">${workTags}</div></section>
     <section class="insight-card"><h3>判罚理由 <span>${video.ai.rules}</span></h3><div class="card-rule"></div><div class="ai-message">${escapeHtml(video.ai.reason)}</div><div class="ai-tag-row">${video.ai.tags.map((tag) => `<span class="ai-tag">${escapeHtml(tag)}</span>`).join('')}</div></section>
     <section class="insight-card"><h3>安全风控 <span>AI 机器审核</span></h3><div class="card-rule"></div><div class="risk-state"><strong>${escapeHtml(video.ai.safety)}</strong><small>命中 ${video.ai.rules} 条规则</small></div></section>
-    <section class="insight-card"><h3>驳回原因 <span>${video.reasons.length}</span></h3><div class="card-rule"></div><div class="reason-list">${reasons}</div>${actionArea}</section>`;
+    <section class="insight-card"><h3>驳回原因 <span>${video.reasons.length}</span></h3><div class="card-rule"></div><div class="reason-list">${reasons}</div>${actionArea}</section>
+    <section class="insight-card tag-card"><h3>作者 / 作品标签 <span>可编辑</span></h3><div class="card-rule"></div><div class="tag-section-title">作者标签</div><div class="tag-toggle-list">${authorTags}</div><div class="tag-section-title">作品标签</div><div class="tag-toggle-list">${workTags}</div></section>`;
   bindReviewActions(video);
   bindTagActions(video);
 }
@@ -249,7 +268,7 @@ function bindImageTextReviewActions(item) {
 }
 
 function getQueueFilters() {
-  return { business: $('#businessFilter').value, producer: $('#producerFilter').value, authorName: $('#authorNameFilter').value.trim().toLowerCase(), authorId: $('#authorIdFilter').value.trim().toLowerCase(), keyword: $('#keywordFilter').value.trim().toLowerCase(), date: $('#dateFilter').value, status: $('#statusFilter').value, reviewer: $('#reviewerFilter').value, machineTags: $$('input[name="machineTagFilter"]:checked').map((input) => input.value), specialTags: $$('input[name="specialTagFilter"]:checked').map((input) => input.value), sort: $('#sortFilter').value };
+  return { business: $('#businessFilter').value, producer: $('#producerFilter').value, authorName: $('#authorNameFilter').value.trim().toLowerCase(), authorId: $('#authorIdFilter').value.trim().toLowerCase(), keyword: $('#keywordFilter').value.trim().toLowerCase(), date: $('#dateFilter').value, status: $('#statusFilter').value, reviewer: $('#reviewerFilter').value, machineTags: $$('input[name="machineTagFilter"]:checked').map((input) => input.value), qualityTags: $$('input[name="qualityTagFilter"]:checked').map((input) => input.value), specialTags: $$('input[name="specialTagFilter"]:checked').map((input) => input.value), sort: $('#sortFilter').value };
 }
 
 function applyFilters() {
@@ -259,16 +278,17 @@ function applyFilters() {
     const authorNameMatch = !filter.authorName || video.author.name.toLowerCase().includes(filter.authorName);
     const authorIdMatch = !filter.authorId || video.author.id.toLowerCase().includes(filter.authorId);
     const machineMatch = !filter.machineTags.length || filter.machineTags.some((tag) => video.reviewTags.includes(tag));
+    const qualityMatch = !filter.qualityTags.length || filter.qualityTags.some((tag) => getQualityTags(video).includes(tag));
     const allSpecialTags = [...video.specialTags, ...video.authorTags.map((tag) => tag.split('-')[0]), ...video.workTags];
     const specialMatch = !filter.specialTags.length || filter.specialTags.some((tag) => allSpecialTags.includes(tag));
-    return (!filter.business || video.business === filter.business) && (!filter.producer || video.producer === filter.producer) && authorNameMatch && authorIdMatch && keywordMatch && (!filter.date || video.submittedAt.startsWith(filter.date)) && (!filter.status || video.status === filter.status) && (!filter.reviewer || video.reviewer === filter.reviewer) && machineMatch && specialMatch;
+    return (!filter.business || video.business === filter.business) && (!filter.producer || video.producer === filter.producer) && authorNameMatch && authorIdMatch && keywordMatch && (!filter.date || video.submittedAt.startsWith(filter.date)) && (!filter.status || video.status === filter.status) && (!filter.reviewer || video.reviewer === filter.reviewer) && machineMatch && qualityMatch && specialMatch;
   });
   filteredVideos.sort((a, b) => filter.sort === 'oldest' ? a.submittedAt.localeCompare(b.submittedAt) : b.submittedAt.localeCompare(a.submittedAt));
   if (!filteredVideos.some((video) => video.id === selectedId)) selectedId = filteredVideos[0]?.id || '';
   renderQueue();
 }
 
-function clearFilters() { ['businessFilter', 'producerFilter', 'dateFilter', 'statusFilter', 'reviewerFilter'].forEach((id) => { $(`#${id}`).value = ''; }); ['authorNameFilter', 'authorIdFilter', 'keywordFilter'].forEach((id) => { $(`#${id}`).value = ''; }); $$('input[name="machineTagFilter"],input[name="specialTagFilter"]').forEach((input) => { input.checked = false; }); $('#sortFilter').value = 'latest'; filteredVideos = [...videos]; selectedId = videos[0].id; selectedIds.clear(); updateMachineTagTrigger(); renderQueue(); }
+function clearFilters() { ['businessFilter', 'producerFilter', 'dateFilter', 'statusFilter', 'reviewerFilter'].forEach((id) => { $(`#${id}`).value = ''; }); ['authorNameFilter', 'authorIdFilter', 'keywordFilter'].forEach((id) => { $(`#${id}`).value = ''; }); $$('input[name="machineTagFilter"],input[name="qualityTagFilter"],input[name="specialTagFilter"]').forEach((input) => { input.checked = false; }); $('#sortFilter').value = 'latest'; filteredVideos = [...videos]; selectedId = videos[0].id; selectedIds.clear(); updateMachineTagTrigger(); updateQualityTagTrigger(); renderQueue(); }
 
 function updateMachineTagTrigger() {
   const selected = $$('input[name="machineTagFilter"]:checked');
@@ -283,6 +303,33 @@ function toggleMachineTagMenu(force) {
   $('#machineTagTrigger').setAttribute('aria-expanded', String(open));
 }
 
+function updateQualityTagTrigger() {
+  const selected = $$('input[name="qualityTagFilter"]:checked');
+  const trigger = $('#qualityTagTrigger');
+  trigger.firstChild.textContent = selected.length ? `已选 ${selected.length} 项 ` : '选择内容质量驳回理由 ';
+}
+
+function toggleQualityTagMenu(force) {
+  const menu = $('#qualityTagMenu');
+  const open = typeof force === 'boolean' ? force : menu.hidden;
+  menu.hidden = !open;
+  $('#qualityTagTrigger').setAttribute('aria-expanded', String(open));
+}
+
+function updateQualityRejectTrigger() {
+  const selected = $$('input[name="qualityRejectTag"]:checked');
+  const trigger = $('#qualityRejectTrigger');
+  if (trigger) trigger.firstChild.textContent = selected.length ? `已选 ${selected.length} 项 ` : '选择内容质量问题 ';
+}
+
+function toggleQualityRejectMenu(force) {
+  const menu = $('#qualityRejectMenu');
+  if (!menu) return;
+  const open = typeof force === 'boolean' ? force : menu.hidden;
+  menu.hidden = !open;
+  $('#qualityRejectTrigger').setAttribute('aria-expanded', String(open));
+}
+
 function addLog(video, result, type = '视频审核', evidence = '审核记录 · 提交时快照') {
   const now = new Date();
   const time = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -291,9 +338,32 @@ function addLog(video, result, type = '视频审核', evidence = '审核记录 �
 
 function bindReviewActions(video) {
   const approve = $('#approveVideo');
-  if (approve) approve.addEventListener('click', () => { const previous = video.finalResult; video.status = 'approved'; video.finalResult = '已通过'; video.finalBy = '张审核'; video.finalAt = '刚刚'; video.reasons = []; addLog(video, `${previous || '待审核'} → 已通过`); filteredVideos = videos.filter((item) => filteredVideos.some((filtered) => filtered.id === item.id)); renderQueue(); showToast('审核通过，已写入操作记录'); });
+  if (approve) approve.addEventListener('click', () => { const previous = video.finalResult; video.status = 'approved'; video.finalResult = '已通过'; video.finalBy = '张审核'; video.finalAt = '刚刚'; video.reasons = []; video.qualityTags = []; video.qualityCustomReason = ''; syncQualityReviewTags(video); addLog(video, `${previous || '待审核'} → 已通过`); filteredVideos = videos.filter((item) => filteredVideos.some((filtered) => filtered.id === item.id)); renderQueue(); showToast('审核通过，已写入操作记录'); });
   const rejectForm = $('#rejectForm');
-  if (rejectForm) rejectForm.addEventListener('submit', (event) => { event.preventDefault(); const preset = $('#rejectPreset').value.trim(); const custom = $('#rejectReason').value.trim(); const reason = [preset, custom].filter(Boolean).join('：'); if (!reason) { showToast('请选择或填写驳回理由'); return; } const previous = video.finalResult; video.status = 'rejected'; video.finalResult = '已驳回'; video.finalBy = '张审核'; video.finalAt = '刚刚'; video.reasons = [reason]; addLog(video, `${previous || '待审核'} → 已驳回`, '改判', `人工驳回说明 · ${reason}`); filteredVideos = videos.filter((item) => filteredVideos.some((filtered) => filtered.id === item.id)); renderQueue(); showToast('已驳回，理由已写入操作记录'); });
+  if (rejectForm) {
+    $('#qualityRejectTrigger').addEventListener('click', () => toggleQualityRejectMenu());
+    const customTag = $('input[name="qualityRejectTag"][value="P3:自定义"]');
+    $$('input[name="qualityRejectTag"]').forEach((input) => input.addEventListener('change', () => {
+      updateQualityRejectTrigger();
+      if (input === customTag) $('#qualityCustomReason').hidden = !customTag.checked;
+    }));
+    rejectForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const preset = $('#rejectPreset').value.trim();
+      const custom = $('#rejectReason').value.trim();
+      const qualityTags = $$('input[name="qualityRejectTag"]:checked').map((input) => input.value);
+      const qualityCustomReason = $('#qualityCustomReason').value.trim();
+      if (qualityTags.includes('P3:自定义') && !qualityCustomReason) { showToast('请补充 P3 自定义内容质量问题'); return; }
+      const reason = [preset, custom].filter(Boolean).join('：');
+      if (!reason && !qualityTags.length) { showToast('请选择或填写驳回理由'); return; }
+      const qualityReasons = qualityTags.map((tag) => `内容质量 · ${formatQualityTag(tag)}${tag === 'P3:自定义' ? `：${qualityCustomReason}` : ''}`);
+      const previous = video.finalResult;
+      video.status = 'rejected'; video.finalResult = '已驳回'; video.finalBy = '张审核'; video.finalAt = '刚刚'; video.reasons = [reason, ...qualityReasons].filter(Boolean); video.qualityTags = qualityTags; video.qualityCustomReason = qualityCustomReason; syncQualityReviewTags(video);
+      video.reviewTags = video.reviewTags.filter((tag) => !tag.startsWith('人工驳回说明:')); video.reviewTags.push('人工驳回说明:有');
+      addLog(video, `${previous || '待审核'} → 已驳回`, '改判', `人工驳回说明 · ${video.reasons.join('；')}`);
+      filteredVideos = videos.filter((item) => filteredVideos.some((filtered) => filtered.id === item.id)); renderQueue(); showToast('已驳回，理由已写入操作记录');
+    });
+  }
 }
 
 function bindTagActions(video) {
@@ -359,8 +429,8 @@ function executeBatchAction() {
     video.status = batchAction === 'approve' ? 'approved' : 'rejected';
     video.finalResult = batchAction === 'approve' ? '已通过' : '已驳回';
     video.finalBy = '张审核'; video.finalAt = '刚刚';
-    if (batchAction === 'reject') { video.reasons = [reason]; video.reviewTags = video.reviewTags.filter((tag) => !tag.startsWith('人工驳回说明:')); video.reviewTags.push('人工驳回说明:有'); }
-    else { video.reasons = []; video.reviewTags = video.reviewTags.filter((tag) => !tag.startsWith('人工驳回说明:')); video.reviewTags.push('人工驳回说明:无'); }
+    if (batchAction === 'reject') { video.reasons = [reason]; video.qualityTags = []; video.qualityCustomReason = ''; syncQualityReviewTags(video); video.reviewTags = video.reviewTags.filter((tag) => !tag.startsWith('人工驳回说明:')); video.reviewTags.push('人工驳回说明:有'); }
+    else { video.reasons = []; video.qualityTags = []; video.qualityCustomReason = ''; syncQualityReviewTags(video); video.reviewTags = video.reviewTags.filter((tag) => !tag.startsWith('人工驳回说明:')); video.reviewTags.push('人工驳回说明:无'); }
     addLog(video, `${previous} → ${video.finalResult}`, '改判', `批量操作 · ${reason || '审核结论更新'}`);
   });
   selectedIds.clear();
@@ -401,8 +471,8 @@ function renderLogs(list = logs) {
     const changes = entries.filter((log) => log.type === '改判' || log.result.includes('→')).length;
     const recent = entries.slice(0, 2).map((log) => `<span class="operation-summary-item"><b>${escapeHtml(formatShortDate(log.time))}</b> ${escapeHtml(log.operatorName)} <em>${escapeHtml(normalizeResult(log.result))}</em></span>`).join('');
     const notes = entries.slice(0, 2).map((log) => `<span class="operation-note-item">${escapeHtml(log.evidence || '暂无审核说明')}</span>`).join('');
-    const moreButton = entries.length > 2 ? '<button class="more-log-button change-highlight-button" type="button">展开更多</button>' : '';
-    return `<tr class="log-list-row"><td><div class="log-video-cell"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(target)}</small></div></td><td class="change-highlight-cell"><span class="status-pill ${statusClass(finalStatus)}">${escapeHtml(finalResult)}</span></td><td class="change-highlight-cell"><div class="operation-summary clickable-operation" data-open-log="${groupId}" role="button" tabindex="0" title="查看详细操作记录">${recent}</div>${moreButton}</td><td class="change-highlight-cell"><div class="operation-notes">${notes}</div></td><td><span class="change-count">${changes} 次改判</span></td><td><span class="latest-log-time">${escapeHtml(latest.time)}</span></td></tr>`;
+    const moreButton = entries.length > 2 ? '<button class="more-log-button" type="button">展开更多</button>' : '';
+    return `<tr class="log-list-row"><td><div class="log-video-cell"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(target)}</small></div></td><td><span class="status-pill ${statusClass(finalStatus)}">${escapeHtml(finalResult)}</span></td><td><div class="operation-summary clickable-operation" data-open-log="${groupId}" role="button" tabindex="0" title="查看详细操作记录">${recent}</div>${moreButton}</td><td><div class="operation-notes">${notes}</div></td><td><span class="change-count">${changes} 次改判</span></td><td><span class="latest-log-time">${escapeHtml(latest.time)}</span></td></tr>`;
   }).join('');
   $$('[data-open-log]').forEach((button) => {
     button.addEventListener('click', (event) => { event.stopPropagation(); openLogDetail(button.dataset.openLog); });
@@ -461,6 +531,10 @@ $('#clearFilters').addEventListener('click', clearFilters);
 $('#machineTagTrigger').addEventListener('click', () => toggleMachineTagMenu());
 $$('input[name="machineTagFilter"]').forEach((input) => input.addEventListener('change', updateMachineTagTrigger));
 document.addEventListener('click', (event) => { if (!event.target.closest('#machineTagSelect')) toggleMachineTagMenu(false); });
+$('#qualityTagTrigger').addEventListener('click', () => toggleQualityTagMenu());
+$$('input[name="qualityTagFilter"]').forEach((input) => input.addEventListener('change', updateQualityTagTrigger));
+document.addEventListener('click', (event) => { if (!event.target.closest('#qualityTagSelect')) toggleQualityTagMenu(false); });
+document.addEventListener('click', (event) => { if (!event.target.closest('#qualityRejectSelect')) toggleQualityRejectMenu(false); });
 $('#applyLogFilters').addEventListener('click', applyLogFilters);
 $('#resetLogFilters').addEventListener('click', resetLogFilters);
 $('#keywordFilter').addEventListener('keydown', (event) => { if (event.key === 'Enter') applyFilters(); });
