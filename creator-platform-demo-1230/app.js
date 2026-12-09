@@ -46,7 +46,7 @@ const initialState = {
   authForm: { phone: '', code: '', password: '', agreed: false },
   authMode: 'code',
   codeSent: false,
-  creator: { name: '小王的科学大厅', appName: '小王的科学大厅', phone: '13812345678', loginPassword: '123456', contractPhone: '13812345678', avatar: '', avatarFileName: '', avatarReviewStatus: '', avatarLastChangedAt: null, nicknameReviewStatus: '', nicknameLastChangedAt: null, verified: false, idStatus: 'unverified', isMinor: false, employee: false, workId: '', identity: null, bank: null, enterprise: null, platformRegistered: false, contractStatus: 'unsigned', payee: '微信 · 小王' },
+  creator: { name: '小王的科学大厅', appName: '小王的科学大厅', phone: '13812345678', loginPassword: '123456', contractPhone: '13812345678', avatar: 'data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 width%3D%22112%22 height%3D%22112%22 viewBox%3D%220 0 112 112%22%3E%3Crect width%3D%22112%22 height%3D%22112%22 rx%3D%2256%22 fill%3D%22%23e5edff%22%2F%3E%3Ctext x%3D%2256%22 y%3D%2272%22 text-anchor%3D%22middle%22 fill%3D%22%23356dff%22 font-size%3D%2252%22 font-family%3D%22sans-serif%22%3E%E5%B0%8F%3C%2Ftext%3E%3C%2Fsvg%3E', avatarFileName: '默认头像', avatarReviewStatus: '', avatarLastChangedAt: null, nicknameReviewStatus: '', nicknameLastChangedAt: null, verified: false, idStatus: 'unverified', isMinor: false, employee: false, workId: '', identity: null, bank: null, enterprise: null, platformRegistered: false, contractStatus: 'unsigned', payee: '微信 · 小王' },
   managedWorks: [
     { id: 'video-1', title: '为什么鸟能飞起来？', cover: 'orange', coverFileName: 'bird-flight-cover.jpg', videoFileName: 'bird-flight.mp4', createdAt: '2026-11-11T15:19:00', reviewStatus: '审核通过', status: '已上架', knowledgePath: ['科学', '自然科学', '物理', '力与运动'], knowledgeTags: ['空气动力学', '动物科学'], topicTags: ['鸟类', '飞行'], visualTags: ['动画讲解', '实验演示'], stats: { plays: 223, likes: 18, comments: 2, danmaku: 5 }, comments: [{ id: 'comment-1', user: '小小观察员', text: '讲得很清楚，终于理解鸟为什么能飞了！', reply: '' }, { id: 'comment-2', user: '科学小博士', text: '可以再讲讲翅膀的形状吗？', reply: '' }], pinned: false },
     { id: 'video-2', title: '为什么月亮有时候圆有时候不圆？', cover: 'blue', coverFileName: 'moon-cover.jpg', videoFileName: 'moon-phase.mp4', createdAt: '2026-11-10T19:15:00', reviewStatus: '审核中', status: '审核中', knowledgePath: ['科学', '自然科学', '天文学', '月相'], knowledgeTags: ['天文', '月相'], topicTags: ['月亮', '自然观察'], visualTags: ['实拍', '图文讲解'], stats: { plays: 274, likes: 8, comments: 1, danmaku: 3 }, comments: [{ id: 'comment-3', user: '月亮观察员', text: '月相变化的周期是多少？', reply: '' }], pinned: false },
@@ -228,6 +228,18 @@ function sendContractCode() {
   setToast('success', '验证码已发送', 'Demo 验证码为 123456，请完成签约手机号校验');
 }
 
+function sendPasswordCode() {
+  if (!/^1\d{10}$/.test(String(state.creator.phone || ''))) return setToast('error', '手机号未绑定', '请先绑定手机号后再设置密码');
+  state.form.passwordCodeSent = true;
+  render();
+  setToast('success', '验证码已发送', 'Demo 验证码为 123456');
+}
+
+function verifyPasswordCode() {
+  if (!state.form.passwordCodeSent || String(state.form.passwordCode || '') !== '123456') return setToast('error', '验证码错误', '请输入短信验证码，Demo 验证码为 123456');
+  openSheet('changePassword', { passwordVerified: true, newPassword: '' });
+}
+
 function submitAuth() {
   const form = state.authForm;
   if (!form.agreed) return setToast('error', '请先勾选协议', '请阅读并同意《创作者版权协议》和《用户隐私声明xxx》');
@@ -253,16 +265,13 @@ function updateAuthField(field, value) {
 }
 
 function savePassword() {
-  const current = String(state.form.currentPassword || '');
   const next = String(state.form.newPassword || '');
-  const confirm = String(state.form.confirmPassword || '');
-  if (current !== state.creator.loginPassword) return setToast('error', '旧密码错误', '请输入当前正在使用的登录密码');
-  if (next.length < 6 || next.length > 20) return setToast('error', '新密码格式不正确', '新密码长度需为 6–20 位');
-  if (next !== confirm) return setToast('error', '两次密码不一致', '请重新确认新密码');
-  if (next === current) return setToast('error', '新密码未变化', '请设置与旧密码不同的新密码');
-  state.creator.loginPassword = next;
+  const categoryCount = [/[A-Za-z]/, /\d/, /[^A-Za-z0-9]/].filter((pattern) => pattern.test(next)).length;
+  if (!state.form.passwordVerified) return setToast('error', '请先验证手机号', '请完成短信验证码校验');
+  if (next.length < 8 || next.length > 16) return setToast('error', '密码格式不正确', '密码需为 8–16 位');
+  if (categoryCount < 2) return setToast('error', '密码格式不正确', '密码要至少包含字母、数字、符号 2 种元素');
   closeSheet();
-  setToast('success', '密码修改成功', '下次登录请使用新密码');
+  setToast('success', '密码设置成功', '已完成手机号验证；Demo 登录密码仍为 123456');
 }
 
 function verifyIdentity(result) {
@@ -361,12 +370,33 @@ function saveAvatar() {
   if (state.creator.avatarLastChangedAt && Date.now() - new Date(state.creator.avatarLastChangedAt).getTime() < 30 * 24 * 60 * 60 * 1000) return setToast('error', '暂不可修改', '头像每 30 天只能修改一次');
   if (!state.form.avatarPreview) return setToast('error', '请选择头像', '请上传一张图片后再保存');
   if (state.form.avatarValidation?.type === 'error') return setToast('error', '头像校验失败', state.form.avatarValidation.message);
-  state.creator.avatar = state.form.avatarPreview;
-  state.creator.avatarFileName = state.form.avatarFileName || '头像图片';
-  state.creator.avatarReviewStatus = '审核中';
-  state.creator.avatarLastChangedAt = new Date().toISOString();
-  closeSheet();
-  setToast('success', '头像已提交审核', '审核通过后将正式生效');
+  const commitAvatar = (avatarData) => {
+    state.creator.avatar = avatarData;
+    state.creator.avatarFileName = state.form.avatarFileName || '头像图片';
+    state.creator.avatarReviewStatus = '审核中';
+    state.creator.avatarLastChangedAt = new Date().toISOString();
+    closeSheet();
+    setToast('success', '头像已提交审核', '审核通过后将正式生效');
+  };
+  if (state.form.avatarSource && state.form.avatarImageWidth && state.form.avatarImageHeight) {
+    const image = new Image();
+    image.onload = () => {
+      const displayScale = state.form.avatarDisplayWidth / image.width;
+      const crop = state.form.avatarCrop || { x: 0, y: 0 };
+      const sourceSize = 112 / displayScale;
+      const sourceX = Math.max(0, Math.min(image.width - sourceSize, -crop.x / displayScale));
+      const sourceY = Math.max(0, Math.min(image.height - sourceSize, -crop.y / displayScale));
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      canvas.getContext('2d').drawImage(image, sourceX, sourceY, sourceSize, sourceSize, 0, 0, 256, 256);
+      commitAvatar(canvas.toDataURL('image/png'));
+    };
+    image.onerror = () => setToast('error', '头像处理失败', '请重新选择图片后再试');
+    image.src = state.form.avatarSource;
+    return;
+  }
+  commitAvatar(state.form.avatarPreview);
 }
 
 function savePhone() {
@@ -503,7 +533,7 @@ function renderDemoToolbar() {
 function renderAuth() {
   // 产品交互注释：登录成功后自动关联天天学 App 账号并读取 App 名称，无需填写创作者昵称；该规则不在真实登录页展示。
   const passwordMode = state.authMode === 'password';
-  const loginMethod = `<div class="auth-mode-tabs"><button type="button" class="${passwordMode ? '' : 'active'}" data-action="toggle-auth-mode" data-auth-mode="code">验证码登录</button><button type="button" class="${passwordMode ? 'active' : ''}" data-action="toggle-auth-mode" data-auth-mode="password">密码登录</button></div>`;
+  const loginMethod = `<div class="auth-mode-tabs requirement-highlight"><button type="button" class="${passwordMode ? '' : 'active'}" data-action="toggle-auth-mode" data-auth-mode="code">验证码登录</button><button type="button" class="${passwordMode ? 'active' : ''}" data-action="toggle-auth-mode" data-auth-mode="password">密码登录</button></div>`;
   const credentialField = passwordMode ? `<div class="field"><label class="field-label">登录密码</label><input class="field-control" type="password" maxlength="20" placeholder="请输入登录密码" value="${esc(state.authForm.password)}" data-auth-field="password" /><div class="field-tip">Demo 初始密码为 123456</div></div>` : `<div class="field"><label class="field-label">验证码</label><div class="code-row"><input class="field-control" inputmode="numeric" maxlength="6" placeholder="请输入验证码" value="${esc(state.authForm.code)}" data-auth-field="code" /><button class="code-button" data-action="auth-code" ${state.codeSent ? 'disabled' : ''}>${state.codeSent ? '已发送' : '获取验证码'}</button></div></div>`;
   return `<div class="h5-app is-auth">${renderDemoToolbar()}<main class="h5-auth"><div class="auth-brand"><span class="brand-mark">T</span><div><strong>天天学</strong><small>CREATOR CENTER</small></div></div><div class="auth-intro"><h1>登录创作者中心</h1><p>${passwordMode ? '使用手机号和密码登录创作者中心。' : '手机号验证码登录，新用户登录后将自动注册创建账号。'}</p></div><form class="auth-form" onsubmit="return false">${loginMethod}<div class="field"><label class="field-label">手机号</label><input class="field-control" inputmode="numeric" maxlength="11" placeholder="请输入手机号" value="${esc(state.authForm.phone)}" data-auth-field="phone" /></div>${credentialField}<label class="auth-agree"><input type="checkbox" ${state.authForm.agreed ? 'checked' : ''} data-auth-field="agreed" /><span>我已阅读并同意 <a href="#" data-action="open-agreement">《创作者版权协议》</a>、<a href="#" data-action="open-privacy">《用户隐私声明xxx》</a></span></label><button class="primary-btn" data-action="auth-submit">登录并继续</button></form><div class="auth-note">天天学创作者中心 · 本地 Demo<br />不会提交真实身份、银行卡或验证码信息</div></main>${state.sheet === 'agreement' || state.sheet === 'privacy' ? renderSheet() : ''}</div>`;
 }
@@ -705,7 +735,7 @@ function renderSettingsV2Base() {
   const avatarStatus = state.creator.avatarReviewStatus === '审核中' ? '<span class="inline-status warning">审核中</span>' : state.creator.avatar ? '已设置' : '未设置';
   const avatarMarkup = state.creator.avatar ? `<div class="profile-avatar has-avatar" style="background-image:url(&quot;${esc(state.creator.avatar)}&quot;)"></div>` : `<div class="profile-avatar">${esc(state.creator.name.slice(0, 1))}</div>`;
   const nicknameStatus = state.creator.nicknameReviewStatus === '审核中' ? '<span class="inline-status warning">审核中</span>' : '';
-  return `${topbar('账号设置', '<button class="topbar-action" data-action="logout">退出</button>')}<main class="h5-main"><section class="profile-card">${avatarMarkup}<div><strong>${esc(state.creator.name)}</strong><small>${formatPhone(state.creator.phone)} · 已关联天天学 App</small></div></section>${contractNotice}<section class="earnings-card"><div class="earnings-top"><span>分成收益</span><button class="earnings-link" data-action="open-earnings-rules">创作者激励　›</button></div><div class="earnings-value">${rmbFixed(state.earnings.gross)}</div><div class="earnings-estimate">预估税后+${rmbFixed(state.earnings.estimatedAfterTax)}</div><div class="earnings-foot"><span>结算中${rmbFixed(state.earnings.settling)}</span><button data-action="open-earnings-history">历史收益</button></div></section><section class="settings-group"><div class="settings-label">账号资料</div><div class="h5-list"><button class="setting-row" data-action="edit-avatar"><span class="row-left"><span class="row-icon">●</span><span class="row-title">头像</span></span><span class="row-value">${avatarStatus} <span class="chevron">›</span></span></button><button class="setting-row" data-action="edit-nickname"><span class="row-left"><span class="row-icon">✎</span><span class="row-title">昵称</span></span><span class="row-value">${esc(state.creator.name)} ${nicknameStatus}<span class="chevron">›</span></span></button><button class="setting-row" data-action="edit-phone"><span class="row-left"><span class="row-icon">☎</span><span class="row-title">绑定手机号</span></span><span class="row-value">${formatPhone(state.creator.phone)} <span class="chevron">›</span></span></button></div></section><section class="settings-group"><div class="settings-label">身份与收款</div><div class="h5-list"><button class="setting-row" data-action="open-identity"><span class="row-left"><span class="row-icon">✓</span><span class="row-title">实名认证</span></span><span class="row-value"><span class="inline-status ${idStatusTone()}">${esc(identityValue)}</span><span class="chevron">›</span></span></button>${employeeRow}<button class="setting-row" data-action="edit-bank"><span class="row-left"><span class="row-icon">¥</span><span class="row-title">绑定银行卡</span></span><span class="row-value">${esc(bankValue)} <span class="chevron">›</span></span></button></div></section><section class="settings-group"><div class="settings-label">安全与协议</div><div class="h5-list"><button class="setting-row" data-action="open-change-password"><span class="row-left"><span class="row-icon">⌑</span><span class="row-title">修改密码</span></span><span class="row-value">登录密码 <span class="chevron">›</span></span></button><button class="setting-row" data-action="open-agreement"><span class="row-left"><span class="row-icon">§</span><span class="row-title">创作者版权协议</span></span><span class="row-value">已同意 <span class="chevron">›</span></span></button><button class="setting-row" data-action="open-privacy"><span class="row-left"><span class="row-icon">i</span><span class="row-title">用户隐私声明xxx</span></span><span class="chevron">›</span></button><button class="setting-row" data-action="logout"><span class="row-left"><span class="row-icon">↪</span><span class="row-title">退出登录</span></span><span class="chevron">›</span></button></div></section></main>${bottomNav()}`;
+  return `${topbar('账号设置', '<button class="topbar-action" data-action="logout">退出</button>')}<main class="h5-main"><section class="profile-card">${avatarMarkup}<div><strong>${esc(state.creator.name)}</strong><small>${formatPhone(state.creator.phone)} · 已关联天天学 App</small></div></section>${contractNotice}<section class="earnings-card"><div class="earnings-top"><span>分成收益</span><button class="earnings-link" data-action="open-earnings-rules">创作者激励　›</button></div><div class="earnings-value">${rmbFixed(state.earnings.gross)}</div><div class="earnings-estimate">预估税后+${rmbFixed(state.earnings.estimatedAfterTax)}</div><div class="earnings-foot"><span>结算中${rmbFixed(state.earnings.settling)}</span><button data-action="open-earnings-history">历史收益</button></div></section><section class="settings-group"><div class="settings-label">账号资料</div><div class="h5-list"><button class="setting-row requirement-highlight" data-action="edit-avatar"><span class="row-left"><span class="row-icon">●</span><span class="row-title">头像</span></span><span class="row-value">${avatarStatus} <span class="chevron">›</span></span></button><button class="setting-row requirement-highlight" data-action="edit-nickname"><span class="row-left"><span class="row-icon">✎</span><span class="row-title">昵称</span></span><span class="row-value">${esc(state.creator.name)} ${nicknameStatus}<span class="chevron">›</span></span></button><button class="setting-row" data-action="edit-phone"><span class="row-left"><span class="row-icon">☎</span><span class="row-title">绑定手机号</span></span><span class="row-value">${formatPhone(state.creator.phone)} <span class="chevron">›</span></span></button></div></section><section class="settings-group"><div class="settings-label">身份与收款</div><div class="h5-list"><button class="setting-row" data-action="open-identity"><span class="row-left"><span class="row-icon">✓</span><span class="row-title">实名认证</span></span><span class="row-value"><span class="inline-status ${idStatusTone()}">${esc(identityValue)}</span><span class="chevron">›</span></span></button>${employeeRow}<button class="setting-row" data-action="edit-bank"><span class="row-left"><span class="row-icon">¥</span><span class="row-title">绑定银行卡</span></span><span class="row-value">${esc(bankValue)} <span class="chevron">›</span></span></button></div></section><section class="settings-group"><div class="settings-label">安全与协议</div><div class="h5-list"><button class="setting-row requirement-highlight" data-action="open-change-password"><span class="row-left"><span class="row-icon">⌑</span><span class="row-title">修改密码</span></span><span class="row-value">登录密码 <span class="chevron">›</span></span></button><button class="setting-row" data-action="open-agreement"><span class="row-left"><span class="row-icon">§</span><span class="row-title">创作者版权协议</span></span><span class="row-value">已同意 <span class="chevron">›</span></span></button><button class="setting-row" data-action="open-privacy"><span class="row-left"><span class="row-icon">i</span><span class="row-title">用户隐私声明xxx</span></span><span class="chevron">›</span></span></button><button class="setting-row" data-action="logout"><span class="row-left"><span class="row-icon">↪</span><span class="row-title">退出登录</span></span><span class="chevron">›</span></button></div></section></main>${bottomNav()}`;
 }
 
 function renderSettingsV2() {
@@ -837,9 +867,27 @@ function assignAvatarFile(file) {
   }
   const reader = new FileReader();
   reader.onload = () => {
-    state.form.avatarPreview = reader.result;
-    state.form.avatarValidation = { type: 'success', message: '图片校验通过，可在圆形预览中确认头像效果。' };
-    render();
+    const image = new Image();
+    image.onload = () => {
+      const displayScale = Math.max(112 / image.width, 112 / image.height);
+      const displayWidth = image.width * displayScale;
+      const displayHeight = image.height * displayScale;
+      state.form.avatarSource = reader.result;
+      state.form.avatarPreview = reader.result;
+      state.form.avatarImageWidth = image.width;
+      state.form.avatarImageHeight = image.height;
+      state.form.avatarDisplayWidth = displayWidth;
+      state.form.avatarDisplayHeight = displayHeight;
+      state.form.avatarCrop = { x: (112 - displayWidth) / 2, y: (112 - displayHeight) / 2 };
+      state.form.avatarValidation = { type: 'success', message: '' };
+      render();
+    };
+    image.onerror = () => {
+      state.form.avatarPreview = '';
+      state.form.avatarValidation = { type: 'error', message: '无法读取头像图片，请更换文件后重试。' };
+      render();
+    };
+    image.src = reader.result;
   };
   reader.onerror = () => {
     state.form.avatarPreview = '';
@@ -1051,6 +1099,7 @@ function renderSheet() {
     privacy: renderPrivacySheet,
     earningsRules: renderEarningsRulesSheet,
     earningsHistory: renderEarningsHistorySheet,
+    passwordVerify: renderPasswordVerifySheet,
     changePassword: renderChangePasswordSheet,
     avatar: renderAvatarSheet,
     nickname: renderNicknameSheet,
@@ -1126,13 +1175,17 @@ function renderEarningsHistorySheet() {
   const list = visibleRecords.length ? visibleRecords.map((record) => `<div class="settlement-row"><div class="settlement-head"><span class="row-left"><span class="row-icon">¥</span><span><span class="row-title">${record.title}</span><small class="row-sub">更新时间 ${record.updatedAt}</small></span></span><span class="settlement-status ${record.status}">${record.statusText}</span></div><div class="settlement-amounts"><span>税前收益 ${rmb(record.beforeTax)}</span></div></div>`).join('') : '<div class="empty-card">当前时间范围内暂无月分成结算记录</div>';
   return `${sheetHead('结算明细', '结算周期为上月20日至本月19日产生的收益。当前页面仅展示结算的税前收益，实际收入以到账金额为准')}<div class="history-filter"><div class="h5-presets">${filters}</div>${rangePicker}</div><div class="settlement-list">${list}</div>`;
 }
-function renderChangePasswordSheet() { return `${sheetHead('修改密码', '修改成功后，下次登录请使用新密码')}<div class="field"><label class="field-label">旧密码</label><input class="field-control" type="password" maxlength="20" placeholder="请输入旧密码" value="${esc(state.form.currentPassword || '')}" data-sheet-field="currentPassword" /></div><div class="field"><label class="field-label">新密码</label><input class="field-control" type="password" maxlength="20" placeholder="请输入 6–20 位新密码" value="${esc(state.form.newPassword || '')}" data-sheet-field="newPassword" /></div><div class="field"><label class="field-label">确认新密码</label><input class="field-control" type="password" maxlength="20" placeholder="请再次输入新密码" value="${esc(state.form.confirmPassword || '')}" data-sheet-field="confirmPassword" /></div><div class="sheet-note">Demo 初始密码为 123456</div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-password">确认修改</button></div>`; }
+function renderPasswordVerifySheet() { return `${sheetHead('修改密码', '先验证手机号')}<div class="field requirement-highlight"><label class="field-label">验证码</label><div class="code-row"><input class="field-control" inputmode="numeric" maxlength="6" placeholder="请输入短信验证码" value="${esc(state.form.passwordCode || '')}" data-sheet-field="passwordCode" /><button class="code-button" data-action="password-code">${state.form.passwordCodeSent ? '重新获取' : '获取验证码'}</button></div><div class="field-tip">验证码将发送至 ${esc(formatPhone(state.creator.phone))}，Demo 验证码为 123456</div></div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="verify-password-code">下一步</button></div>`; }
+function renderChangePasswordSheet() { return `${sheetHead('设置新密码', '手机号验证通过')}<div class="sheet-note">密码要至少包含字母、数字、符号 2 种元素</div><div class="field requirement-highlight"><label class="field-label">新密码</label><input class="field-control" type="password" maxlength="16" placeholder="请输入8-16位密码" value="${esc(state.form.newPassword || '')}" data-sheet-field="newPassword" /></div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-password">确认修改</button></div>`; }
 function renderAvatarSheet() {
   const preview = state.form.avatarPreview || '';
   const previewStyle = preview ? ` style="background-image:url(&quot;${esc(preview)}&quot;)"` : '';
-  return `${sheetHead('修改头像')}<div class="sheet-note edit-limit-note">头像每 30 天只能修改一次，修改后需要通过安全审核。</div><div class="avatar-preview${preview ? ' has-image' : ''}"${previewStyle}>${preview ? '' : '头像预览'}</div><div class="field"><label class="field-label">上传头像</label><input class="field-control file-control" type="file" accept="image/*" data-file-field="avatarFile" /><small class="file-name">${esc(state.form.avatarFileName || '未选择图片')}</small>${state.form.avatarValidation ? `<div class="upload-validation ${state.form.avatarValidation.type}">${esc(state.form.avatarValidation.message)}</div>` : ''}</div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-avatar">保存头像</button></div>`;
+  const crop = state.form.avatarCrop || { x: 0, y: 0 };
+  const cropper = state.form.avatarSource && state.form.avatarDisplayWidth ? `<div class="avatar-cropper requirement-highlight" data-avatar-crop title="拖动图片调整裁剪区域"><img src="${esc(state.form.avatarSource)}" data-avatar-image draggable="false" style="width:${state.form.avatarDisplayWidth}px;height:${state.form.avatarDisplayHeight}px;left:${crop.x}px;top:${crop.y}px" /></div>` : `<div class="avatar-preview${preview ? ' has-image' : ''}"${previewStyle}>${preview ? '' : '头像预览'}</div>`;
+  const validation = state.form.avatarValidation?.type === 'error' ? `<div class="upload-validation error">${esc(state.form.avatarValidation.message)}</div>` : '';
+  return `${sheetHead('修改头像')}<div class="sheet-note edit-limit-note">头像每 30 天只能修改一次</div>${cropper}<div class="field requirement-highlight"><label class="field-label">上传头像</label><input class="field-control file-control" type="file" accept="image/*" data-file-field="avatarFile" /><small class="file-name">${esc(state.form.avatarFileName || '未选择图片')}</small>${validation}</div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-avatar">保存头像</button></div>`;
 }
-function renderNicknameSheet() { return `${sheetHead('修改昵称', '昵称会展示在创作者数据中心和个人主页')}<div class="sheet-note edit-limit-note">昵称最多 8 个字，每 7 天只能修改一次，修改后需要通过安全审核。</div><div class="field"><label class="field-label">新昵称</label><input class="field-control" maxlength="8" value="${esc(state.form.nickname || state.creator.name)}" data-sheet-field="nickname" /><div class="field-tip">最多 8 个字</div></div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-nickname">保存昵称</button></div>`; }
+function renderNicknameSheet() { return `${sheetHead('修改昵称', '昵称会展示在创作者数据中心和个人主页')}<div class="sheet-note edit-limit-note">每7天只能修改一次</div><div class="field"><label class="field-label">新昵称</label><input class="field-control" maxlength="8" value="${esc(state.form.nickname || state.creator.name)}" data-sheet-field="nickname" /><div class="field-tip">最多 8 个字</div></div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-nickname">保存昵称</button></div>`; }
 function renderPhoneSheet() { return `${sheetHead('修改绑定手机号', '更换手机号需要完成验证码校验')}<div class="field"><label class="field-label">新手机号</label><input class="field-control" inputmode="numeric" maxlength="11" placeholder="请输入新手机号" value="${esc(state.form.newPhone || '')}" data-sheet-field="newPhone" /></div><div class="field"><label class="field-label">验证码</label><div class="code-row"><input class="field-control" inputmode="numeric" maxlength="6" placeholder="请输入验证码" value="${esc(state.form.code || '')}" data-sheet-field="code" /><button class="code-button" data-action="sheet-code">获取验证码</button></div></div><div class="sheet-actions"><button class="primary-btn blue" data-action="save-phone">确认更换</button></div>`; }
 function renderWorkIdSheet() { return `${sheetHead('绑定好未来工号', '内部员工奖金收入将合并工资发放')}<div class="field"><label class="field-label">工号</label><input class="field-control" maxlength="30" placeholder="请输入工号" value="${esc(state.form.workId || state.creator.workId || '')}" data-sheet-field="workId" /></div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-work-id">确认绑定</button></div>`; }
 function renderIdentitySheet() {
@@ -1337,10 +1390,12 @@ function handleAction(action, target) {
     case 'confirm-delete-content': deleteContent(state.form.contentType, state.form.contentId); break;
     case 'move-content': moveContent(target.dataset.contentType, target.dataset.contentId, target.dataset.direction); break;
     case 'edit-avatar': openSheet('avatar', { avatarPreview: state.creator.avatar || '', avatarFileName: state.creator.avatarFileName || '' }); break;
-    case 'open-change-password': openSheet('changePassword', { currentPassword: '', newPassword: '', confirmPassword: '' }); break;
+    case 'open-change-password': openSheet('passwordVerify', { passwordCode: '', passwordCodeSent: false }); break;
     case 'edit-nickname': openSheet('nickname', { nickname: state.creator.name }); break;
     case 'edit-phone': break;
     case 'sheet-code': sendCode(); break;
+    case 'password-code': sendPasswordCode(); break;
+    case 'verify-password-code': verifyPasswordCode(); break;
     case 'save-avatar': saveAvatar(); break;
     case 'save-nickname': saveNickname(); break;
     case 'save-password': savePassword(); break;
@@ -1440,5 +1495,30 @@ document.addEventListener('change', (event) => {
 
 document.addEventListener('dragover', (event) => { if (event.target.closest?.('[data-drop-target="video"]')) event.preventDefault(); });
 document.addEventListener('drop', (event) => { const dropTarget = event.target.closest?.('[data-drop-target="video"]'); if (!dropTarget) return; event.preventDefault(); const file = event.dataTransfer?.files?.[0]; if (file) assignVideoFile(file); });
+
+document.addEventListener('pointerdown', (event) => {
+  const cropper = event.target.closest?.('[data-avatar-crop]');
+  if (!cropper || !event.target.closest('[data-avatar-image]')) return;
+  state.avatarDrag = { startX: event.clientX, startY: event.clientY, cropX: state.form.avatarCrop?.x || 0, cropY: state.form.avatarCrop?.y || 0 };
+  event.preventDefault();
+});
+
+document.addEventListener('pointermove', (event) => {
+  if (!state.avatarDrag || state.sheet !== 'avatar') return;
+  const displayWidth = state.form.avatarDisplayWidth || 112;
+  const displayHeight = state.form.avatarDisplayHeight || 112;
+  const x = Math.max(112 - displayWidth, Math.min(0, state.avatarDrag.cropX + event.clientX - state.avatarDrag.startX));
+  const y = Math.max(112 - displayHeight, Math.min(0, state.avatarDrag.cropY + event.clientY - state.avatarDrag.startY));
+  state.form.avatarCrop = { x, y };
+  const image = document.querySelector('[data-avatar-image]');
+  if (image) {
+    image.style.left = `${x}px`;
+    image.style.top = `${y}px`;
+  }
+  event.preventDefault();
+});
+
+document.addEventListener('pointerup', () => { state.avatarDrag = null; });
+document.addEventListener('pointercancel', () => { state.avatarDrag = null; });
 
 render();
