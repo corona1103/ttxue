@@ -46,20 +46,20 @@ const initialState = {
   authForm: { phone: '', code: '', password: '', agreed: false },
   authMode: 'code',
   codeSent: false,
-  creator: { name: '小王的科学大厅', appName: '小王的科学大厅', phone: '13812345678', loginPassword: '123456', contractPhone: '13812345678', avatar: 'data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 width%3D%22112%22 height%3D%22112%22 viewBox%3D%220 0 112 112%22%3E%3Crect width%3D%22112%22 height%3D%22112%22 rx%3D%2256%22 fill%3D%22%23e5edff%22%2F%3E%3Ctext x%3D%2256%22 y%3D%2272%22 text-anchor%3D%22middle%22 fill%3D%22%23356dff%22 font-size%3D%2252%22 font-family%3D%22sans-serif%22%3E%E5%B0%8F%3C%2Ftext%3E%3C%2Fsvg%3E', avatarFileName: '默认头像', avatarReviewStatus: '', avatarLastChangedAt: null, nicknameReviewStatus: '', nicknameLastChangedAt: null, verified: false, idStatus: 'unverified', isMinor: false, employee: false, workId: '', identity: null, bank: null, enterprise: null, platformRegistered: false, contractStatus: 'unsigned', payee: '微信 · 小王' },
+  creator: { name: '小王的科学大厅', appName: '小王的科学大厅', phone: '13812345678', loginPassword: '123456', accountType: 'personal', contractPhone: '13812345678', avatar: 'data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 width%3D%22112%22 height%3D%22112%22 viewBox%3D%220 0 112 112%22%3E%3Crect width%3D%22112%22 height%3D%22112%22 rx%3D%2256%22 fill%3D%22%23e5edff%22%2F%3E%3Ctext x%3D%2256%22 y%3D%2272%22 text-anchor%3D%22middle%22 fill%3D%22%23356dff%22 font-size%3D%2252%22 font-family%3D%22sans-serif%22%3E%E5%B0%8F%3C%2Ftext%3E%3C%2Fsvg%3E', avatarFileName: '默认头像', avatarReviewStatus: '', avatarLastChangedAt: null, nicknameReviewStatus: '', nicknameLastChangedAt: null, verified: false, idStatus: 'unverified', isMinor: false, employee: false, workId: '', identity: null, bank: null, enterprise: null, platformRegistered: false, contractStatus: 'unsigned', payee: '微信 · 小王' },
   managedWorks: [
     { id: 'video-1', title: '为什么鸟能飞起来？', cover: 'orange', coverFileName: 'bird-flight-cover.jpg', videoFileName: 'bird-flight.mp4', createdAt: '2026-11-11T15:19:00', reviewStatus: '审核通过', status: '已上架', knowledgePath: ['科学', '自然科学', '物理', '力与运动'], knowledgeTags: ['空气动力学', '动物科学'], topicTags: ['鸟类', '飞行'], visualTags: ['动画讲解', '实验演示'], stats: { plays: 223, likes: 18, comments: 2, danmaku: 5 }, comments: [{ id: 'comment-1', user: '小小观察员', text: '讲得很清楚，终于理解鸟为什么能飞了！', reply: '' }, { id: 'comment-2', user: '科学小博士', text: '可以再讲讲翅膀的形状吗？', reply: '' }], pinned: false },
     { id: 'video-2', title: '为什么月亮有时候圆有时候不圆？', cover: 'blue', coverFileName: 'moon-cover.jpg', videoFileName: 'moon-phase.mp4', createdAt: '2026-11-10T19:15:00', reviewStatus: '审核中', status: '审核中', knowledgePath: ['科学', '自然科学', '天文学', '月相'], knowledgeTags: ['天文', '月相'], topicTags: ['月亮', '自然观察'], visualTags: ['实拍', '图文讲解'], stats: { plays: 274, likes: 8, comments: 1, danmaku: 3 }, comments: [{ id: 'comment-3', user: '月亮观察员', text: '月相变化的周期是多少？', reply: '' }], pinned: false },
     { id: 'video-3', title: '为什么天空是蓝色的？', cover: 'green', coverFileName: 'sky-cover.jpg', videoFileName: 'blue-sky.mp4', createdAt: '2026-11-09T10:20:00', reviewStatus: '审核失败', status: '审核失败', statusReason: '视频内容需要补充来源说明，请修改后重新提交。', knowledgePath: ['科学', '自然科学', '物理', '光与声'], knowledgeTags: ['光学'], topicTags: ['天空', '颜色'], visualTags: ['实验演示'], stats: { plays: 120, likes: 3, comments: 0, danmaku: 1 }, comments: [], pinned: false },
     { id: 'video-4', title: '为什么鱼能在水里呼吸？', cover: 'blue', coverFileName: 'fish-breath-cover.jpg', videoFileName: 'fish-breath.mp4', createdAt: '2026-11-08T16:40:00', reviewStatus: '审核通过', editReviewStatus: '修改驳回', editReviewReason: '本次修改未通过安全审核，原内容保持不变，可重新编辑。', status: '已上架', knowledgePath: ['科学', '生命科学', '动物学', '动物行为'], knowledgeTags: ['动物呼吸'], topicTags: ['知识讲解', '趣味'], visualTags: ['手绘', '动画讲解'], stats: { plays: 186, likes: 12, comments: 3, danmaku: 4 }, comments: [], pinned: false },
-    { id: 'video-5', title: '彩虹是怎样形成的？', cover: 'orange', coverFileName: 'rainbow-cover.jpg', videoFileName: 'rainbow.mp4', createdAt: '2026-11-07T11:25:00', reviewStatus: '审核通过', status: '已上架', knowledgePath: ['科学', '自然科学', '物理', '光与声'], knowledgeTags: ['光的折射'], topicTags: ['趣味', '知识讲解'], visualTags: ['扁平插画', '国风'], stats: { plays: 342, likes: 24, comments: 5, danmaku: 7 }, comments: [], pinned: false },
+    { id: 'video-5', title: '彩虹是怎样形成的？', cover: 'orange', coverFileName: 'rainbow-cover.jpg', videoFileName: 'rainbow.mp4', createdAt: '2026-11-07T11:25:00', reviewStatus: '审核通过', status: '已下架', knowledgePath: ['科学', '自然科学', '物理', '光与声'], knowledgeTags: ['光的折射'], topicTags: ['趣味', '知识讲解'], visualTags: ['扁平插画', '国风'], stats: { plays: 342, likes: 24, comments: 5, danmaku: 7 }, comments: [], pinned: false },
     { id: 'video-6', title: '植物为什么向着阳光生长？', cover: 'green', coverFileName: 'plant-light-cover.jpg', videoFileName: 'plant-light.mp4', createdAt: '2026-11-06T09:50:00', reviewStatus: '审核通过', status: '已上架', knowledgePath: ['科学', '生命科学', '植物学', '植物生长'], knowledgeTags: ['向光性'], topicTags: ['自然观察', '知识讲解'], visualTags: ['实拍', '实验演示'], stats: { plays: 258, likes: 16, comments: 4, danmaku: 6 }, comments: [], pinned: false },
     { id: 'video-7', title: '月亮为什么会发光？', cover: 'blue', coverFileName: 'moonlight-cover.jpg', videoFileName: 'moonlight.mp4', createdAt: '2026-11-05T14:15:00', reviewStatus: '审核通过', status: '已上架', knowledgePath: ['科学', '自然科学', '天文学', '宇宙探索'], knowledgeTags: ['月光'], topicTags: ['趣味', '自然观察'], visualTags: ['3D', '电影调色'], stats: { plays: 194, likes: 11, comments: 2, danmaku: 3 }, comments: [], pinned: false }
   ],
   collections: [
-    { id: 'collection-1', title: '小小科学家·自然探索', cover: 'orange', coverFileName: 'nature-collection.jpg', description: '从身边的自然现象出发，探索科学原理。', videoIds: ['video-1'], paidVideoIds: [], reviewStatus: '审核通过' },
-    { id: 'collection-2', title: '小小科学家·星空观察', cover: 'blue', coverFileName: 'space-collection.jpg', description: '观察月相与星空，认识身边的天文现象。', videoIds: [], paidVideoIds: [], reviewStatus: '修改审核中' },
-    { id: 'collection-3', title: '演示合集·自然实验', cover: 'green', coverFileName: 'experiment-collection.jpg', description: '用简单实验理解常见自然现象。', videoIds: [], paidVideoIds: [], reviewStatus: '审核驳回', reviewReason: '合集简介需要补充内容范围说明，请修改后重新提交。' }
+    { id: 'collection-1', title: '小小科学家·自然探索', cover: 'orange', coverFileName: 'nature-collection.jpg', description: '从身边的自然现象出发，探索科学原理。', videoIds: ['video-1'], draftVideoIds: [], paidVideoIds: [], reviewStatus: '审核通过' },
+    { id: 'collection-2', title: '小小科学家·星空观察', cover: 'blue', coverFileName: 'space-collection.jpg', description: '观察月相与星空，认识身边的天文现象。', videoIds: [], draftVideoIds: [], paidVideoIds: [], reviewStatus: '修改审核中' },
+    { id: 'collection-3', title: '演示合集·自然实验', cover: 'green', coverFileName: 'experiment-collection.jpg', description: '用简单实验理解常见自然现象。', videoIds: [], draftVideoIds: [], paidVideoIds: [], reviewStatus: '审核驳回', reviewReason: '合集简介需要补充内容范围说明，请修改后重新提交。' }
   ],
   worksTab: 'videos',
   worksFilter: 'all',
@@ -312,6 +312,14 @@ function submitIdentity() {
   const idNumber = String(state.form.idNumber || '').replace(/\s/g, '').toUpperCase();
   const contractPhone = String(state.form.contractPhone || '').replace(/\s/g, '');
   const contractCode = String(state.form.contractCode || '').replace(/\s/g, '');
+  if (state.creator.accountType === 'enterprise') {
+    if (!/^[^\d\s]+$/.test(name)) return setToast('error', '姓名格式不正确', '姓名不能包含数字或空格');
+    if (!/^[0-9A-Z]{18}$/.test(idNumber)) return setToast('error', '身份证号格式不正确', '请输入 18 位数字或字母');
+    state.form = { name, idNumber, identityResult: 'pending', enterpriseIdentity: true };
+    state.sheet = 'identityCheck';
+    render();
+    return;
+  }
   if (!state.form.identityConsent) return setToast('error', '请先勾选协议', '请阅读并同意《身份信息核验服务个人信息处理授权协议》');
   if (!/^[^\d\s]+$/.test(name)) return setToast('error', '姓名格式不正确', '姓名不能包含数字或空格');
   if (!/^[0-9A-Z]{18}$/.test(idNumber)) return setToast('error', '身份证号格式不正确', '请输入 18 位数字或字母');
@@ -335,7 +343,11 @@ function finishIdentityCheck(result) {
     state.creator.idStatus = 'pass';
     state.creator.employee = result === 'employee';
     if (!state.creator.employee) state.creator.workId = '';
-    setToast('success', '实名认证通过', '实名认证信息已保存，自动进入银行卡绑定');
+    setToast('success', '实名认证通过', state.creator.accountType === 'enterprise' ? '企业账号已完成实名认证，可进入作品管理' : '实名认证信息已保存，自动进入银行卡绑定');
+    if (state.creator.accountType === 'enterprise') {
+      closeSheet();
+      return;
+    }
     if (state.onboardingActive) nextOnboardingStep();
     else openSheet('bank', { accountType: 'personal', bankName: '', branchName: '', cardNumber: '', platformError: '' });
     return;
@@ -526,8 +538,8 @@ function chartSvg() {
 }
 
 function renderDemoToolbar() {
-  const mode = !state.authenticated ? '未登录' : state.creator.employee ? '内部员工已登录' : state.creator.verified ? '外部人员已登录' : '未实名认证';
-  return `<aside class="demo-toolbar" aria-label="产品演示状态"><span class="demo-toolbar-label">Demo 状态（仅供演示）：${mode}</span><div class="demo-toolbar-actions"><button data-action="demo-logout">退出登录</button><button data-action="demo-internal-login">内部员工已登录</button><button data-action="demo-external-login">外部人员已登录</button><button data-action="demo-unverified-login">未认证</button></div></aside>`;
+  const mode = !state.authenticated ? '未登录' : state.creator.accountType === 'enterprise' ? '企业账号入驻' : state.creator.employee ? '内部员工已登录' : state.creator.verified ? '外部人员已登录' : '未实名认证';
+  return `<aside class="demo-toolbar" aria-label="产品演示状态"><span class="demo-toolbar-label">Demo 状态（仅供演示）：${mode}</span><div class="demo-toolbar-actions"><button data-action="demo-logout">退出登录</button><button data-action="demo-internal-login">内部员工已登录</button><button data-action="demo-external-login">外部人员已登录</button><button data-action="demo-unverified-login">未认证</button><button data-action="demo-enterprise-login">企业账号入驻</button></div></aside>`;
 }
 
 function renderAuth() {
@@ -556,6 +568,22 @@ function renderTagList(tags) {
 
 function collectionForVideo(videoId) {
   return state.collections.find((collection) => collection.videoIds.includes(videoId));
+}
+
+function videoStatusLabel(video) {
+  if (video.status === '已下架') return '已下架';
+  if (video.editReviewStatus === '修改审核中') return '修改审核中';
+  if (video.editReviewStatus === '修改驳回') return '修改驳回';
+  if (video.reviewStatus === '审核中') return '审核中';
+  if (video.reviewStatus === '审核失败') return '审核驳回';
+  if (video.reviewStatus === '审核通过' && video.status === '已上架') return '';
+  return video.reviewStatus || video.status || '';
+}
+
+function videoStatusTone(label) {
+  if (label === '已下架' || label === '审核驳回' || label === '修改驳回') return 'danger';
+  if (label === '审核中' || label === '修改审核中') return 'warning';
+  return 'success';
 }
 
 function renderCommentsSheet() {
@@ -598,10 +626,14 @@ function renderCollectionDetail(collectionId) {
   const included = collection.videoIds.map((id) => state.managedWorks.find((video) => video.id === id)).filter(Boolean);
   const collectionReviewBadge = collection.reviewStatus && collection.reviewStatus !== '审核通过' ? `<span class="inline-status ${collection.reviewStatus === '审核驳回' ? 'danger' : 'warning'}">${esc(collection.reviewStatus)}</span>` : '';
   const collectionReviewReason = collection.reviewStatus === '审核驳回' ? `<div class="management-review-note danger">驳回理由：${esc(collection.reviewReason || '合集内容未通过审核，请修改后重新提交。')}</div>` : '';
-  const available = state.managedWorks.filter((video) => video.reviewStatus === '审核通过' && video.status === '已上架' && !collection.videoIds.includes(video.id) && !collectionForVideo(video.id));
   const paid = new Set(collection.paidVideoIds || []);
-  const includedHtml = included.length ? included.map((video, index) => `<article class="collection-detail-video"><div class="collection-detail-thumb ${esc(video.cover || 'orange')}">${video.cover === 'blue' ? '◐' : video.cover === 'green' ? '☼' : '✦'}</div><div class="collection-detail-info"><b>${video.pinned ? '📌 ' : ''}${esc(video.title)}</b><span>${esc(video.videoFileName || '未选择视频')}</span><div class="collection-detail-actions"><span class="inline-status ${paid.has(video.id) ? 'warning' : 'success'}">${paid.has(video.id) ? '付费视频' : '免费'}</span><button class="link-btn danger-link" data-action="remove-collection-video" data-content-id="${esc(video.id)}">移出合集</button></div></div><div class="collection-detail-order"><button class="icon-btn" data-action="move-collection-video" data-content-id="${esc(video.id)}" data-direction="up" ${index === 0 ? 'disabled' : ''}>↑</button><button class="icon-btn" data-action="move-collection-video" data-content-id="${esc(video.id)}" data-direction="down" ${index === included.length - 1 ? 'disabled' : ''}>↓</button></div></article>`).join('') : '<div class="empty-card">合集还没有视频，请点击“添加作品”。</div>';
-  return `${topbar('合集详情', '<button class="topbar-action" data-action="close-collection-detail">返回作品管理</button>')}<main class="h5-main"><div class="collection-detail-header"><div class="collection-cover large ${esc(collection.cover || 'orange')}">▤</div><div><h2>${esc(collection.title)}</h2><p>${esc(collection.description || '暂无简介')}</p><div class="collection-detail-status"><span class="inline-status success">${included.length} 个视频 · 排他合集</span>${collectionReviewBadge}</div>${collectionReviewReason}</div><button class="secondary-btn" data-action="edit-collection" data-content-id="${esc(collection.id)}">编辑合集信息</button></div><section class="h5-panel collection-detail-section"><div class="h5-panel-head collection-detail-section-head"><div><b>合集内作品</b><span>可排序、移出和设置付费</span></div><button class="primary-btn blue collection-add-button" data-action="open-collection-picker" data-content-id="${esc(collection.id)}">＋ 添加作品</button></div><div class="collection-detail-list">${includedHtml}</div></section></main>${bottomNav()}`;
+  const includedHtml = included.length ? included.map((video, index) => {
+    const relationStatus = (collection.draftVideoIds || []).includes(video.id) ? '<span class="inline-status warning">审核中</span>' : '';
+    return `<article class="collection-detail-video"><div class="collection-detail-thumb ${esc(video.cover || 'orange')}">${video.cover === 'blue' ? '◐' : video.cover === 'green' ? '☼' : '✦'}</div><div class="collection-detail-info"><b>${video.pinned ? '📌 ' : ''}${esc(video.title)}</b><div class="collection-detail-actions"><span class="inline-status ${paid.has(video.id) ? 'warning' : 'success'}">${paid.has(video.id) ? '付费视频' : '免费'}</span>${relationStatus}<button class="link-btn danger-link" data-action="remove-collection-video" data-content-id="${esc(video.id)}">移出合集</button></div></div><div class="collection-detail-order"><button class="icon-btn" data-action="move-collection-video" data-content-id="${esc(video.id)}" data-direction="up" ${index === 0 ? 'disabled' : ''}>↑</button><button class="icon-btn" data-action="move-collection-video" data-content-id="${esc(video.id)}" data-direction="down" ${index === included.length - 1 ? 'disabled' : ''}>↓</button></div></article>`;
+  }).join('') : '<div class="empty-card">合集还没有视频，请点击“添加作品”。</div>';
+  const collectionEditAction = collection.reviewStatus === '审核中' ? '' : `<button class="secondary-btn" data-action="edit-collection" data-content-id="${esc(collection.id)}">编辑合集信息</button>`;
+  const collectionReviewNote = collection.reviewStatus === '审核中' ? '<div class="management-review-note">审核通过前，合集及新增作品不会在 C 端生效。</div>' : '';
+  return `${topbar('合集详情', '<button class="topbar-action" data-action="close-collection-detail">返回作品管理</button>')}<main class="h5-main"><div class="collection-detail-header"><div class="collection-cover large ${esc(collection.cover || 'orange')}">▤</div><div><h2>${esc(collection.title)}</h2><p>${esc(collection.description || '暂无简介')}</p><div class="collection-detail-status"><span class="inline-status success">${included.length} 个视频 · 排他合集</span>${collectionReviewBadge}</div>${collectionReviewReason}${collectionReviewNote}</div>${collectionEditAction}</div><section class="h5-panel collection-detail-section"><div class="h5-panel-head collection-detail-section-head"><div><b>合集内作品</b><span>可排序、移出和设置付费</span></div><button class="primary-btn blue collection-add-button" data-action="open-collection-picker" data-content-id="${esc(collection.id)}">＋ 添加作品</button></div><div class="collection-detail-list">${includedHtml}</div></section></main>${bottomNav()}`;
 }
 
 function renderCollectionVideoPickerSheet() {
@@ -609,15 +641,16 @@ function renderCollectionVideoPickerSheet() {
   const collection = state.collections.find((item) => item.id === collectionId);
   const videos = collection ? state.managedWorks : [];
   const selected = new Set(state.form.collectionPickerSelectedVideoIds || []);
-  const selectable = videos.filter((video) => video.reviewStatus === '审核通过' && video.status === '已上架' && !collection.videoIds.includes(video.id) && !collectionForVideo(video.id));
+  const selectable = videos.filter((video) => !collection.videoIds.includes(video.id) && !collectionForVideo(video.id));
   const options = videos.length ? videos.map((video) => {
     const owner = collectionForVideo(video.id);
     const inCurrent = collection.videoIds.includes(video.id);
-    const disabled = inCurrent || video.status === '已下架' || video.reviewStatus !== '审核通过' || video.status !== '已上架' || Boolean(owner && owner.id !== collection.id);
-    const reason = inCurrent ? '已在当前合集' : owner && owner.id !== collection.id ? `已加入：${owner.title}` : video.status === '已下架' ? '已下架' : video.reviewStatus !== '审核通过' ? video.reviewStatus : '已上架';
-    return `<label class="collection-option ${disabled ? 'is-disabled' : ''}"><input type="checkbox" data-collection-picker-video="${esc(video.id)}" ${selected.has(video.id) || inCurrent ? 'checked' : ''} ${disabled ? 'disabled' : ''} /><div class="collection-option-thumb ${esc(video.cover || 'orange')}">${video.cover === 'blue' ? '◐' : video.cover === 'green' ? '☼' : '✦'}</div><span><b>${esc(video.title)}</b><small>${esc(reason)}</small></span></label>`;
+    const disabled = inCurrent || Boolean(owner && owner.id !== collection.id);
+    const reason = inCurrent ? '已在当前合集' : owner && owner.id !== collection.id ? `已加入：${owner.title}` : videoStatusLabel(video);
+    const statusHint = reason ? `<small>${esc(reason)}</small>` : '';
+    return `<label class="collection-option ${disabled ? 'is-disabled' : ''}"><input type="checkbox" data-collection-picker-video="${esc(video.id)}" ${selected.has(video.id) || inCurrent ? 'checked' : ''} ${disabled ? 'disabled' : ''} /><div class="collection-option-thumb ${esc(video.cover || 'orange')}">${video.cover === 'blue' ? '◐' : video.cover === 'green' ? '☼' : '✦'}</div><span><b>${esc(video.title)}</b>${statusHint}</span></label>`;
   }).join('') : '<div class="empty-card">暂无作品</div>';
-  return `${sheetHead('添加作品到合集', '展示全部视频，已下架或已加入其他合集的作品不可选择')}<div class="collection-options">${options}</div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-collection-picker" ${selectable.length ? '' : 'disabled'}>确认添加</button></div>`;
+  return `${sheetHead('添加作品到合集', '展示全部视频，已加入其他合集的作品不可选择')}<div class="collection-options">${options}</div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="secondary-btn" data-action="open-direct-upload-video" data-content-id="${esc(collection.id)}">直接上传</button><button class="primary-btn blue" data-action="save-collection-picker" ${selectable.length ? '' : 'disabled'}>确认添加</button></div>`;
 }
 
 function renderCollectionPaidPickerSheet() {
@@ -643,29 +676,27 @@ function renderManagedVideoCard(video, index) {
   const reviewed = video.reviewStatus === '审核通过';
   const editPending = video.editReviewStatus === '修改审核中';
   const editRejected = video.editReviewStatus === '修改驳回';
-  const reviewLabel = editPending ? '修改审核中' : editRejected ? '修改驳回' : video.reviewStatus;
-  const reviewTone = editPending || editRejected || video.reviewStatus === '审核失败' ? 'danger' : reviewed ? 'success' : 'warning';
-  const statusTone = video.status === '已上架' ? 'success' : video.status === '已下架' ? 'danger' : 'warning';
-  const statusBadge = reviewed ? `<span class="inline-status ${statusTone}">${esc(video.status)}</span>` : '';
+  const statusLabel = videoStatusLabel(video);
+  const statusBadge = statusLabel ? `<span class="inline-status ${videoStatusTone(statusLabel)}">${esc(statusLabel)}</span>` : '';
   const editReviewActions = editRejected ? `<div class="management-review-note danger">修改驳回：${esc(video.editReviewReason || '本次修改未通过安全审核，原内容保持不变，可重新编辑。')}</div>` : '';
   const canManage = video.status !== '已下架' && (reviewed || video.reviewStatus === '审核失败' || editRejected);
   const takedownAction = canManage && video.status === '已上架' ? `<button class="secondary-btn" data-action="simulate-takedown" data-content-id="${esc(video.id)}">模拟下架</button>` : '';
   const deleteAction = `<button class="secondary-btn" data-action="delete-content" data-content-type="video" data-content-id="${esc(video.id)}">删除</button>`;
   const managementActions = canManage ? `<button class="secondary-btn" data-action="edit-video" data-content-id="${esc(video.id)}">编辑属性</button>${takedownAction}<button class="secondary-btn" data-action="toggle-pin" data-content-id="${esc(video.id)}">${video.pinned ? '取消置顶' : '设为置顶'}</button>${deleteAction}` : deleteAction;
   const reasonLabel = video.reviewStatus === '审核失败' ? '驳回理由' : '下架原因';
-  const reviewBadge = video.status === '已下架' ? '' : `<span class="inline-status ${reviewTone}">${esc(reviewLabel)}</span>`;
-  return `<article class="management-card"><div class="management-card-head"><div class="h5-work-cover ${esc(video.cover || 'orange')}">${video.cover === 'blue' ? '◐' : video.cover === 'green' ? '☼' : '✦'}</div><div class="management-card-title"><b>${video.pinned ? '📌 ' : ''}${esc(video.title)}</b><div class="management-status">${reviewBadge}${statusBadge}</div></div></div><div class="management-file">更新时间：${esc(video.updatedAt || video.createdAt || '刚刚')}</div><div class="management-tags"><div><small>知识点</small>${renderTagList(video.knowledgeTags)}</div><div><small>话题</small>${renderTagList(video.topicTags)}</div><div><small>视觉</small>${renderTagList(video.visualTags)}</div></div><div class="management-metrics"><span>播放 ${numberText(stats.plays)}</span><span>点赞 ${numberText(stats.likes)}</span><button data-action="open-comments" data-content-id="${esc(video.id)}">评论 ${numberText(stats.comments)}</button><button data-action="open-danmaku" data-content-id="${esc(video.id)}">弹幕 ${numberText(stats.danmaku)}</button></div>${collection ? `<div class="management-belong">已加入合集：${esc(collection.title)}</div>` : ''}${video.statusReason ? `<div class="management-review-note">${reasonLabel}：${esc(video.statusReason)}</div>` : ''}${editReviewActions}<div class="management-actions">${managementActions}</div></article>`;
+  return `<article class="management-card"><div class="management-card-head"><div class="h5-work-cover ${esc(video.cover || 'orange')}">${video.cover === 'blue' ? '◐' : video.cover === 'green' ? '☼' : '✦'}</div><div class="management-card-title"><b>${video.pinned ? '📌 ' : ''}${esc(video.title)}</b><div class="management-status">${statusBadge}</div></div></div><div class="management-file">更新时间：${esc(video.updatedAt || video.createdAt || '刚刚')}</div><div class="management-tags"><div><small>知识点</small>${renderTagList(video.knowledgeTags)}</div><div><small>话题</small>${renderTagList(video.topicTags)}</div><div><small>视觉</small>${renderTagList(video.visualTags)}</div></div><div class="management-metrics"><span>播放 ${numberText(stats.plays)}</span><span>点赞 ${numberText(stats.likes)}</span><button data-action="open-comments" data-content-id="${esc(video.id)}">评论 ${numberText(stats.comments)}</button><button data-action="open-danmaku" data-content-id="${esc(video.id)}">弹幕 ${numberText(stats.danmaku)}</button></div>${collection ? `<div class="management-belong">已加入合集：${esc(collection.title)}</div>` : ''}${video.statusReason ? `<div class="management-review-note">${reasonLabel}：${esc(video.statusReason)}</div>` : ''}${editReviewActions}<div class="management-actions">${managementActions}</div></article>`;
 }
 
 function renderManagedCollectionCard(collection, index) {
   const titles = collection.videoIds.map((id) => state.managedWorks.find((video) => video.id === id)?.title).filter(Boolean);
   const reviewBadge = collection.reviewStatus && collection.reviewStatus !== '审核通过' ? `<span class="inline-status ${collection.reviewStatus === '审核驳回' ? 'danger' : 'warning'}">${esc(collection.reviewStatus)}</span>` : '';
   const reviewReason = collection.reviewStatus === '审核驳回' ? `<div class="management-review-note danger">驳回理由：${esc(collection.reviewReason || '合集内容未通过审核，请修改后重新提交。')}</div>` : '';
-  return `<article class="management-card collection-card"><div class="management-card-head"><div class="collection-cover ${esc(collection.cover || 'orange')}">▤</div><div class="management-card-title"><b>${esc(collection.title)}</b><div class="management-status"><button class="collection-count-link" data-action="open-collection-detail" data-content-id="${esc(collection.id)}">${titles.length} 个视频</button><span>排他合集</span>${reviewBadge}</div></div></div><p class="collection-description">${esc(collection.description || '暂无简介')}</p>${reviewReason}<div class="management-actions"><button class="secondary-btn" data-action="open-collection-detail" data-content-id="${esc(collection.id)}">查看合集详情</button><button class="secondary-btn" data-action="edit-collection" data-content-id="${esc(collection.id)}">编辑合集</button><button class="secondary-btn" data-action="delete-content" data-content-type="collection" data-content-id="${esc(collection.id)}">解散</button><button class="icon-btn" data-action="move-content" data-content-type="collection" data-content-id="${esc(collection.id)}" data-direction="up" ${index === 0 ? 'disabled' : ''}>↑</button><button class="icon-btn" data-action="move-content" data-content-type="collection" data-content-id="${esc(collection.id)}" data-direction="down" ${index === state.collections.length - 1 ? 'disabled' : ''}>↓</button></div></article>`;
+  const editAction = collection.reviewStatus === '审核中' ? '' : `<button class="secondary-btn" data-action="edit-collection" data-content-id="${esc(collection.id)}">编辑合集</button>`;
+  return `<article class="management-card collection-card"><div class="management-card-head"><div class="collection-cover ${esc(collection.cover || 'orange')}">▤</div><div class="management-card-title"><b>${esc(collection.title)}</b><div class="management-status"><button class="collection-count-link" data-action="open-collection-detail" data-content-id="${esc(collection.id)}">${titles.length} 个视频</button><span>排他合集</span>${reviewBadge}</div></div></div><p class="collection-description">${esc(collection.description || '暂无简介')}</p>${reviewReason}<div class="management-actions"><button class="secondary-btn" data-action="open-collection-detail" data-content-id="${esc(collection.id)}">查看合集详情</button>${editAction}<button class="secondary-btn" data-action="delete-content" data-content-type="collection" data-content-id="${esc(collection.id)}">解散</button><button class="icon-btn" data-action="move-content" data-content-type="collection" data-content-id="${esc(collection.id)}" data-direction="up" ${index === 0 ? 'disabled' : ''}>↑</button><button class="icon-btn" data-action="move-content" data-content-type="collection" data-content-id="${esc(collection.id)}" data-direction="down" ${index === state.collections.length - 1 ? 'disabled' : ''}>↓</button></div></article>`;
 }
 
 function renderWorksContent() {
-  const canManageWorks = state.creator.verified && !state.creator.isMinor && state.creator.idStatus === 'pass' && state.creator.identity;
+  const canManageWorks = state.creator.accountType === 'enterprise' || (state.creator.verified && !state.creator.isMinor && state.creator.idStatus === 'pass' && state.creator.identity);
   if (!canManageWorks) {
     return `${topbar('作品管理', '<button class="topbar-action" data-action="logout">退出</button>')}<main class="h5-main"><section class="h5-panel works-auth-guard"><div class="works-auth-guard-icon">🔒</div><h2>暂不能管理作品</h2><p>请去账号设置，先完成实名认证</p><button class="primary-btn blue" data-view="settings">去账号设置</button></section></main>${bottomNav()}`;
   }
@@ -740,10 +771,13 @@ function renderSettingsV2Base() {
 
 function renderSettingsV2() {
   const html = renderSettingsV2Base();
-  const enterpriseRow = `<button class="setting-row" data-action="open-enterprise"><span class="row-left"><span class="row-icon">▦</span><span class="row-title">企业认证</span></span><span class="row-value">${esc(enterpriseDisplay())} <span class="chevron">›</span></span></button>`;
-  const canEnterprise = state.creator.verified && !state.creator.employee && !state.creator.isMinor;
-  const withEnterprise = html.replace(/历史收益/g, '结算明细').replace('</button><button class="setting-row" data-action="edit-bank"', canEnterprise ? `</button>${enterpriseRow}<button class="setting-row" data-action="edit-bank"` : '</button><button class="setting-row" data-action="edit-bank"');
-  return state.creator.enterprise ? withEnterprise.replace(/<button class="setting-row" data-action="edit-bank">[\s\S]*?<\/button>/, '') : withEnterprise;
+  if (state.creator.accountType === 'enterprise') {
+    const enterpriseIdentityValue = state.creator.verified && state.creator.identity ? `${maskIdentityName(state.creator.identity.name)} ${maskIdentityNumber(state.creator.identity.idNumber)} · 点击查看` : idStatusLabel();
+    const enterpriseSection = `<section class="settings-group"><div class="settings-label">身份模块</div><div class="h5-list"><button class="setting-row" data-action="open-identity"><span class="row-left"><span class="row-icon">✓</span><span class="row-title">实名认证</span></span><span class="row-value"><span class="inline-status ${idStatusTone()}">${esc(enterpriseIdentityValue)}</span><span class="chevron">›</span></span></button><button class="setting-row" data-action="open-enterprise"><span class="row-left"><span class="row-icon">▦</span><span class="row-title">企业认证</span></span><span class="row-value">${esc(state.creator.enterprise?.name || '企业账号')} <span class="chevron">›</span></span></button></div></section>`;
+    return html.replace(/<section class="settings-group"><div class="settings-label">身份与收款<\/div>[\s\S]*?<\/section>(?=<section class="settings-group"><div class="settings-label">安全与协议)/, enterpriseSection);
+  }
+  const personalSettings = html.replace(/历史收益/g, '结算明细');
+  return state.creator.enterprise ? personalSettings.replace(/<button class="setting-row" data-action="edit-bank">[\s\S]*?<\/button>/, '') : personalSettings;
 }
 
 function renderSettingsEarningsCard() {
@@ -921,6 +955,7 @@ function startVideoUpload() {
 function commitNewVideo() {
   const title = String(state.form.title || '').trim();
   if (!title) return setToast('error', '请填写视频标题', '视频标题不能为空');
+  const directUploadCollection = state.collections.find((collection) => collection.id === state.form.directUploadCollectionId);
   const video = {
     id: `video-${Date.now()}`,
     title,
@@ -939,8 +974,13 @@ function commitNewVideo() {
     pinned: false
   };
   state.managedWorks.push(video);
+  if (directUploadCollection && !directUploadCollection.videoIds.includes(video.id)) {
+    directUploadCollection.videoIds.push(video.id);
+    directUploadCollection.draftVideoIds = [...new Set([...(directUploadCollection.draftVideoIds || []), video.id])];
+    state.collectionDetailId = directUploadCollection.id;
+  }
   closeSheet();
-  setToast('success', '视频上传成功', '作品已进入审核中，审核通过后会自动上架');
+  setToast('success', '视频上传成功', directUploadCollection ? '作品已进入审核中，并加入当前合集，审核通过后生效' : '作品已进入审核中，审核通过后会自动上架');
 }
 
 function saveManagedVideo() {
@@ -973,7 +1013,8 @@ function saveManagedCollection() {
   const existing = state.collections.find((collection) => collection.id === state.form.contentId);
   const title = String(state.form.title || '').trim() || (!existing ? `演示合集 ${state.collections.length + 1}` : '');
   if (!title) return setToast('error', '请填写合集标题', '合集标题不能为空');
-  const collection = { id: existing?.id || `collection-${Date.now()}`, title, cover: state.form.cover || existing?.cover || 'orange', coverFileName: state.form.coverFileName || existing?.coverFileName || 'demo-collection-cover.jpg', description: String(state.form.description || '').trim() || '这是一个用于演示作品管理的模拟合集。', videoIds: [...(existing?.videoIds || [])], paidVideoIds: [...(existing?.paidVideoIds || [])], reviewStatus: existing ? '修改审核中' : '修改审核中', reviewReason: '' };
+  if (state.form.coverValidation?.type === 'error') return setToast('error', '封面校验失败', state.form.coverValidation.message);
+  const collection = { id: existing?.id || `collection-${Date.now()}`, title, cover: state.form.cover || existing?.cover || 'orange', coverFileName: state.form.coverFileName || existing?.coverFileName || 'demo-collection-cover.jpg', description: String(state.form.description || '').trim() || '这是一个用于演示作品管理的模拟合集。', videoIds: [...(existing?.videoIds || [])], draftVideoIds: [...(existing?.draftVideoIds || [])], paidVideoIds: [...(existing?.paidVideoIds || [])], reviewStatus: existing ? '修改审核中' : '审核中', reviewReason: '' };
   if (existing) Object.assign(existing, collection);
   else state.collections.push(collection);
   state.collectionDetailId = collection.id;
@@ -986,10 +1027,10 @@ function addVideosToCollection() {
   const collection = state.collections.find((item) => item.id === collectionId);
   if (!collection) return;
   const ids = state.form.collectionPickerSelectedVideoIds || state.form.collectionDetailSelectedVideoIds || [];
-  if (!ids.length) return setToast('info', '请选择作品', '请选择至少一个已审核上架作品加入合集');
+  if (!ids.length) return setToast('info', '请选择作品', '请选择至少一个作品加入合集');
   const allowed = ids.filter((id) => {
     const video = state.managedWorks.find((item) => item.id === id);
-    return video && video.reviewStatus === '审核通过' && video.status === '已上架' && !collectionForVideo(id);
+    return video && !collection.videoIds.includes(id) && !collectionForVideo(id);
   });
   collection.videoIds.push(...allowed.filter((id) => !collection.videoIds.includes(id)));
   closeSheet();
@@ -1010,6 +1051,7 @@ function removeVideoFromCollection(videoId) {
   const collection = state.collections.find((item) => item.id === state.collectionDetailId);
   if (!collection) return;
   collection.videoIds = collection.videoIds.filter((id) => id !== videoId);
+  collection.draftVideoIds = (collection.draftVideoIds || []).filter((id) => id !== videoId);
   collection.paidVideoIds = (collection.paidVideoIds || []).filter((id) => id !== videoId);
   render();
   setToast('success', '已移出合集', '作品仍保留在作品管理中');
@@ -1067,6 +1109,7 @@ function simulateTakedown(id) {
   video.statusReason = '后台手动下架：内容需要补充或调整后重新提交。';
   state.collections.forEach((collection) => {
     collection.videoIds = collection.videoIds.filter((videoId) => videoId !== id);
+    collection.draftVideoIds = (collection.draftVideoIds || []).filter((videoId) => videoId !== id);
     collection.paidVideoIds = (collection.paidVideoIds || []).filter((videoId) => videoId !== id);
   });
   render();
@@ -1138,17 +1181,18 @@ function renderKnowledgeTree() {
   const complete = path.length === 4 ? `<span class="knowledge-complete">已选择：${esc(path.join(' / '))}</span>` : '<span class="knowledge-hint">请选择完整的四级知识点</span>';
   return `<div class="knowledge-tree">${levels}</div>${complete}`;
 }
-function renderCoverUploadField(fileName, validation) { return `<div class="field"><label class="field-label">封面图 <span class="field-tip">需为 16:9</span></label><input class="field-control file-control" type="file" accept="image/*" data-file-field="coverFile" /><small class="file-name">${esc(fileName || '未选择封面图')}</small>${validation ? `<div class="upload-validation ${validation.type}">${esc(validation.message)}</div>` : ''}</div>`; }
+function renderCoverUploadField(fileName, validation, label = '封面图') { return `<div class="field"><label class="field-label">${label} <span class="field-tip">需为 16:9</span></label><input class="field-control file-control" type="file" accept="image/*" data-file-field="coverFile" /><small class="file-name">${esc(fileName || '未选择封面图')}</small>${validation ? `<div class="upload-validation ${validation.type}">${esc(validation.message)}</div>` : ''}</div>`; }
 function renderVideoUploadField(fileName, validation, uploading, progress) { return `<div class="field"><label class="field-label">视频文件 <span class="field-tip">MP4 / M0V · ≤2GB · 20秒—10分钟</span></label><div class="upload-dropzone" data-drop-target="video"><div class="upload-cloud">↥</div><b>点击选择或将视频拖拽到此处</b><small>支持 .mp4、.m0v 文件，Web 端可直接拖拽上传</small><input class="upload-file-input" type="file" accept="video/mp4,.mp4,.m0v" data-file-field="videoFile" /></div><small class="file-name">${esc(fileName || '未选择视频')}</small>${validation ? `<div class="upload-validation ${validation.type}">${esc(validation.message)}</div>` : ''}${uploading ? `<div class="upload-progress"><div><span>正在上传</span><b>${progress}%</b></div><i><em style="width:${progress}%"></em></i></div>` : ''}</div>`; }
 function renderVideoEditorSheet() {
   const editing = Boolean(state.form.contentId);
   const editNote = editing ? '<div class="sheet-note edit-limit-note">仅支持修改5次</div>' : '<div class="sheet-note">上传完成后进入审核中，审核通过会自动上架；审核失败会展示具体原因。</div>';
+  const collectionDraftNote = state.form.directUploadCollectionId ? '<div class="sheet-note">上传后自动加入当前合集，审核通过后生效。</div>' : '';
   const demoReview = editing ? `<div class="demo-actions"><span>Demo 复审：</span><button data-action="simulate-edit-review" data-content-id="${esc(state.form.contentId)}" data-review-result="pass">复审通过</button><button data-action="simulate-edit-review" data-content-id="${esc(state.form.contentId)}" data-review-result="fail">机审不通过</button></div>` : '';
-  return `${sheetHead(editing ? '编辑视频属性' : '上传视频', editing ? '' : 'Web 支持拖拽上传，WAP 支持唤起本地文件夹')}${editNote}<div class="field"><label class="field-label">视频标题</label><input class="field-control" maxlength="50" placeholder="请输入视频标题（Demo 可直接上传）" value="${esc(state.form.title || '')}" data-sheet-field="title" /></div>${renderCoverUploadField(state.form.coverFileName, state.form.coverValidation)}<div class="field"><label class="field-label">封面样式</label><select class="field-control" data-sheet-field="cover"><option value="orange" ${state.form.cover === 'orange' ? 'selected' : ''}>橙色</option><option value="blue" ${state.form.cover === 'blue' ? 'selected' : ''}>蓝色</option><option value="green" ${state.form.cover === 'green' ? 'selected' : ''}>绿色</option></select></div>${editing ? `<div class="field"><label class="field-label">视频文件</label><div class="readonly-file">${esc(state.form.videoFileName || '原视频文件')}<span>不可修改</span></div></div>` : renderVideoUploadField(state.form.videoFileName, state.form.videoValidation, state.form.uploading, state.form.uploadProgress || 0)}<div class="field"><label class="field-label">知识点标签 <span class="field-tip">统一四级知识树</span></label>${renderKnowledgeTree()}</div><div class="field"><label class="field-label">话题标签</label>${renderTagPicker('话题标签', 'topicTags', topicTagCandidates)}</div><div class="field"><label class="field-label">视觉标签</label>${renderTagPicker('视觉标签', 'visualTags', visualTagCandidates)}</div>${demoReview}<div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-video" ${state.form.uploading ? 'disabled' : ''}>${editing ? '提交审核' : '开始上传'}</button></div>`;
+  return `${sheetHead(editing ? '编辑视频属性' : '上传视频', editing ? '' : 'Web 支持拖拽上传，WAP 支持唤起本地文件夹')}${editNote}${collectionDraftNote}<div class="field"><label class="field-label">视频标题</label><input class="field-control" maxlength="50" placeholder="请输入视频标题（Demo 可直接上传）" value="${esc(state.form.title || '')}" data-sheet-field="title" /></div>${renderCoverUploadField(state.form.coverFileName, state.form.coverValidation)}<div class="field"><label class="field-label">封面样式</label><select class="field-control" data-sheet-field="cover"><option value="orange" ${state.form.cover === 'orange' ? 'selected' : ''}>橙色</option><option value="blue" ${state.form.cover === 'blue' ? 'selected' : ''}>蓝色</option><option value="green" ${state.form.cover === 'green' ? 'selected' : ''}>绿色</option></select></div>${editing ? `<div class="field"><label class="field-label">视频文件</label><div class="readonly-file">${esc(state.form.videoFileName || '原视频文件')}<span>不可修改</span></div></div>` : renderVideoUploadField(state.form.videoFileName, state.form.videoValidation, state.form.uploading, state.form.uploadProgress || 0)}<div class="field"><label class="field-label">知识点标签 <span class="field-tip">统一四级知识树</span></label>${renderKnowledgeTree()}</div><div class="field"><label class="field-label">话题标签</label>${renderTagPicker('话题标签', 'topicTags', topicTagCandidates)}</div><div class="field"><label class="field-label">视觉标签</label>${renderTagPicker('视觉标签', 'visualTags', visualTagCandidates)}</div>${demoReview}<div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-video" ${state.form.uploading ? 'disabled' : ''}>${editing ? '提交审核' : '开始上传'}</button></div>`;
 }
 function renderCollectionEditorSheet() {
   const editingId = state.form.contentId;
-  return `${sheetHead(editingId ? '编辑合集' : '新建合集', '保存后进入合集详情页管理作品')}<div class="field"><label class="field-label">合集标题</label><input class="field-control" maxlength="40" placeholder="请输入合集标题" value="${esc(state.form.title || '')}" data-sheet-field="title" /></div>${renderFileField('合集封面', 'coverFileName', state.form.coverFileName, 'image/*')}<div class="field"><label class="field-label">合集简介</label><textarea class="field-control textarea-control" maxlength="120" placeholder="请输入合集简介" data-sheet-field="description">${esc(state.form.description || '')}</textarea></div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-collection">保存并进入详情</button></div>`;
+  return `${sheetHead(editingId ? '编辑合集' : '新建合集', '保存后进入合集详情页管理作品')}<div class="field"><label class="field-label">合集标题</label><input class="field-control" maxlength="40" placeholder="请输入合集标题" value="${esc(state.form.title || '')}" data-sheet-field="title" /></div>${renderCoverUploadField(state.form.coverFileName, state.form.coverValidation, '合集封面')}<div class="field"><label class="field-label">合集简介</label><textarea class="field-control textarea-control" maxlength="120" placeholder="请输入合集简介" data-sheet-field="description">${esc(state.form.description || '')}</textarea></div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-collection">保存并进入详情</button></div>`;
 }
 function renderDeleteContentSheet() {
   const isCollection = state.form.contentType === 'collection';
@@ -1191,20 +1235,24 @@ function renderWorkIdSheet() { return `${sheetHead('绑定好未来工号', '内
 function renderIdentitySheet() {
   const saved = state.creator.identity;
   const editing = state.form.identityEditing || !saved;
+  const enterpriseIdentity = state.creator.accountType === 'enterprise';
   const employeeBindingBlock = Boolean(state.form.employeeBindingBlock);
   const savedSummary = saved && !editing ? `<div class="identity-mask"><span><b>${maskIdentityName(saved.name)}</b><small>${maskIdentityNumber(saved.idNumber)}</small></span></div>` : `<div class="field"><label class="field-label">姓名</label><input class="field-control" maxlength="20" placeholder="请输入真实姓名" value="${esc(state.form.name || '')}" data-sheet-field="name" /></div><div class="field"><label class="field-label">身份证号</label><input class="field-control" maxlength="18" placeholder="请输入 18 位身份证号" value="${esc(state.form.idNumber || '')}" data-sheet-field="idNumber" /></div>`;
-  const consent = editing && !employeeBindingBlock ? `<label class="identity-consent"><input type="checkbox" ${state.form.identityConsent ? 'checked' : ''} data-sheet-field="identityConsent" /><span>我已阅读并同意《身份信息核验服务个人信息处理授权协议》</span></label>` : '';
-  const contractFields = editing && !employeeBindingBlock ? `<div class="field contract-phone-field"><label class="field-label">签约手机号</label><input class="field-control" inputmode="numeric" maxlength="11" placeholder="请输入接收合同的手机号" value="${esc(state.form.contractPhone || state.creator.phone || '')}" data-sheet-field="contractPhone" /><div class="field-tip contract-phone-tip">该手机号将收到创作者服务合同，请确保手机号与实名信息一致。</div></div><div class="field"><label class="field-label">短信验证码</label><div class="code-row"><input class="field-control" inputmode="numeric" maxlength="6" placeholder="请输入短信验证码" value="${esc(state.form.contractCode || '')}" data-sheet-field="contractCode" /><button class="code-button" data-action="contract-code">${state.form.contractCodeSent ? '重新获取' : '获取验证码'}</button></div><div class="field-tip">Demo 验证码为 123456</div></div>` : '';
-  const actions = employeeBindingBlock ? '<button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="demo-external-login">切换为外部人员</button>' : editing ? `<button class="secondary-btn" data-action="skip-onboarding">暂时跳过</button><button class="primary-btn blue" data-action="submit-identity" ${state.form.identityConsent ? '' : 'disabled'}>确认绑定</button>` : '<button class="primary-btn blue" data-action="close-sheet">完成</button>';
-  const demoActions = employeeBindingBlock ? '' : `<div class="demo-actions identity-demo-actions"><span>演示快捷操作：</span><button data-action="demo-identity-pass">验证通过</button><button data-action="demo-identity-employee">内部员工</button><button data-action="demo-identity-minor">未成年</button><button data-action="demo-identity-invalid">认证错误</button>${state.creator.verified ? '<button data-action="clear-identity">清除认证</button>' : ''}</div>`;
+  const consent = editing && !employeeBindingBlock && !enterpriseIdentity ? `<label class="identity-consent"><input type="checkbox" ${state.form.identityConsent ? 'checked' : ''} data-sheet-field="identityConsent" /><span>我已阅读并同意《身份信息核验服务个人信息处理授权协议》</span></label>` : '';
+  const contractFields = editing && !employeeBindingBlock && !enterpriseIdentity ? `<div class="field contract-phone-field"><label class="field-label">签约手机号</label><input class="field-control" inputmode="numeric" maxlength="11" placeholder="请输入接收合同的手机号" value="${esc(state.form.contractPhone || state.creator.phone || '')}" data-sheet-field="contractPhone" /><div class="field-tip contract-phone-tip">该手机号将收到创作者服务合同，请确保手机号与实名信息一致。</div></div><div class="field"><label class="field-label">短信验证码</label><div class="code-row"><input class="field-control" inputmode="numeric" maxlength="6" placeholder="请输入短信验证码" value="${esc(state.form.contractCode || '')}" data-sheet-field="contractCode" /><button class="code-button" data-action="contract-code">${state.form.contractCodeSent ? '重新获取' : '获取验证码'}</button></div><div class="field-tip">Demo 验证码为 123456</div></div>` : '';
+  const actions = employeeBindingBlock ? '<button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="demo-external-login">切换为外部人员</button>' : editing ? `<button class="secondary-btn" data-action="skip-onboarding">暂时跳过</button><button class="primary-btn blue" data-action="submit-identity" ${enterpriseIdentity || state.form.identityConsent ? '' : 'disabled'}>${enterpriseIdentity ? '确认认证' : '确认绑定'}</button>` : '<button class="primary-btn blue" data-action="close-sheet">完成</button>';
+  const demoActions = employeeBindingBlock ? '' : `<div class="demo-actions identity-demo-actions"><span>演示快捷操作：</span><button data-action="demo-identity-pass">验证通过</button>${enterpriseIdentity ? '' : '<button data-action="demo-identity-employee">内部员工</button>'}<button data-action="demo-identity-minor">未成年</button><button data-action="demo-identity-invalid">认证错误</button>${state.creator.verified ? '<button data-action="clear-identity">清除认证</button>' : ''}</div>`;
   const employeePrompt = employeeBindingBlock ? '<div class="sheet-error identity-employee-guide"><strong>当前为内部员工实名</strong><span>公司规定暂不支持在职员工签约创作者并获取收入，请先切换为外部人员后再绑定银行卡。</span></div>' : '';
-  return `${sheetHead('实名认证', '请完成身份认证，认证信息将用于作品分发、收益提现等')}${demoActions}${employeePrompt}<div class="sheet-note identity-guide">请填写身份信息，完成实名认证后可进行作品上传、收益提现等。<br/><strong class="identity-lock-note">请注意：实名认证完成后不可修改，实名信息仅可绑定到一个天天学账号中</strong></div><div class="detail-lines identity-status"><div class="detail-line"><span>证件类型</span><span>境内居民身份证</span></div></div>${savedSummary}${contractFields}${consent}<div class="sheet-actions">${actions}</div>`;
+  const guide = enterpriseIdentity ? '企业账号实名认证仅需姓名和身份证号。' : '请填写身份信息，完成实名认证后可进行作品上传、收益提现等。';
+  return `${sheetHead('实名认证', enterpriseIdentity ? '企业账号二要素实名认证' : '请完成身份认证，认证信息将用于作品分发、收益提现等')}${demoActions}${employeePrompt}<div class="sheet-note identity-guide">${guide}<br/><strong class="identity-lock-note">请注意：实名认证完成后不可修改，实名信息仅可绑定到一个天天学账号中</strong></div><div class="detail-lines identity-status"><div class="detail-line"><span>证件类型</span><span>境内居民身份证</span></div></div>${savedSummary}${contractFields}${consent}<div class="sheet-actions">${actions}</div>`;
 }
 function renderIdentityCheckSheet() {
   const result = state.form.identityResult;
   const messages = { invalid: '身份证错误，请检查身份证信息后重新提交。', minor: '识别为未成年人，请由监护人完成实名认证。' };
-  const resultBlock = result && result !== 'pending' ? `<div class="identity-check-result error"><strong>身份校验未通过</strong><span>${messages[result] || '当前未完成认证，请重新提交。'}</span></div><div class="sheet-actions"><button class="primary-btn blue" data-action="back-to-identity">返回修改身份证信息</button></div>` : `<div class="identity-check-result checking"><strong>正在进行身份信息校验</strong><span>Demo 可选择平台返回结果，模拟真实实名接口校验。</span></div><div class="identity-check-options"><button class="check-option invalid" data-action="identity-check-result" data-identity-result="invalid"><b>身份证错误</b><small>证件信息无法通过校验</small></button><button class="check-option minor" data-action="identity-check-result" data-identity-result="minor"><b>未成年人</b><small>需由监护人进行实名认证</small></button><button class="check-option employee" data-action="identity-check-result" data-identity-result="employee"><b>内部员工</b><small>认证通过后需绑定工号</small></button><button class="check-option pass" data-action="identity-check-result" data-identity-result="pass"><b>校验通过</b><small>自动进入银行卡绑定</small></button></div>`;
-  return `${sheetHead('身份信息校验', '正在校验实名信息')}<div class="sheet-note">姓名：${esc(maskIdentityName(state.form.name))}<br/>身份证号：${esc(maskIdentityNumber(state.form.idNumber))}<br/>合同手机号：${esc(formatPhone(state.form.contractPhone || state.creator.phone))}</div>${resultBlock}`;
+  const enterpriseIdentity = state.creator.accountType === 'enterprise';
+  const resultBlock = result && result !== 'pending' ? `<div class="identity-check-result error"><strong>身份校验未通过</strong><span>${messages[result] || '当前未完成认证，请重新提交。'}</span></div><div class="sheet-actions"><button class="primary-btn blue" data-action="back-to-identity">返回修改身份证信息</button></div>` : `<div class="identity-check-result checking"><strong>正在进行身份信息校验</strong><span>Demo 可选择平台返回结果，模拟真实实名接口校验。</span></div><div class="identity-check-options"><button class="check-option invalid" data-action="identity-check-result" data-identity-result="invalid"><b>身份证错误</b><small>证件信息无法通过校验</small></button><button class="check-option minor" data-action="identity-check-result" data-identity-result="minor"><b>未成年人</b><small>需由监护人进行实名认证</small></button>${enterpriseIdentity ? '' : '<button class="check-option employee" data-action="identity-check-result" data-identity-result="employee"><b>内部员工</b><small>认证通过后需绑定工号</small></button>'}<button class="check-option pass" data-action="identity-check-result" data-identity-result="pass"><b>校验通过</b><small>${enterpriseIdentity ? '完成企业账号实名认证' : '自动进入银行卡绑定'}</small></button></div>`;
+  const contractSummary = enterpriseIdentity ? '' : `<br/>签约手机号：${esc(formatPhone(state.form.contractPhone || state.creator.phone))}`;
+  return `${sheetHead('身份信息校验', '正在校验实名信息')}<div class="sheet-note">姓名：${esc(maskIdentityName(state.form.name))}<br/>身份证号：${esc(maskIdentityNumber(state.form.idNumber))}${contractSummary}</div>${resultBlock}`;
 }
 function renderBankSheet() {
   const bankEditing = Boolean(state.creator.bank);
@@ -1243,13 +1291,18 @@ function demoIdentity(type) {
       state.creator.platformRegistered = false;
       state.creator.contractStatus = 'unsigned';
     }
-    state.sheet = null;
-    render();
-    setToast('success', type === 'employee' ? '内部员工认证完成' : '实名认证通过', type === 'employee' ? '请继续绑定好未来工号' : '演示身份已完成绑定');
+    if (type === 'employee' || state.creator.accountType === 'enterprise') {
+      state.sheet = null;
+      render();
+      setToast('success', type === 'employee' ? '内部员工认证完成' : '实名认证通过', type === 'employee' ? '请继续绑定好未来工号' : '企业账号已完成实名认证，可进入作品管理');
+    } else {
+      openSheet('bank', { accountType: 'personal', bankName: '', branchName: '', cardNumber: '', platformError: '' });
+      setToast('success', '实名认证通过', '请继续绑定银行卡完成创作者注册');
+    }
     return;
   }
   state.creator.identity = null;
-  state.creator.enterprise = null;
+  if (state.creator.accountType !== 'enterprise') state.creator.enterprise = null;
   state.creator.verified = false;
   state.creator.employee = false;
   state.creator.workId = '';
@@ -1275,6 +1328,7 @@ function clearIdentity() {
 
 function setDemoLogin(employee) {
   state.authenticated = true;
+  state.creator.accountType = 'personal';
   state.creator.contractPhone = state.creator.phone || '13812345678';
   state.creator.employee = employee;
   state.creator.enterprise = null;
@@ -1294,6 +1348,7 @@ function setDemoLogin(employee) {
 
 function setDemoUnverified() {
   state.authenticated = true;
+  state.creator.accountType = 'personal';
   state.creator.contractPhone = state.creator.phone || '13812345678';
   state.creator.employee = false;
   state.creator.workId = '';
@@ -1312,12 +1367,33 @@ function setDemoUnverified() {
   setToast('info', '已切换为未认证账号', '当前账号未完成实名认证和银行卡绑定');
 }
 
+function setDemoEnterprise() {
+  state.authenticated = true;
+  state.creator.accountType = 'enterprise';
+  state.creator.employee = false;
+  state.creator.workId = '';
+  state.creator.verified = false;
+  state.creator.isMinor = false;
+  state.creator.idStatus = 'unverified';
+  state.creator.identity = null;
+  state.creator.bank = null;
+  state.creator.enterprise = { account: 'enterprise-demo-001', name: '好未来教育科技有限公司' };
+  state.creator.platformRegistered = true;
+  state.creator.contractStatus = 'signed';
+  state.activeView = 'settings';
+  state.sheet = null;
+  state.form = {};
+  render();
+  setToast('success', '已切换为企业账号入驻', '当前账号需先完成实名认证，认证通过后可管理作品');
+}
+
 function handleAction(action, target) {
   switch (action) {
     case 'demo-logout': state.authenticated = false; state.sheet = null; state.form = {}; render(); setToast('info', '已退出登录', '当前为未登录演示状态'); break;
     case 'demo-internal-login': setDemoLogin(true); break;
     case 'demo-external-login': setDemoLogin(false); break;
     case 'demo-unverified-login': setDemoUnverified(); break;
+    case 'demo-enterprise-login': setDemoEnterprise(); break;
     case 'toggle-auth-mode': state.authMode = target.dataset.authMode === 'password' ? 'password' : 'code'; render(); break;
     case 'auth-code': sendCode(); break;
     case 'contract-code': sendContractCode(); break;
@@ -1344,6 +1420,7 @@ function handleAction(action, target) {
     case 'demo-link-enterprise': demoLinkEnterprise(); break;
     case 'set-works-tab': state.worksTab = target.dataset.worksTab === 'collections' ? 'collections' : 'videos'; render(); break;
     case 'open-upload-video': openSheet('videoEditor', { title: '', cover: 'orange', coverFileName: '', videoFileName: '', knowledgePath: [], topicTags: [], visualTags: [], topicTagsText: '', visualTagsText: '', coverValidation: null, videoValidation: null, uploadProgress: 0, uploadComplete: false }); break;
+    case 'open-direct-upload-video': openSheet('videoEditor', { title: '', cover: 'orange', coverFileName: '', videoFileName: '', knowledgePath: [], topicTags: [], visualTags: [], topicTagsText: '', visualTagsText: '', coverValidation: null, videoValidation: null, uploadProgress: 0, uploadComplete: false, directUploadCollectionId: target.dataset.contentId }); break;
     case 'edit-video': {
       const video = state.managedWorks.find((item) => item.id === target.dataset.contentId);
       if (video) openSheet('videoEditor', { contentId: video.id, title: video.title, cover: video.cover, coverFileName: video.coverFileName, videoFileName: video.videoFileName, knowledgePath: [...(video.knowledgePath || [])], topicTags: [...(video.topicTags || [])], visualTags: [...(video.visualTags || [])], topicTagsText: (video.topicTags || []).join('、'), visualTagsText: (video.visualTags || []).join('、') });
