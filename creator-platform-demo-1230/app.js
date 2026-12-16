@@ -188,7 +188,7 @@ function nextOnboardingStep() {
   state.sheet = next;
   state.form = next === 'identity'
     ? { name: state.creator.identity?.name || '', idNumber: '', contractPhone: state.creator.contractPhone || state.creator.phone || '', contractCode: '', contractCodeSent: false, identityEditing: !state.creator.identity, identityConsent: false }
-    : { accountType: state.creator.bank?.accountType || 'personal', bankName: state.creator.bank?.bankName || '', branchName: state.creator.bank?.branchName || '', cardNumber: '', platformError: '' };
+    : { bankName: state.creator.bank?.bankName || '', branchName: state.creator.bank?.branchName || '', cardNumber: '', platformError: '' };
   render();
 }
 
@@ -349,7 +349,7 @@ function finishIdentityCheck(result) {
       return;
     }
     if (state.onboardingActive) nextOnboardingStep();
-    else openSheet('bank', { accountType: 'personal', bankName: '', branchName: '', cardNumber: '', platformError: '' });
+    else openSheet('bank', { bankName: '', branchName: '', cardNumber: '', platformError: '' });
     return;
   }
   state.creator.verified = false;
@@ -425,12 +425,11 @@ function saveBank() {
   const bankName = String(state.form.bankName || '').trim() || '中国工商银行';
   const branchName = String(state.form.branchName || '').trim() || '好未来演示支行';
   const cardNumber = String(state.form.cardNumber || '').replace(/\s/g, '') || '6217000000000000';
-  const accountType = state.form.accountType === 'corporate' ? 'corporate' : 'personal';
-  state.creator.bank = { accountType, bankName, branchName, last4: cardNumber.slice(-4) };
+  state.creator.bank = { bankName, branchName, last4: cardNumber.slice(-4) };
   state.creator.platformRegistered = true;
   state.creator.contractStatus = 'pending';
   state.form.platformError = '';
-  setToast('success', accountType === 'corporate' ? '对公账户绑定成功' : '个人账户绑定成功', '已向您的登录手机号发送创作者签约短信，请及时查看并在30日内完成电子签约，未及时签约将影响收入分成');
+  setToast('success', '银行卡绑定成功', '已向您的登录手机号发送创作者签约短信，请及时查看并在30日内完成电子签约，未及时签约将影响收入分成');
   if (state.onboardingActive) nextOnboardingStep();
   else closeSheet();
 }
@@ -696,7 +695,7 @@ function renderManagedCollectionCard(collection, index) {
 }
 
 function renderWorksContent() {
-  const canManageWorks = state.creator.accountType === 'enterprise' || (state.creator.verified && !state.creator.isMinor && state.creator.idStatus === 'pass' && state.creator.identity);
+  const canManageWorks = state.creator.verified && !state.creator.isMinor && state.creator.idStatus === 'pass' && state.creator.identity;
   if (!canManageWorks) {
     return `${topbar('作品管理', '<button class="topbar-action" data-action="logout">退出</button>')}<main class="h5-main"><section class="h5-panel works-auth-guard"><div class="works-auth-guard-icon">🔒</div><h2>暂不能管理作品</h2><p>请去账号设置，先完成实名认证</p><button class="primary-btn blue" data-view="settings">去账号设置</button></section></main>${bottomNav()}`;
   }
@@ -1256,12 +1255,10 @@ function renderIdentityCheckSheet() {
 }
 function renderBankSheet() {
   const bankEditing = Boolean(state.creator.bank);
-  const accountType = state.form.accountType === 'corporate' ? 'corporate' : 'personal';
   const platformError = { identity_invalid: '身份证错误，请检查或更换实名信息', bank_mismatch: '银行卡与实名认证信息不匹配，请更换本人银行卡', employee: '公司规定暂不支持在职员工签约创作者并获取收入，请检查或更换实名信息' }[state.form.platformError] || '';
   const bankOptions = ['中国工商银行', '中国建设银行', '中国银行', '招商银行'].map((bank) => `<option value="${bank}" ${state.form.bankName === bank ? 'selected' : ''}>${bank}</option>`).join('');
   const errorBlock = platformError ? `<div class="sheet-error"><strong>创作者注册失败</strong><span>${platformError}</span>${state.form.platformError === 'employee' ? '<button class="link-btn" data-action="reset-identity-from-bank">返回第一步修改身份证信息</button>' : '<button class="link-btn" data-action="retry-bank">重新绑定银行卡</button>'}</div>` : '';
-  const accountTypePicker = `<div class="field"><label class="field-label">账户类型</label><div class="account-type-picker"><button type="button" class="account-type-option ${accountType === 'personal' ? 'active' : ''}" data-action="set-bank-account-type" data-account-type="personal">个人账户</button><button type="button" class="account-type-option ${accountType === 'corporate' ? 'active' : ''}" data-action="set-bank-account-type" data-account-type="corporate">对公账户</button></div><p class="account-type-note">对公账户适用于工作室或机构主体收款，需由运营团队确认收款主体。</p></div>`;
-  return `${sheetHead(bankEditing ? '修改银行卡' : '绑定银行卡')}<div class="sheet-note">请绑定收款银行卡。注意：默认每月10日发起打款，如打款过程中修改银行卡可能影响实际到账情况</div>${errorBlock}${accountTypePicker}<div class="field"><label class="field-label">银行</label><select class="field-control" data-sheet-field="bankName"><option value="">请选择银行</option>${bankOptions}</select></div><div class="field"><label class="field-label">支行</label><input class="field-control" placeholder="请输入开户支行名称" value="${esc(state.form.branchName || '')}" data-sheet-field="branchName" /></div><div class="field"><label class="field-label">银行卡号</label><input class="field-control" inputmode="numeric" maxlength="23" placeholder="请输入银行卡号" value="${esc(state.form.cardNumber || '')}" data-sheet-field="cardNumber" /></div><div class="sheet-actions"><button class="secondary-btn" data-action="skip-onboarding">${bankEditing ? '取消修改' : '暂时跳过'}</button><button class="primary-btn blue" data-action="save-bank">确认绑定</button></div><div class="demo-actions"><span>Demo 模拟平台返回：</span><button data-action="simulate-bank-error" data-bank-error="bank_mismatch">不匹配</button></div>`;
+  return `${sheetHead(bankEditing ? '修改银行卡' : '绑定银行卡')}<div class="sheet-note">请绑定收款银行卡。注意：默认每月10日发起打款，如打款过程中修改银行卡可能影响实际到账情况</div>${errorBlock}<div class="field"><label class="field-label">银行</label><select class="field-control" data-sheet-field="bankName"><option value="">请选择银行</option>${bankOptions}</select></div><div class="field"><label class="field-label">支行</label><input class="field-control" placeholder="请输入开户支行名称" value="${esc(state.form.branchName || '')}" data-sheet-field="branchName" /></div><div class="field"><label class="field-label">银行卡号</label><input class="field-control" inputmode="numeric" maxlength="23" placeholder="请输入银行卡号" value="${esc(state.form.cardNumber || '')}" data-sheet-field="cardNumber" /></div><div class="sheet-actions"><button class="secondary-btn" data-action="skip-onboarding">${bankEditing ? '取消修改' : '暂时跳过'}</button><button class="primary-btn blue" data-action="save-bank">确认绑定</button></div><div class="demo-actions"><span>Demo 模拟平台返回：</span><button data-action="simulate-bank-error" data-bank-error="bank_mismatch">不匹配</button></div>`;
 }
 function renderEnterpriseSheet() {
   const linked = state.creator.enterprise;
@@ -1296,7 +1293,7 @@ function demoIdentity(type) {
       render();
       setToast('success', type === 'employee' ? '内部员工认证完成' : '实名认证通过', type === 'employee' ? '请继续绑定好未来工号' : '企业账号已完成实名认证，可进入作品管理');
     } else {
-      openSheet('bank', { accountType: 'personal', bankName: '', branchName: '', cardNumber: '', platformError: '' });
+      openSheet('bank', { bankName: '', branchName: '', cardNumber: '', platformError: '' });
       setToast('success', '实名认证通过', '请继续绑定银行卡完成创作者注册');
     }
     return;
@@ -1486,8 +1483,7 @@ function handleAction(action, target) {
       setToast('success', '工号绑定成功', '后续赛事奖金将合并工资发放');
       break;
     }
-    case 'set-bank-account-type': state.form.accountType = target.dataset.accountType === 'corporate' ? 'corporate' : 'personal'; render(); break;
-    case 'edit-bank': if (state.creator.employee) return openSheet('identity', { name: state.creator.identity?.name || '', idNumber: '', identityEditing: false, employeeBindingBlock: true }); if (!state.creator.verified || state.creator.isMinor || !state.creator.identity) return startOnboarding(); openSheet('bank', state.creator.bank ? { accountType: state.creator.bank.accountType || 'personal', bankName: state.creator.bank.bankName, branchName: state.creator.bank.branchName, cardNumber: '', platformError: '' } : { accountType: 'personal', bankName: '', branchName: '', cardNumber: '', platformError: '' }); break;
+    case 'edit-bank': if (state.creator.employee) return openSheet('identity', { name: state.creator.identity?.name || '', idNumber: '', identityEditing: false, employeeBindingBlock: true }); if (!state.creator.verified || state.creator.isMinor || !state.creator.identity) return startOnboarding(); openSheet('bank', state.creator.bank ? { bankName: state.creator.bank.bankName, branchName: state.creator.bank.branchName, cardNumber: '', platformError: '' } : { bankName: '', branchName: '', cardNumber: '', platformError: '' }); break;
     case 'save-bank': saveBank(); break;
     case 'retry-bank': state.form.platformError = ''; render(); break;
     case 'simulate-bank-error': setBankError(target.dataset.bankError); break;
