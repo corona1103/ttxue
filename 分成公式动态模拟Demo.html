@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101b36" />
+  <title>天天学 · 分成公式动态模拟</title>
+  <style>
+    :root {
+      --navy: #101b36;
+      --navy-2: #1d3264;
+      --blue: #4b74ed;
+      --blue-soft: #eef3ff;
+      --cyan: #20a99a;
+      --cyan-soft: #eafaf7;
+      --orange: #e89231;
+      --orange-soft: #fff6e8;
+      --red: #d6535d;
+      --red-soft: #fff0f1;
+      --ink: #17223b;
+      --muted: #7c899f;
+      --line: #e2e8f1;
+      --soft: #f5f7fb;
+      --white: #fff;
+      --shadow: 0 12px 34px rgba(27, 47, 91, .07);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--soft); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 88% 0%, rgba(89, 126, 246, .14), transparent 33rem),
+        var(--soft);
+      font: 14px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .page { width: min(1440px, calc(100% - 36px)); margin: 0 auto; padding: 30px 0 60px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 31px 34px 29px;
+      border-radius: 23px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 310px;
+      height: 310px;
+      right: -88px;
+      top: -168px;
+      border: 50px solid rgba(92, 139, 255, .18);
+      border-radius: 50%;
+    }
+    .eyebrow { position: relative; z-index: 1; color: #94b4ff; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+    h1 { position: relative; z-index: 1; margin: 7px 0 8px; font-size: clamp(27px, 4vw, 42px); line-height: 1.2; letter-spacing: -.045em; }
+    .hero p { position: relative; z-index: 1; max-width: 790px; margin: 0; color: #c8d3ed; }
+    .layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 19px; margin-top: 19px; align-items: start; }
+    .panel, .card-section { border: 1px solid var(--line); border-radius: 18px; background: var(--white); box-shadow: 0 7px 24px rgba(28, 48, 92, .045); }
+    .panel-head, .section-head { display: flex; justify-content: space-between; gap: 15px; align-items: flex-start; padding: 20px 21px 0; }
+    .panel h2, .section-head h2 { margin: 0; color: var(--navy); font-size: 16px; letter-spacing: -.02em; }
+    .intro { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .form { padding: 17px 21px 21px; }
+    .group-title { margin: 17px 0 7px; color: var(--navy); font-size: 12px; font-weight: 800; }
+    .group-title:first-child { margin-top: 0; }
+    .field { margin-top: 11px; }
+    .field-row { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 9px; align-items: center; }
+    label { color: #43516b; font-size: 12px; }
+    .hint { display: block; margin-top: 2px; color: #9aa6b9; font-size: 10px; line-height: 1.35; }
+    .input-wrap { position: relative; }
+    .input-wrap input, .select-wrap select { width: 100%; padding: 8px 28px 8px 9px; border: 1px solid #d9e1ed; border-radius: 8px; outline: none; color: var(--ink); background: #fbfcfe; text-align: right; font-weight: 700; transition: border-color .15s, box-shadow .15s; }
+    .select-wrap select { padding-right: 8px; text-align: left; }
+    .input-wrap input:focus, .select-wrap select:focus { border-color: #7998f4; box-shadow: 0 0 0 3px rgba(75, 116, 237, .12); background: #fff; }
+    .unit { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: #99a6ba; font-size: 11px; pointer-events: none; }
+    .form-divider { height: 1px; margin: 18px 0 2px; background: var(--line); }
+    .mode-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 8px; padding: 4px; border: 1px solid #dfe6f1; border-radius: 10px; background: #f5f7fb; }
+    .mode-tab { padding: 8px 5px; border: 0; border-radius: 7px; color: #6b7890; background: transparent; font-size: 11px; font-weight: 750; line-height: 1.25; }
+    .mode-tab:hover { color: var(--blue); background: #edf2ff; }
+    .mode-tab.active { color: #fff; background: linear-gradient(135deg, #4874ed, #6256d5); box-shadow: 0 4px 10px rgba(72, 116, 237, .2); }
+    .stress-toggle { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 9px; padding: 10px 11px; border: 1px solid #f0d7aa; border-radius: 10px; background: #fff8eb; }
+    .stress-toggle input { width: 16px; height: 16px; margin: 1px 0 0; accent-color: #d78a25; }
+    .stress-toggle label { color: #86601e; font-weight: 800; }
+    .stress-toggle .hint { color: #9a7a40; font-weight: 400; }
+    .mode-hint { margin-top: 8px; padding: 10px 11px; border-radius: 10px; color: #68768e; background: var(--blue-soft); font-size: 11px; line-height: 1.5; }
+    .mode-hint strong { color: var(--blue); }
+    .actions { display: flex; gap: 8px; margin-top: 18px; }
+    .button { flex: 1; padding: 9px 10px; border: 1px solid #d9e3f1; border-radius: 9px; color: var(--blue); background: #f7f9ff; font-size: 12px; font-weight: 700; }
+    .button:hover { background: #edf2ff; }
+    .button.primary { color: #fff; border-color: transparent; background: linear-gradient(135deg, #4874ed, #6256d5); }
+    .button.primary:hover { filter: brightness(1.04); }
+    .results { min-width: 0; }
+    .section-label { margin: 0 0 10px 2px; color: #8794aa; font-size: 11px; font-weight: 800; letter-spacing: .13em; }
+    .cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .metric { min-width: 0; padding: 15px 15px 13px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .metric.primary { color: #fff; border-color: transparent; background: linear-gradient(135deg, #3869ed, #6553da); }
+    .metric.good { border-color: #d4eee9; background: linear-gradient(135deg, #fff, #f1fbfa); }
+    .metric.warn { border-color: #f0dfb8; background: var(--orange-soft); }
+    .metric.bad { border-color: #f4c9cd; background: var(--red-soft); }
+    .metric-label { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .primary .metric-label { color: #d4ddff; }
+    .metric-value { overflow: hidden; margin-top: 3px; color: var(--navy); font-size: clamp(21px, 2.3vw, 29px); font-weight: 850; letter-spacing: -.045em; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .primary .metric-value { color: #fff; }
+    .good .metric-value { color: #118f82; }
+    .warn .metric-value { color: #ad700b; }
+    .bad .metric-value { color: var(--red); }
+    .metric-note { overflow: hidden; margin-top: 2px; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .primary .metric-note { color: #dce4ff; }
+    .risk-banner { display: flex; justify-content: space-between; gap: 15px; align-items: center; margin-top: 12px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 13px; color: #53617a; background: #fff; }
+    .risk-banner.good { border-color: #ccebe5; background: var(--cyan-soft); }
+    .risk-banner.warn { border-color: #f3dfaf; background: var(--orange-soft); }
+    .risk-banner.bad { border-color: #f1c4c9; background: var(--red-soft); }
+    .risk-title { color: var(--navy); font-weight: 800; }
+    .risk-copy { margin-top: 2px; color: #65738b; font-size: 11px; }
+    .risk-badge { flex: 0 0 auto; padding: 6px 9px; border-radius: 99px; color: #118f82; background: #d8f4ed; font-size: 11px; font-weight: 800; }
+    .risk-banner.warn .risk-badge { color: #a46605; background: #ffecbe; }
+    .risk-banner.bad .risk-badge { color: #bd424e; background: #ffdadd; }
+    .grid-two { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 14px; margin-top: 14px; }
+    .card-section { min-width: 0; overflow: hidden; }
+    .section-head { padding-bottom: 14px; }
+    .section-head .right-note { color: #9aa6b9; font-size: 11px; text-align: right; }
+    .budget-wrap { padding: 0 20px 18px; }
+    .budget-track { position: relative; height: 17px; overflow: hidden; border-radius: 99px; background: #edf0f5; }
+    .budget-fill { height: 100%; min-width: 1px; border-radius: inherit; background: linear-gradient(90deg, #39bbae, #4c75ed); transition: width .25s ease, background .25s ease; }
+    .budget-fill.bad { background: linear-gradient(90deg, #f1a944, #d6535d); }
+    .budget-marker { position: absolute; top: -4px; bottom: -4px; left: 94%; width: 2px; background: #bd8732; box-shadow: 0 0 0 2px rgba(255,255,255,.7); }
+    .budget-legend { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; color: var(--muted); font-size: 11px; }
+    .budget-legend strong { color: var(--navy); }
+    .mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 0 20px 18px; }
+    .mini { padding: 10px 11px; border-radius: 10px; background: var(--soft); }
+    .mini-label { color: var(--muted); font-size: 10px; }
+    .mini-value { margin-top: 2px; color: var(--navy); font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .formula-box { margin: 0 20px 18px; padding: 12px 13px; border-radius: 10px; color: #64728a; background: #f7f9fc; font-size: 11px; line-height: 1.7; }
+    .formula-box code { color: #374a72; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+    .bar-chart { display: grid; grid-template-columns: repeat(15, minmax(17px, 1fr)); align-items: end; gap: 5px; height: 218px; padding: 10px 17px 30px; border-bottom: 1px solid var(--line); }
+    .bar-col { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; }
+    .bar { width: min(28px, 84%); min-height: 3px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #6d91f8, #3e69e7); transition: height .25s ease; }
+    .bar.top { background: linear-gradient(180deg, #32bcab, #258f84); }
+    .bar-value { position: absolute; bottom: calc(var(--bar-height) + 5px); color: #66748b; font-size: 9px; white-space: nowrap; transform: rotate(-55deg); transform-origin: left center; }
+    .bar-label { position: absolute; bottom: -23px; overflow: hidden; max-width: 42px; color: #9aa6b9; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .distribution { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 15px 20px 18px; }
+    .dist { padding: 10px 11px; border-radius: 10px; background: var(--soft); }
+    .dist-label { color: var(--muted); font-size: 10px; }
+    .dist-value { margin-top: 2px; color: var(--navy); font-size: 18px; font-weight: 800; }
+    .dist-note { color: var(--muted); font-size: 10px; }
+    .table-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 20px 13px; }
+    .table-toolbar .table-note { color: var(--muted); font-size: 11px; }
+    .sort-select { padding: 7px 9px; border: 1px solid #dce4ee; border-radius: 8px; color: var(--ink); background: #fff; font-size: 11px; }
+    .table-scroll { max-height: 590px; overflow: auto; border-top: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; min-width: 1020px; }
+    th, td { padding: 10px 11px; border-bottom: 1px solid #edf0f5; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3) { text-align: left; }
+    th { position: sticky; top: 0; z-index: 1; color: #7f8ca1; background: #fafbfd; font-size: 10px; font-weight: 800; }
+    td { color: #43516b; font-size: 11px; }
+    tbody tr:hover { background: #f8faff; }
+    .creator-name { color: var(--navy); font-weight: 800; }
+    .tier { display: inline-flex; padding: 3px 6px; border-radius: 99px; font-size: 10px; font-weight: 700; }
+    .tier.head { color: #1d7f75; background: #ddf4ef; }
+    .tier.middle { color: #4968b9; background: #e9efff; }
+    .tier.tail { color: #8b6a31; background: #fff1d4; }
+    .rate { color: #536cae; font-weight: 800; }
+    .total-income { color: var(--navy); font-weight: 850; }
+    .footnote { padding: 13px 20px 17px; color: #9aa6b9; font-size: 11px; line-height: 1.6; }
+    .error-note { display: none; margin-top: 10px; padding: 9px 10px; border-radius: 8px; color: #b34d56; background: var(--red-soft); font-size: 11px; }
+    .error-note.show { display: block; }
+    @media (max-width: 1180px) {
+      .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .layout { grid-template-columns: 290px minmax(0, 1fr); }
+    }
+    @media (max-width: 880px) {
+      .layout { display: block; }
+      .params { margin-bottom: 18px; }
+      .grid-two { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .page { width: min(100% - 22px, 530px); padding-top: 12px; }
+      .hero { padding: 25px 21px 23px; border-radius: 19px; }
+      .hero::after { right: -130px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .metric { padding: 12px; }
+      .metric-value { font-size: 22px; }
+      .mini-grid, .distribution { padding-left: 15px; padding-right: 15px; }
+      .budget-wrap, .formula-box { margin-left: 15px; margin-right: 15px; padding-left: 0; padding-right: 0; }
+      .section-head { padding-left: 15px; padding-right: 15px; }
+      .table-toolbar { padding-left: 15px; padding-right: 15px; }
+      .bar-chart { padding-left: 12px; padding-right: 12px; }
+      .risk-banner { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="eyebrow">REVENUE SHARE SIMULATOR</div>
+      <h1>分成公式动态模拟</h1>
+      <p>按月观察平台总分成、94% GMV预算边界，以及不同创作者在订单GMV、转化率和观看时长分成下的收入差异。</p>
+    </header>
+
+    <section class="layout">
+      <aside class="panel params">
+        <div class="panel-head">
+          <div>
+            <h2>测算参数</h2>
+            <p class="intro">修改参数，结果即时更新</p>
+          </div>
+        </div>
+        <div class="form">
+          <div class="group-title">基础经营盘</div>
+          <div class="field">
+            <div class="field-row"><label for="days">月核算天数<span class="hint">月GMV = 日均GMV × 天数</span></label><div class="input-wrap"><input id="days" type="number" min="1" max="31" step="1" value="30" /><span class="unit">天</span></div></div>
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="dailyGMV">日均会员GMV<span class="hint">默认按照用户给定的1.5万元</span></label><div class="input-wrap"><input id="dailyGMV" type="number" min="0" step="100" value="15000" /><span class="unit">元</span></div></div>
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="creatorCount">模拟创作者数量<span class="hint">支持大量创作者批量模拟</span></label><div class="input-wrap"><input id="creatorCount" type="number" min="5" max="1000" step="5" value="150" /><span class="unit">人</span></div></div>
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="attributionShare">直接订单GMV归因占比<span class="hint">唯一归因时可填100%</span></label><div class="input-wrap"><input id="attributionShare" type="number" min="0" max="100" step="1" value="100" /><span class="unit">%</span></div></div>
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="watchHours">月有效观看时长<span class="hint">全平台付费视频合计</span></label><div class="input-wrap"><input id="watchHours" type="number" min="0" step="100" value="25000" /><span class="unit">小时</span></div></div>
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="shape">创作者分布形态<span class="hint">影响订单GMV和观看时长集中度</span></label><div class="select-wrap"><select id="shape"><option value="balanced">均衡分布</option><option value="head">头部集中</option><option value="longtail">长尾分散</option><option value="polarized">两级分化：95%订单 vs 95%时长</option><option value="monopoly">垄断模式：作者1占98%+98%</option></select></div></div>
+          </div>
+
+          <div class="form-divider"></div>
+          <div class="group-title">分成公式</div>
+          <div class="field">
+            <div class="stress-toggle"><input id="stressTest" type="checkbox" /><label for="stressTest">开启费率压力测试<span class="hint">按照下方选中的策略，让所有作者费率逼近该策略的极端上限</span></label></div>
+            <label>模拟策略<span class="hint">费率策略与创作者分布形态相互独立</span></label>
+            <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="分成策略">
+              <button class="mode-tab active" type="button" data-mode="6025" role="tab" aria-selected="true">60+25<br>上限</button>
+              <button class="mode-tab" type="button" data-mode="5050" role="tab" aria-selected="false">50+50<br>上限</button>
+              <button class="mode-tab" type="button" data-mode="sum100" role="tab" aria-selected="false">加和100<br>个性化</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="convMin">转化分成最低<span class="hint">个性化作者费率范围</span></label><div class="input-wrap"><input id="convMin" type="number" min="0" max="60" step="1" value="15" /><span class="unit">%</span></div></div>
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="convMax">转化分成最高<span class="hint" id="convMaxHint">当前策略上限不得超过60%</span></label><div class="input-wrap"><input id="convMax" type="number" min="0" max="60" step="1" value="60" /><span class="unit">%</span></div></div>
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="timeMin">时长分成最低<span class="hint">个性化作者费率范围</span></label><div class="input-wrap"><input id="timeMin" type="number" min="0" max="25" step="1" value="10" /><span class="unit">%</span></div></div>
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="timeMax">时长分成最高<span class="hint" id="timeMaxHint">当前策略上限不得超过25%</span></label><div class="input-wrap"><input id="timeMax" type="number" min="0" max="25" step="1" value="25" /><span class="unit">%</span></div></div>
+          </div>
+          <div class="mode-hint" id="modeHint"><strong>60+25上限：</strong>每个作者的转化分成最高60%，时长分成最高25%。</div>
+          <div class="error-note" id="errorNote"></div>
+          <div class="actions"><button class="button" id="reset" type="button">恢复默认</button><button class="button primary" id="reroll" type="button">重新生成作者</button></div>
+        </div>
+      </aside>
+
+      <section class="results">
+        <div class="section-label">PLATFORM VIEW · 企业视角</div>
+        <div class="cards">
+          <article class="metric primary"><div class="metric-label">月总GMV</div><div class="metric-value" id="metricGMV">—</div><div class="metric-note" id="metricGMVNote">日均 × 月天数</div></article>
+          <article class="metric"><div class="metric-label">创作者总分成</div><div class="metric-value" id="metricPayout">—</div><div class="metric-note" id="metricPayoutNote">订单分成 + 时长分成</div></article>
+          <article class="metric" id="ratioMetric"><div class="metric-label">实际分成率</div><div class="metric-value" id="metricRatio">—</div><div class="metric-note">总分成 ÷ 月总GMV</div></article>
+          <article class="metric"><div class="metric-label">94%预算上限</div><div class="metric-value" id="metricBudget">—</div><div class="metric-note">三种策略统一预算线</div></article>
+          <article class="metric good" id="deltaMetric"><div class="metric-label" id="deltaLabel">预算安全余量</div><div class="metric-value" id="metricDelta">—</div><div class="metric-note">预算上限 − 实际分成</div></article>
+        </div>
+        <div class="risk-banner good" id="riskBanner">
+          <div><div class="risk-title" id="riskTitle">当前未超过94%分成预算</div><div class="risk-copy" id="riskCopy">这里仅判断创作者分成是否超过GMV的94%，未计入内容、运营、支付等其他成本。</div></div>
+          <div class="risk-badge" id="riskBadge">预算安全</div>
+        </div>
+
+        <div class="grid-two">
+          <section class="card-section">
+            <div class="section-head"><div><h2>预算消耗</h2><p class="intro">看总分成是否触碰企业94% GMV上限</p></div><div class="right-note" id="budgetRightNote">—</div></div>
+            <div class="budget-wrap"><div class="budget-track"><div class="budget-fill" id="budgetFill"></div><div class="budget-marker" title="94%预算线"></div></div><div class="budget-legend"><span>0%</span><span><strong id="budgetActualPct">—</strong> 实际分成率</span><span>100%</span></div></div>
+            <div class="mini-grid">
+              <div class="mini"><div class="mini-label">订单GMV分成</div><div class="mini-value" id="orderPayout">—</div></div>
+              <div class="mini"><div class="mini-label">时长分成</div><div class="mini-value" id="timePayout">—</div></div>
+              <div class="mini"><div class="mini-label">每位作者均值</div><div class="mini-value" id="avgPayout">—</div></div>
+            </div>
+            <div class="formula-box" id="formulaBox">—</div>
+          </section>
+
+          <section class="card-section">
+            <div class="section-head"><div><h2>创作者收入排名</h2><p class="intro">前15位作者的月收入</p></div><div class="right-note" id="rankNote">—</div></div>
+            <div class="bar-chart" id="barChart"></div>
+            <div class="distribution">
+              <div class="dist"><div class="dist-label">头部作者</div><div class="dist-value" id="headSummary">—</div><div class="dist-note" id="headNote">—</div></div>
+              <div class="dist"><div class="dist-label">腰部作者</div><div class="dist-value" id="middleSummary">—</div><div class="dist-note" id="middleNote">—</div></div>
+              <div class="dist"><div class="dist-label">长尾作者</div><div class="dist-value" id="tailSummary">—</div><div class="dist-note" id="tailNote">—</div></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="card-section" style="margin-top:14px;">
+          <div class="section-head"><div><h2>创作者个人收益明细</h2><p class="intro">订单GMV、转化收入、观看时长、时长收入和月总收入</p></div><div class="right-note" id="tableCount">—</div></div>
+          <div class="table-toolbar"><div class="table-note">作者费率可以不同；占比字段分别在全平台内归一化为100%。</div><select class="sort-select" id="sortBy"><option value="income">按总收入排序</option><option value="order">按订单GMV排序</option><option value="watch">按观看时长排序</option><option value="conversionRate">按转化费率排序</option></select></div>
+          <div class="table-scroll"><table><thead><tr><th>排名</th><th>创作者</th><th>层级</th><th>订单GMV</th><th>GMV占比</th><th>转化费率</th><th>转化收入</th><th>观看时长</th><th>时长占比</th><th>时长费率</th><th>时长收入</th><th>月总收入</th></tr></thead><tbody id="creatorRows"></tbody></table></div>
+          <div class="footnote">计算口径：月GMV=日均GMV×核算天数；订单分成=直接归因订单GMV×创作者GMV占比×转化费率；时长分成=月总GMV×创作者观看时长占比×时长费率。三种策略统一以月GMV的94%作为预算上限。</div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    'use strict';
+
+    const DEFAULTS = {
+      days: 30,
+      dailyGMV: 15000,
+      creatorCount: 150,
+      attributionShare: 100,
+      watchHours: 25000,
+      shape: 'balanced',
+      formulaMode: '6025',
+      stressTest: false,
+      convMin: 15,
+      convMax: 60,
+      timeMin: 10,
+      timeMax: 25,
+      seed: 17,
+      sortBy: 'income'
+    };
+
+    let state = { ...DEFAULTS };
+    let creators = [];
+
+    const MODE_CONFIG = {
+      '6025': { label: '60+25上限', convCap: 60, timeCap: 25, sumCap: null, convMin: 15, convMax: 60, timeMin: 10, timeMax: 25 },
+      '5050': { label: '50+50上限', convCap: 50, timeCap: 50, sumCap: null, convMin: 15, convMax: 50, timeMin: 10, timeMax: 50 },
+      sum100: { label: '加和100', convCap: 100, timeCap: 100, sumCap: 100, convMin: 20, convMax: 70, timeMin: 10, timeMax: 70 }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
+    const money = (value) => `¥${Number(value || 0).toLocaleString('zh-CN', { maximumFractionDigits: 0 })}`;
+    const money2 = (value) => `¥${Number(value || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const pct = (value) => `${Number(value || 0).toFixed(1)}%`;
+    const num = (value) => Number(value || 0).toLocaleString('zh-CN', { maximumFractionDigits: 0 });
+    const hours = (value) => `${Number(value || 0).toLocaleString('zh-CN', { maximumFractionDigits: 1 })}h`;
+    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    const modeConfig = () => MODE_CONFIG[state.formulaMode] || MODE_CONFIG['6025'];
+
+    function pseudoRandom(index, seed = 17) {
+      const x = Math.sin((index + 1) * 12.9898 + seed * 78.233) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    function readInputs() {
+      state.days = clamp(Number($('days').value), 1, 31);
+      state.dailyGMV = clamp(Number($('dailyGMV').value), 0, 1e9);
+      state.creatorCount = Math.round(clamp(Number($('creatorCount').value), 5, 1000));
+      state.attributionShare = clamp(Number($('attributionShare').value), 0, 100);
+      state.watchHours = clamp(Number($('watchHours').value), 0, 1e9);
+      state.shape = $('shape').value;
+      state.stressTest = $('stressTest').checked;
+      const config = modeConfig();
+      state.convMin = clamp(Number($('convMin').value), 0, config.convCap);
+      state.convMax = clamp(Number($('convMax').value), 0, config.convCap);
+      state.timeMin = clamp(Number($('timeMin').value), 0, config.timeCap);
+      state.timeMax = clamp(Number($('timeMax').value), 0, config.timeCap);
+      state.sortBy = $('sortBy').value;
+      if (state.convMin > state.convMax) [state.convMin, state.convMax] = [state.convMax, state.convMin];
+      if (state.timeMin > state.timeMax) [state.timeMin, state.timeMax] = [state.timeMax, state.timeMin];
+      $('days').value = state.days;
+      $('dailyGMV').value = state.dailyGMV;
+      $('creatorCount').value = state.creatorCount;
+      $('attributionShare').value = state.attributionShare;
+      $('watchHours').value = state.watchHours;
+      $('convMin').value = state.convMin;
+      $('convMax').value = state.convMax;
+      $('timeMin').value = state.timeMin;
+      $('timeMax').value = state.timeMax;
+      $('convMin').max = config.convCap;
+      $('convMax').max = config.convCap;
+      $('timeMin').max = config.timeCap;
+      $('timeMax').max = config.timeCap;
+      $('convMaxHint').textContent = `当前策略上限不得超过${config.convCap}%`;
+      $('timeMaxHint').textContent = `当前策略上限不得超过${config.timeCap}%`;
+    }
+
+    function tierFor(index, count) {
+      const headCount = Math.max(1, Math.round(count * 0.08));
+      const middleCount = Math.max(1, Math.round(count * 0.27));
+      if (index < headCount) return { key: 'head', label: '头部' };
+      if (index < headCount + middleCount) return { key: 'middle', label: '腰部' };
+      return { key: 'tail', label: '长尾' };
+    }
+
+    function createCreators() {
+      const count = state.creatorCount;
+      const raw = [];
+      const shapeKey = ['polarized', 'monopoly'].includes(state.shape) ? 'balanced' : state.shape;
+      const shapeBases = {
+        balanced: { head: 7, middle: 3, tail: 1 },
+        head: { head: 17, middle: 4, tail: 1 },
+        longtail: { head: 4, middle: 2.5, tail: 1.2 }
+      }[shapeKey];
+      const timeBases = {
+        balanced: { head: 6, middle: 3, tail: 1 },
+        head: { head: 13, middle: 4, tail: 1 },
+        longtail: { head: 3.2, middle: 2.3, tail: 1.4 }
+      }[shapeKey];
+
+      for (let index = 0; index < count; index += 1) {
+        const tier = tierFor(index, count);
+        const noise = .75 + pseudoRandom(index, state.seed) * .5;
+        const timeNoise = .78 + pseudoRandom(index + 900, state.seed) * .44;
+        const rateNoise = .16 + pseudoRandom(index + 1500, state.seed) * .68;
+        const timeRateNoise = .15 + pseudoRandom(index + 2600, state.seed) * .72;
+        const creator = {
+          id: index + 1,
+          name: `${tier.label}作者 ${String(index + 1).padStart(3, '0')}`,
+          tier: tier.key,
+          tierLabel: tier.label,
+          gmvRaw: shapeBases[tier.key] * noise,
+          watchRaw: timeBases[tier.key] * timeNoise,
+          rateNoise,
+          timeRateNoise
+        };
+        raw.push(creator);
+      }
+
+      const gmvTotal = raw.reduce((sum, item) => sum + item.gmvRaw, 0) || 1;
+      const watchTotal = raw.reduce((sum, item) => sum + item.watchRaw, 0) || 1;
+      const monthlyGMV = state.dailyGMV * state.days;
+      const attributableGMV = monthlyGMV * state.attributionShare / 100;
+      let gmvShares = raw.map((item) => item.gmvRaw / gmvTotal);
+      let watchShares = raw.map((item) => item.watchRaw / watchTotal);
+      if (state.shape === 'polarized' || state.shape === 'monopoly') {
+        const restGMVTotal = raw.slice(2).reduce((sum, item) => sum + item.gmvRaw, 0) || 1;
+        const restWatchTotal = raw.slice(2).reduce((sum, item) => sum + item.watchRaw, 0) || 1;
+        const polarized = state.shape === 'polarized';
+        const firstGMV = polarized ? .95 : .98;
+        const secondGMV = polarized ? .005 : 0;
+        const firstWatch = polarized ? .005 : .98;
+        const secondWatch = polarized ? .95 : 0;
+        gmvShares = raw.map((item, index) => {
+          if (index === 0) return firstGMV;
+          if (polarized && index === 1) return secondGMV;
+          return (1 - firstGMV - secondGMV) * item.gmvRaw / restGMVTotal;
+        });
+        watchShares = raw.map((item, index) => {
+          if (index === 0) return firstWatch;
+          if (polarized && index === 1) return secondWatch;
+          return (1 - firstWatch - secondWatch) * item.watchRaw / restWatchTotal;
+        });
+      }
+      raw.forEach((item, index) => {
+        item.gmvShare = gmvShares[index];
+        item.watchShare = watchShares[index];
+        if (state.shape === 'polarized' && index === 0) {
+          item.name = '作者1 · 95%订单GMV';
+        } else if (state.shape === 'polarized' && index === 1) {
+          item.name = '作者2 · 95%观看时长';
+        } else if (state.shape === 'monopoly' && index === 0) {
+          item.name = '垄断作者 · 98%双占比';
+        }
+        item.orderGMV = attributableGMV * item.gmvShare;
+        item.watchHours = state.watchHours * item.watchShare;
+        const config = modeConfig();
+        const convBias = item.tier === 'head' ? .1 : (item.tier === 'tail' ? -.04 : 0);
+        const timeBias = item.tier === 'head' ? .08 : (item.tier === 'tail' ? -.03 : 0);
+        const convRatio = clamp(item.rateNoise + convBias, 0, 1);
+        const timeRatio = clamp(item.timeRateNoise + timeBias, 0, 1);
+        if (state.stressTest && config.sumCap === 100) {
+          if (item.gmvShare >= item.watchShare) {
+            item.conversionRate = 99;
+            item.durationRate = 1;
+          } else {
+            item.conversionRate = 1;
+            item.durationRate = 99;
+          }
+        } else if (state.stressTest) {
+          item.conversionRate = clamp(config.convCap * (.94 + .06 * convRatio), 0, config.convCap);
+          item.durationRate = clamp(config.timeCap * (.94 + .06 * timeRatio), 0, config.timeCap);
+        } else {
+          item.conversionRate = clamp(state.convMin + (state.convMax - state.convMin) * convRatio, 0, config.convCap);
+          item.durationRate = clamp(state.timeMin + (state.timeMax - state.timeMin) * timeRatio, 0, config.timeCap);
+          if (config.sumCap !== null && item.conversionRate + item.durationRate > config.sumCap) {
+            item.durationRate = Math.max(0, config.sumCap - item.conversionRate);
+          }
+        }
+        item.orderIncome = item.orderGMV * item.conversionRate / 100;
+        item.timeIncome = monthlyGMV * item.watchShare * item.durationRate / 100;
+        item.totalIncome = item.orderIncome + item.timeIncome;
+      });
+      creators = raw;
+    }
+
+    function calculateModel() {
+      readInputs();
+      createCreators();
+      const monthlyGMV = state.dailyGMV * state.days;
+      const orderPayout = creators.reduce((sum, item) => sum + item.orderIncome, 0);
+      const timePayout = creators.reduce((sum, item) => sum + item.timeIncome, 0);
+      const totalPayout = orderPayout + timePayout;
+      const budget = monthlyGMV * .94;
+      const ratio = monthlyGMV ? totalPayout / monthlyGMV : 0;
+      return { monthlyGMV, orderPayout, timePayout, totalPayout, budget, ratio, delta: budget - totalPayout };
+    }
+
+    function sortedCreators() {
+      const list = [...creators];
+      const key = state.sortBy;
+      const value = (item) => key === 'order' ? item.orderGMV : key === 'watch' ? item.watchHours : key === 'conversionRate' ? item.conversionRate : item.totalIncome;
+      return list.sort((a, b) => value(b) - value(a));
+    }
+
+    function renderSummary(model) {
+      const config = modeConfig();
+      $('metricGMV').textContent = money(model.monthlyGMV);
+      $('metricGMVNote').textContent = `${money(state.dailyGMV)} × ${state.days}天`;
+      $('metricPayout').textContent = money(model.totalPayout);
+      $('metricPayoutNote').textContent = `订单 ${money(model.orderPayout)} + 时长 ${money(model.timePayout)}`;
+      $('metricRatio').textContent = pct(model.ratio * 100);
+      $('metricBudget').textContent = money(model.budget);
+      $('metricDelta').textContent = model.delta >= 0 ? money(model.delta) : `-${money(Math.abs(model.delta))}`;
+      $('deltaLabel').textContent = model.delta >= 0 ? '预算安全余量' : '超出预算';
+      $('ratioMetric').className = `metric ${model.ratio > .94 ? 'bad' : model.ratio > .84 ? 'warn' : ''}`;
+      $('deltaMetric').className = `metric ${model.delta < 0 ? 'bad' : model.delta < model.budget * .1 ? 'warn' : 'good'}`;
+
+      const banner = $('riskBanner');
+      const risk = model.ratio > .94 ? 'bad' : model.ratio > .84 ? 'warn' : 'good';
+      banner.className = `risk-banner ${risk}`;
+      $('riskTitle').textContent = model.ratio > .94 ? '存在平台分成超预算风险' : model.ratio > .84 ? '接近94%分成预算上限' : '当前未超过94%分成预算';
+      $('riskCopy').textContent = model.ratio > .94
+        ? `实际分成率为${pct(model.ratio * 100)}，比94%预算线高出${money(Math.abs(model.delta))}。这还未计入内容、运营、支付等其他成本。`
+        : `实际分成率为${pct(model.ratio * 100)}，距94%预算线还有${money(model.delta)}。这里仅判断创作者分成预算。`;
+      $('riskBadge').textContent = model.ratio > .94 ? '可能亏损' : model.ratio > .84 ? '接近上限' : '预算安全';
+      $('budgetRightNote').textContent = `预算线 ${money(model.budget)}`;
+      $('budgetActualPct').textContent = pct(model.ratio * 100);
+      const fill = $('budgetFill');
+      fill.style.width = `${Math.min(model.ratio * 100, 100)}%`;
+      fill.className = `budget-fill ${model.ratio > .94 ? 'bad' : ''}`;
+      $('orderPayout').textContent = money(model.orderPayout);
+      $('timePayout').textContent = money(model.timePayout);
+      $('avgPayout').textContent = money(model.totalPayout / Math.max(1, creators.length));
+
+      const formulaText = state.formulaMode === '6025'
+        ? `<strong>60+25上限</strong><br><code>作者收入 = 直接订单GMV × 作者转化率 + 观看时长占比 × 月总GMV × 作者时长费率</code><br>每位作者转化费率最高60%，时长费率最高25%；当前直接归因占比为${pct(state.attributionShare)}。`
+        : state.formulaMode === '5050'
+          ? `<strong>50+50上限</strong><br><code>作者收入 = 直接订单GMV × 作者转化率 + 观看时长占比 × 月总GMV × 作者时长费率</code><br>每位作者转化费率最高50%，时长费率最高50%；两项分别独立受上限约束。`
+          : `<strong>加和100</strong><br><code>作者收入 = 直接订单GMV × 作者转化率 + 观看时长占比 × 月总GMV × 作者时长费率</code><br>每位作者转化费率+时长费率≤100%；当前模拟上限为转化${pct(config.convCap)}、时长${pct(config.timeCap)}。`;
+      const pressureNote = state.stressTest
+        ? state.formulaMode === 'sum100'
+          ? '<br><strong>压力测试已开启：</strong>每位作者将费率99%分配给其占比更高的一侧，另一侧为1%，且两项合计100%。'
+          : '<br><strong>压力测试已开启：</strong>所有作者费率逼近当前策略上限；作者分布仍由左侧“创作者分布形态”单独决定。'
+        : '';
+      $('formulaBox').innerHTML = formulaText + pressureNote;
+    }
+
+    function renderBars() {
+      const list = [...creators].sort((a, b) => b.totalIncome - a.totalIncome).slice(0, 15);
+      const max = list[0]?.totalIncome || 1;
+      $('barChart').innerHTML = list.map((item, index) => {
+        const height = Math.max(3, item.totalIncome / max * 150);
+        return `<div class="bar-col"><div class="bar-value" style="--bar-height:${height}px">${money(item.totalIncome)}</div><div class="bar ${index < 3 ? 'top' : ''}" style="height:${height}px"></div><div class="bar-label">${esc(item.name.replace('作者 ',''))}</div></div>`;
+      }).join('');
+      $('rankNote').textContent = `最高 ${money(list[0]?.totalIncome || 0)}`;
+    }
+
+    function renderDistribution() {
+      const groups = ['head', 'middle', 'tail'].map((key) => creators.filter((item) => item.tier === key));
+      const ids = [['headSummary', 'headNote'], ['middleSummary', 'middleNote'], ['tailSummary', 'tailNote']];
+      groups.forEach((group, index) => {
+        const total = group.reduce((sum, item) => sum + item.totalIncome, 0);
+        const average = total / Math.max(1, group.length);
+        $(ids[index][0]).textContent = `${money(average)}/人`;
+        $(ids[index][1]).textContent = `${group.length}人 · 合计${money(total)}`;
+      });
+    }
+
+    function renderTable() {
+      const list = sortedCreators();
+      $('tableCount').textContent = `共 ${creators.length} 位作者 · 当前展示全部`;
+      $('creatorRows').innerHTML = list.map((item, index) => `<tr>
+        <td>${index + 1}</td>
+        <td><span class="creator-name">${esc(item.name)}</span></td>
+        <td><span class="tier ${item.tier}">${item.tierLabel}</span></td>
+        <td>${money(item.orderGMV)}</td>
+        <td>${pct(item.gmvShare * 100)}</td>
+        <td class="rate">${pct(item.conversionRate)}</td>
+        <td>${money2(item.orderIncome)}</td>
+        <td>${hours(item.watchHours)}</td>
+        <td>${pct(item.watchShare * 100)}</td>
+        <td class="rate">${pct(item.durationRate)}</td>
+        <td>${money2(item.timeIncome)}</td>
+        <td class="total-income">${money2(item.totalIncome)}</td>
+      </tr>`).join('');
+    }
+
+    function syncModeControls() {
+      const config = modeConfig();
+      $('convMin').max = config.convCap;
+      $('convMax').max = config.convCap;
+      $('timeMin').max = config.timeCap;
+      $('timeMax').max = config.timeCap;
+      $('convMaxHint').textContent = `当前策略上限不得超过${config.convCap}%`;
+      $('timeMaxHint').textContent = `当前策略上限不得超过${config.timeCap}%`;
+      document.querySelectorAll('.mode-tab').forEach((tab) => {
+        const active = tab.dataset.mode === state.formulaMode;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+    }
+
+    function updateModeHint() {
+      const baseHint = state.formulaMode === '6025'
+        ? '<strong>60+25上限：</strong>每位创作者的转化分成最高60%，时长分成最高25%，两项独立限制。'
+        : state.formulaMode === '5050'
+          ? '<strong>50+50上限：</strong>每位创作者的转化分成最高50%，时长分成最高50%，两项独立限制。'
+          : '<strong>加和100：</strong>每位创作者的转化分成+时长分成不得超过100%，系统会自动压低超出的时长分成。';
+      const pressureHint = state.stressTest
+        ? state.formulaMode === 'sum100'
+          ? '<br><strong>压力测试已开启：</strong>按作者订单GMV占比与观看时长占比的较大者分配99%费率，另一项为1%。'
+          : '<br><strong>压力测试已开启：</strong>所有作者费率逼近当前策略极端上限。'
+        : '';
+      $('modeHint').innerHTML = baseHint + pressureHint;
+    }
+
+    function render() {
+      const model = calculateModel();
+      syncModeControls();
+      updateModeHint();
+      renderSummary(model);
+      renderBars();
+      renderDistribution();
+      renderTable();
+      const error = [];
+      const config = modeConfig();
+      if (state.convMin > config.convCap || state.convMax > config.convCap) error.push(`转化分成已被限制在${config.convCap}%以内`);
+      if (state.timeMin > config.timeCap || state.timeMax > config.timeCap) error.push(`时长分成已被限制在${config.timeCap}%以内`);
+      $('errorNote').textContent = error.join('；');
+      $('errorNote').classList.toggle('show', error.length > 0);
+    }
+
+    function writeDefaults() {
+      Object.entries(DEFAULTS).forEach(([key, value]) => {
+        const element = $(key);
+        if (element) element.value = value;
+      });
+      state = { ...DEFAULTS };
+      $('sortBy').value = DEFAULTS.sortBy;
+      render();
+    }
+
+    ['days', 'dailyGMV', 'creatorCount', 'attributionShare', 'watchHours', 'shape', 'stressTest', 'convMin', 'convMax', 'timeMin', 'timeMax', 'sortBy'].forEach((id) => {
+      $(id).addEventListener('input', render);
+      $(id).addEventListener('change', render);
+    });
+    document.querySelectorAll('.mode-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        state.formulaMode = tab.dataset.mode;
+        const config = modeConfig();
+        $('convMin').value = config.convMin;
+        $('convMax').value = config.convMax;
+        $('timeMin').value = config.timeMin;
+        $('timeMax').value = config.timeMax;
+        render();
+      });
+    });
+    $('reset').addEventListener('click', writeDefaults);
+    $('reroll').addEventListener('click', () => { state.seed += 31; render(); });
+    render();
+  </script>
+</body>
+</html>
