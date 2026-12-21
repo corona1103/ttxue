@@ -594,7 +594,7 @@ function chartSvg() {
 function renderDemoToolbar() {
   const mode = !state.authenticated ? '未登录' : state.creator.accountType === 'enterprise' ? '企业账号入驻' : state.creator.employee ? '内部员工已登录' : state.creator.verified ? '外部人员已登录' : '未实名认证';
   const enterprisePaymentAction = isEnterpriseAccount() && state.enterpriseSettlements.some((item) => item.status === 'invoice_uploaded') ? '<button data-action="simulate-enterprise-paid">模拟结算完成付款</button>' : '';
-  return `<aside class="demo-toolbar" aria-label="产品演示状态"><span class="demo-toolbar-label">Demo 状态（仅供演示）：${mode}</span><div class="demo-toolbar-actions"><button data-action="demo-logout">退出登录</button><button data-action="demo-internal-login">内部员工已登录</button><button data-action="demo-external-login">外部人员已登录</button><button data-action="demo-unverified-login">未认证</button><button data-action="demo-enterprise-login">企业账号入驻</button>${enterprisePaymentAction}</div></aside>`;
+  return `<aside class="demo-toolbar" aria-label="产品演示状态"><span class="demo-toolbar-label">Demo 状态（仅供演示）：${mode}</span><div class="demo-toolbar-actions"><button data-action="demo-enterprise-login">企业账号入驻</button><button data-action="demo-logout">退出登录</button><button data-action="demo-internal-login">内部员工已登录</button><button data-action="demo-external-login">外部人员已登录</button><button data-action="demo-unverified-login">未认证</button>${enterprisePaymentAction}</div></aside>`;
 }
 
 function renderAuth() {
