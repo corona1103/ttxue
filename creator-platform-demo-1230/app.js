@@ -84,6 +84,12 @@ const initialState = {
   onboardingActive: false,
   onboardingReturnView: 'data',
   earnings: { total: 12840.5, gross: 3000, estimatedAfterTax: 2800.66, available: 2846.5, frozen: 0, settling: 1234.99, withdrawn: 6780 },
+  earningsMode: 'current',
+  enterpriseSettlements: [
+    { id: 'ES-2026-10', period: '2026年10月账期', subject: '好未来教育科技有限公司', account: '招商银行 · 尾号 5678', total: 3268.50, status: 'pending_confirm', invoiceFileName: '' },
+    { id: 'ES-2026-09', period: '2026年09月账期', subject: '好未来教育科技有限公司', account: '招商银行 · 尾号 5678', total: 2840.00, status: 'pending_confirm', invoiceFileName: '' }
+  ],
+  enterpriseSettlementsExpanded: false,
   withdrawal: { id: 'WD202610120018', amount: 0, net: 0, status: 'draft', reason: '', timeline: [] },
   toast: null
 };
@@ -111,6 +117,11 @@ const maskIdentityName = (value) => value ? `${value.slice(0, 1)}${'*'.repeat(Ma
 const maskIdentityNumber = (value) => value ? `${value.slice(0, 2)}******${value.slice(-2)}` : '未填写';
 const bankDisplay = () => state.creator.bank ? `${state.creator.bank.bankName} · 尾号 ${state.creator.bank.last4}` : state.creator.enterprise ? '企业主体统一结算' : '未绑定';
 const enterpriseDisplay = () => state.creator.enterprise ? `已关联 · ${state.creator.enterprise.name}` : '未关联';
+const isEnterpriseAccount = () => state.creator.accountType === 'enterprise';
+const enterpriseSettlementById = (id) => state.enterpriseSettlements.find((item) => item.id === id);
+const unpaidEnterpriseSettlements = () => state.enterpriseSettlements.filter((item) => item.status !== 'paid');
+const enterpriseSettlementButton = (settlement) => settlement.status === 'pending_confirm' ? '去确认' : settlement.status === 'confirmed_pending_invoice' ? '上传发票' : '审核中';
+const enterpriseSettlementStatusLabel = (settlement) => settlement.status === 'pending_confirm' ? '待确认' : settlement.status === 'confirmed_pending_invoice' ? '待上传发票' : settlement.status === 'invoice_uploaded' ? '平台审核中' : '已付款';
 
 const statusText = {
   draft: ['待提交', 'warning'], pending_review: ['审核中', 'warning'], processing: ['支付处理中', 'blue'], paid: ['支付成功', 'success'], settled: ['已到账', 'success'], failed: ['提现失败', 'danger']
@@ -511,6 +522,50 @@ function completeWithdraw() {
   render();
 }
 
+function toggleEarningsMode(mode) {
+  if (!isEnterpriseAccount()) return;
+  state.earningsMode = mode === 'enterpriseTotal' ? 'enterpriseTotal' : 'current';
+  state.enterpriseSettlementsExpanded = false;
+  render();
+}
+
+function confirmEnterpriseSettlement() {
+  const settlement = enterpriseSettlementById(state.form.enterpriseBillId);
+  if (!settlement || settlement.status !== 'pending_confirm') return;
+  state.sheet = 'enterpriseSettlementConfirm';
+  render();
+}
+
+function confirmEnterpriseSettlementFinal() {
+  const settlement = enterpriseSettlementById(state.form.enterpriseBillId);
+  if (!settlement || settlement.status !== 'pending_confirm') return;
+  settlement.status = 'confirmed_pending_invoice';
+  state.sheet = null;
+  state.form = {};
+  render();
+  setToast('success', '结算金额已确认', '请上传对应的电子发票 PDF');
+}
+
+function saveEnterpriseInvoice() {
+  const settlement = enterpriseSettlementById(state.form.enterpriseBillId);
+  if (!settlement || state.form.enterpriseInvoiceValidation?.type !== 'success') return setToast('error', '发票上传失败', '请先选择符合要求的 PDF 文件');
+  settlement.status = 'invoice_uploaded';
+  settlement.invoiceFileName = state.form.enterpriseInvoiceFileName;
+  state.sheet = null;
+  state.form = {};
+  render();
+  setToast('success', '发票上传成功', '已确认金额，请等待平台审核结算');
+}
+
+function simulateEnterprisePaid() {
+  if (!isEnterpriseAccount()) return;
+  const uploaded = state.enterpriseSettlements.filter((item) => item.status === 'invoice_uploaded');
+  if (!uploaded.length) return setToast('info', '当前没有可完成付款的结算单', '请先确认金额并上传电子发票');
+  uploaded.forEach((item) => { item.status = 'paid'; });
+  render();
+  setToast('success', '结算单已完成付款', '企业总收益待办已更新');
+}
+
 function metricForRange() {
   if (state.range === 'custom') {
     const start = new Date(`${state.customStart}T00:00:00`);
@@ -538,7 +593,8 @@ function chartSvg() {
 
 function renderDemoToolbar() {
   const mode = !state.authenticated ? '未登录' : state.creator.accountType === 'enterprise' ? '企业账号入驻' : state.creator.employee ? '内部员工已登录' : state.creator.verified ? '外部人员已登录' : '未实名认证';
-  return `<aside class="demo-toolbar" aria-label="产品演示状态"><span class="demo-toolbar-label">Demo 状态（仅供演示）：${mode}</span><div class="demo-toolbar-actions"><button data-action="demo-logout">退出登录</button><button data-action="demo-internal-login">内部员工已登录</button><button data-action="demo-external-login">外部人员已登录</button><button data-action="demo-unverified-login">未认证</button><button data-action="demo-enterprise-login">企业账号入驻</button></div></aside>`;
+  const enterprisePaymentAction = isEnterpriseAccount() && state.enterpriseSettlements.some((item) => item.status === 'invoice_uploaded') ? '<button data-action="simulate-enterprise-paid">模拟结算完成付款</button>' : '';
+  return `<aside class="demo-toolbar" aria-label="产品演示状态"><span class="demo-toolbar-label">Demo 状态（仅供演示）：${mode}</span><div class="demo-toolbar-actions"><button data-action="demo-logout">退出登录</button><button data-action="demo-internal-login">内部员工已登录</button><button data-action="demo-external-login">外部人员已登录</button><button data-action="demo-unverified-login">未认证</button><button data-action="demo-enterprise-login">企业账号入驻</button>${enterprisePaymentAction}</div></aside>`;
 }
 
 function renderAuth() {
@@ -782,11 +838,35 @@ function renderSettingsV2() {
 function renderSettingsEarningsCard() {
   const locked = !state.creator.verified || state.creator.isMinor || (!state.creator.enterprise && (!state.creator.bank || !state.creator.platformRegistered));
   if (locked) return `<section class="earnings-card earnings-locked" data-action="open-onboarding"><div class="earnings-top"><span>分成收益</span><span class="earnings-lock-icon">🔒</span></div><div class="earnings-locked-title">完成认证解锁收益分成</div><div class="earnings-foot"><span>当前无法结算打款</span><span class="earnings-locked-link">点击继续 ›</span></div></section>`;
-  return `<section class="earnings-card"><div class="earnings-top"><span>分成收益</span><button class="earnings-link" data-action="open-earnings-rules">创作者激励　›</button></div><div class="earnings-value">${rmbFixed(state.earnings.gross)}</div><div class="earnings-estimate">预估税后+${rmbFixed(state.earnings.estimatedAfterTax)}</div><div class="earnings-foot"><span>结算中${rmbFixed(state.earnings.settling)}</span><button data-action="open-earnings-history">结算明细</button></div></section>`;
+  if (isEnterpriseAccount() && state.earningsMode === 'enterpriseTotal') {
+    const enterpriseTotal = state.earnings.total;
+    return `<section class="earnings-card enterprise-earnings-card"><div class="earnings-top"><span>分成收益</span><button class="earnings-link" data-action="open-earnings-rules">创作者激励　›</button></div><div class="earnings-mode-switch" role="tablist" aria-label="收益范围"><button class="${state.earningsMode === 'current' ? 'active' : ''}" data-action="toggle-earnings-mode" data-earnings-mode="current">当前账号</button><button class="${state.earningsMode === 'enterpriseTotal' ? 'active' : ''}" data-action="toggle-earnings-mode" data-earnings-mode="enterpriseTotal">企业总收益</button></div><div class="earnings-value">${rmbFixed(enterpriseTotal)}</div><div class="earnings-foot"><span>企业主体统一结算</span><button data-action="open-earnings-history">结算明细</button></div></section>`;
+  }
+  const modeSwitch = isEnterpriseAccount() ? `<div class="earnings-mode-switch" role="tablist" aria-label="收益范围"><button class="${state.earningsMode === 'current' ? 'active' : ''}" data-action="toggle-earnings-mode" data-earnings-mode="current">当前账号</button><button class="${state.earningsMode === 'enterpriseTotal' ? 'active' : ''}" data-action="toggle-earnings-mode" data-earnings-mode="enterpriseTotal">企业总收益</button></div>` : '';
+  return `<section class="earnings-card">${modeSwitch}<div class="earnings-top"><span>分成收益</span><button class="earnings-link" data-action="open-earnings-rules">创作者激励　›</button></div><div class="earnings-value">${rmbFixed(state.earnings.gross)}</div><div class="earnings-estimate">预估税后+${rmbFixed(state.earnings.estimatedAfterTax)}</div><div class="earnings-foot"><span>结算中${rmbFixed(state.earnings.settling)}</span><button data-action="open-earnings-history">结算明细</button></div></section>`;
+}
+
+function renderEnterpriseSettlementItem(settlement) {
+  const isPendingConfirm = settlement.status === 'pending_confirm';
+  const isInvoicePending = settlement.status === 'confirmed_pending_invoice';
+  const action = isPendingConfirm ? `data-action="open-enterprise-settlement"` : isInvoicePending ? `data-action="open-enterprise-invoice"` : '';
+  const disabled = settlement.status === 'invoice_uploaded' ? ' disabled' : '';
+  return `<div class="enterprise-settlement-item" data-enterprise-bill="${esc(settlement.id)}"><div class="enterprise-settlement-item-main"><div><strong>${esc(settlement.period)}</strong><span>${esc(settlement.id)} · 总金额 ${rmbFixed(settlement.total)}</span></div><span class="inline-status ${isPendingConfirm ? 'warning' : isInvoicePending ? 'warning' : 'blue'}">${enterpriseSettlementStatusLabel(settlement)}</span></div><div class="enterprise-settlement-item-foot"><span>${settlement.status === 'invoice_uploaded' ? '已确认金额，请等待平台审核结算' : '收款主体：' + esc(settlement.subject)}</span><button class="secondary-btn" ${action}${disabled}>${enterpriseSettlementButton(settlement)}</button></div></div>`;
+}
+
+function renderEnterpriseSettlementNotice() {
+  if (!isEnterpriseAccount() || state.earningsMode !== 'enterpriseTotal') return '';
+  const settlements = unpaidEnterpriseSettlements();
+  if (!settlements.length) return '';
+  const multiple = settlements.length > 1;
+  const title = multiple ? `您有 ${settlements.length} 个结算单待处理` : '您有新的结算单待处理！';
+  const summary = multiple ? `<button class="enterprise-settlement-summary" data-action="toggle-enterprise-settlements"><span>${title}</span><span>${state.enterpriseSettlementsExpanded ? '收起' : '点击展开'}　›</span></button>` : '';
+  const list = !multiple || state.enterpriseSettlementsExpanded ? `<div class="enterprise-settlement-list">${settlements.map(renderEnterpriseSettlementItem).join('')}</div>` : '';
+  return `<section class="enterprise-settlement-notice">${summary || `<div class="enterprise-settlement-notice-head"><strong>${title}</strong></div>`}${list}</section>`;
 }
 
 function renderSettingsV3() {
-  return renderWapShell(renderSettingsV2().replace(/<section class="earnings-card">[\s\S]*?<\/section>/, renderSettingsEarningsCard()));
+  return renderWapShell(renderSettingsV2().replace(/<section class="earnings-card">[\s\S]*?<\/section>/, `${renderSettingsEarningsCard()}${renderEnterpriseSettlementNotice()}`));
 }
 
 function renderWithdrawalBase() {
@@ -1141,6 +1221,9 @@ function renderSheet() {
     privacy: renderPrivacySheet,
     earningsRules: renderEarningsRulesSheet,
     earningsHistory: renderEarningsHistorySheet,
+    enterpriseSettlement: renderEnterpriseSettlementSheet,
+    enterpriseSettlementConfirm: renderEnterpriseSettlementConfirmSheet,
+    enterpriseInvoice: renderEnterpriseInvoiceSheet,
     passwordVerify: renderPasswordVerifySheet,
     changePassword: renderChangePasswordSheet,
     avatar: renderAvatarSheet,
@@ -1217,6 +1300,32 @@ function renderEarningsHistorySheet() {
   const rangePicker = state.historyRange === 'custom' ? `<div class="h5-custom-range"><label>开始日期<input type="date" value="${state.historyStart}" data-history-date="historyStart" max="${state.historyEnd}" /></label><label>结束日期<input type="date" value="${state.historyEnd}" data-history-date="historyEnd" min="${state.historyStart}" max="2026-10-19" /></label></div>` : '';
   const list = visibleRecords.length ? visibleRecords.map((record) => `<div class="settlement-row"><div class="settlement-head"><span class="row-left"><span class="row-icon">¥</span><span><span class="row-title">${record.title}</span><small class="row-sub">更新时间 ${record.updatedAt}</small></span></span><span class="settlement-status ${record.status}">${record.statusText}</span></div><div class="settlement-amounts"><span>税前收益 ${rmb(record.beforeTax)}</span></div></div>`).join('') : '<div class="empty-card">当前时间范围内暂无月分成结算记录</div>';
   return `${sheetHead('结算明细', '结算周期为上月20日至本月19日产生的收益。当前页面仅展示结算的税前收益，实际收入以到账金额为准')}<div class="history-filter"><div class="h5-presets">${filters}</div>${rangePicker}</div><div class="settlement-list">${list}</div>`;
+}
+function renderEnterpriseSettlementSheet() {
+  const settlement = enterpriseSettlementById(state.form.enterpriseBillId);
+  if (!settlement) return `${sheetHead('电子结算确认单')}<div class="empty-card">结算单不存在或已完成付款。</div>`;
+  const status = enterpriseSettlementStatusLabel(settlement);
+  return `${sheetHead('电子结算确认单', settlement.period)}<div class="enterprise-settlement-sheet-status"><span class="inline-status warning">${status}</span><span>${esc(settlement.id)}</span></div><div class="detail-lines enterprise-settlement-detail"><div class="detail-line"><span>收款主体名称</span><span>${esc(settlement.subject)}</span></div><div class="detail-line"><span>收款账号</span><span>${esc(settlement.account)}</span></div><div class="detail-line"><span>账期</span><span>${esc(settlement.period)}</span></div><div class="detail-line"><span>总金额</span><span class="price">${rmbFixed(settlement.total)}</span></div></div><div class="sheet-note enterprise-settlement-note">请核对电子结算确认单中的收款主体、账期和总金额，确认后进入发票上传流程。</div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="confirm-enterprise-settlement" ${settlement.status === 'pending_confirm' ? '' : 'disabled'}>确认结算金额</button></div>`;
+}
+function renderEnterpriseSettlementConfirmSheet() {
+  const settlement = enterpriseSettlementById(state.form.enterpriseBillId);
+  if (!settlement) return `${sheetHead('确认结算金额')}<div class="empty-card">结算单不存在。</div>`;
+  return `${sheetHead('确认结算金额', '请再次核对结算要点')}<div class="detail-lines enterprise-settlement-detail"><div class="detail-line"><span>收款主体名称</span><span>${esc(settlement.subject)}</span></div><div class="detail-line"><span>收款账号</span><span>${esc(settlement.account)}</span></div><div class="detail-line"><span>账期</span><span>${esc(settlement.period)}</span></div><div class="detail-line"><span>总金额</span><span class="price">${rmbFixed(settlement.total)}</span></div></div><div class="enterprise-invoice-warning">请依据合同要求，开具相应发票，并上传电子发票pdf！</div><div class="sheet-actions"><button class="secondary-btn" data-action="back-enterprise-settlement">取消</button><button class="primary-btn blue" data-action="confirm-enterprise-settlement-final">确认</button></div>`;
+}
+function renderEnterpriseInvoiceSheet() {
+  const settlement = enterpriseSettlementById(state.form.enterpriseBillId);
+  const validation = state.form.enterpriseInvoiceValidation;
+  const validationHtml = validation ? `<div class="upload-validation ${validation.type}">${esc(validation.message)}</div>` : '';
+  return `${sheetHead('上传电子发票', settlement ? settlement.period : '')}<div class="sheet-note">请上传与本结算单对应的电子发票 PDF 文件，单个文件不超过 20MB。</div><div class="detail-lines enterprise-settlement-detail"><div class="detail-line"><span>收款主体名称</span><span>${esc(settlement?.subject || '')}</span></div><div class="detail-line"><span>总金额</span><span class="price">${rmbFixed(settlement?.total || 0)}</span></div></div><div class="field"><label class="field-label">电子发票 PDF</label><input class="field-control file-control" type="file" accept="application/pdf,.pdf" data-file-field="enterpriseInvoiceFile" /><small class="file-name">${esc(state.form.enterpriseInvoiceFileName || '未选择文件')}</small>${validationHtml}</div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-enterprise-invoice" ${validation?.type === 'success' ? '' : 'disabled'}>上传发票</button></div>`;
+}
+
+function assignEnterpriseInvoice(file) {
+  const name = String(file?.name || '');
+  const validType = String(file?.type || '').toLowerCase() === 'application/pdf' || name.toLowerCase().endsWith('.pdf');
+  const validation = !validType ? { type: 'error', message: '仅支持上传 PDF 格式的电子发票。' } : file.size > 20 * 1024 * 1024 ? { type: 'error', message: '电子发票文件不能超过 20MB。' } : { type: 'success', message: 'PDF 文件校验通过。' };
+  state.form.enterpriseInvoiceFileName = name;
+  state.form.enterpriseInvoiceValidation = validation;
+  render();
 }
 function renderPasswordVerifySheet() { return `${sheetHead('修改密码', '先验证手机号')}<div class="field requirement-highlight"><label class="field-label">验证码</label><div class="code-row"><input class="field-control" inputmode="numeric" maxlength="6" placeholder="请输入短信验证码" value="${esc(state.form.passwordCode || '')}" data-sheet-field="passwordCode" /><button class="code-button" data-action="password-code">${state.form.passwordCodeSent ? '重新获取' : '获取验证码'}</button></div><div class="field-tip">验证码将发送至 ${esc(formatPhone(state.creator.phone))}，Demo 验证码为 123456</div></div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="verify-password-code">下一步</button></div>`; }
 function renderChangePasswordSheet() { return `${sheetHead('设置新密码', '手机号验证通过')}<div class="sheet-note">密码要至少包含字母、数字、符号 2 种元素</div><div class="field requirement-highlight"><label class="field-label">新密码</label><input class="field-control" type="password" maxlength="16" placeholder="请输入8-16位密码" value="${esc(state.form.newPassword || '')}" data-sheet-field="newPassword" /></div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-password">确认修改</button></div>`; }
@@ -1337,6 +1446,8 @@ function setDemoLogin(employee) {
   state.creator.bank = employee ? null : { accountType: 'personal', bankName: '中国工商银行', branchName: '好未来演示支行', last4: '6789' };
   state.creator.platformRegistered = !employee;
   state.creator.contractStatus = employee ? 'unsigned' : 'pending';
+  state.earningsMode = 'current';
+  state.enterpriseSettlementsExpanded = false;
   state.activeView = 'settings';
   state.sheet = null;
   render();
@@ -1357,6 +1468,8 @@ function setDemoUnverified() {
   state.creator.bank = null;
   state.creator.platformRegistered = false;
   state.creator.contractStatus = 'unsigned';
+  state.earningsMode = 'current';
+  state.enterpriseSettlementsExpanded = false;
   state.activeView = 'settings';
   state.sheet = null;
   state.form = {};
@@ -1377,6 +1490,9 @@ function setDemoEnterprise() {
   state.creator.enterprise = { account: 'enterprise-demo-001', name: '好未来教育科技有限公司' };
   state.creator.platformRegistered = true;
   state.creator.contractStatus = 'signed';
+  state.earningsMode = 'enterpriseTotal';
+  state.enterpriseSettlementsExpanded = false;
+  state.enterpriseSettlements.forEach((item) => { item.status = 'pending_confirm'; item.invoiceFileName = ''; });
   state.activeView = 'settings';
   state.sheet = null;
   state.form = {};
@@ -1491,10 +1607,19 @@ function handleAction(action, target) {
     case 'open-withdrawal': state.activeView = 'withdrawal'; render(); break;
     case 'open-earnings-rules': openSheet('earningsRules'); break;
     case 'open-earnings-history': openSheet('earningsHistory'); break;
+    case 'toggle-earnings-mode': toggleEarningsMode(target.dataset.earningsMode); break;
+    case 'toggle-enterprise-settlements': if (isEnterpriseAccount()) { state.enterpriseSettlementsExpanded = !state.enterpriseSettlementsExpanded; render(); } break;
+    case 'open-enterprise-settlement': if (isEnterpriseAccount()) openSheet('enterpriseSettlement', { enterpriseBillId: target.closest('[data-enterprise-bill]')?.dataset.enterpriseBill || target.dataset.enterpriseBill }); break;
+    case 'confirm-enterprise-settlement': confirmEnterpriseSettlement(); break;
+    case 'back-enterprise-settlement': state.sheet = 'enterpriseSettlement'; render(); break;
+    case 'confirm-enterprise-settlement-final': confirmEnterpriseSettlementFinal(); break;
+    case 'open-enterprise-invoice': if (isEnterpriseAccount()) openSheet('enterpriseInvoice', { enterpriseBillId: target.closest('[data-enterprise-bill]')?.dataset.enterpriseBill || target.dataset.enterpriseBill }); break;
+    case 'save-enterprise-invoice': saveEnterpriseInvoice(); break;
     case 'open-withdraw-form': if (!state.creator.verified || state.creator.isMinor) return openSheet('identity'); if (!state.creator.enterprise && !state.creator.bank) return openSheet('bank'); openSheet('withdrawal'); break;
     case 'submit-withdraw': submitWithdraw(); break;
     case 'simulate-approve': approveWithdraw(); break;
     case 'simulate-paid': completeWithdraw(); break;
+    case 'simulate-enterprise-paid': simulateEnterprisePaid(); break;
     case 'back-settings': setView('settings'); break;
     case 'set-range': state.range = target.dataset.range; render(); break;
     case 'set-trend': state.trend = target.dataset.trend; render(); break;
@@ -1551,7 +1676,7 @@ document.addEventListener('input', (event) => {
 });
 
 document.addEventListener('change', (event) => {
-  if (event.target.dataset.fileField) { const file = event.target.files?.[0]; if (event.target.dataset.fileField === 'videoFile' && file) assignVideoFile(file); else if (event.target.dataset.fileField === 'coverFile' && file) assignCoverFile(file); else if (event.target.dataset.fileField === 'avatarFile' && file) assignAvatarFile(file); else { state.form[event.target.dataset.fileField] = file?.name || ''; render(); } }
+  if (event.target.dataset.fileField) { const file = event.target.files?.[0]; if (event.target.dataset.fileField === 'videoFile' && file) assignVideoFile(file); else if (event.target.dataset.fileField === 'coverFile' && file) assignCoverFile(file); else if (event.target.dataset.fileField === 'avatarFile' && file) assignAvatarFile(file); else if (event.target.dataset.fileField === 'enterpriseInvoiceFile' && file) assignEnterpriseInvoice(file); else { state.form[event.target.dataset.fileField] = file?.name || ''; render(); } }
   if (event.target.dataset.collectionVideo) { const ids = new Set(state.form.selectedVideoIds || []); if (event.target.checked) ids.add(event.target.dataset.collectionVideo); else ids.delete(event.target.dataset.collectionVideo); state.form.selectedVideoIds = [...ids]; }
   if (event.target.dataset.collectionDetailVideo) { const ids = new Set(state.form.collectionDetailSelectedVideoIds || []); if (event.target.checked) ids.add(event.target.dataset.collectionDetailVideo); else ids.delete(event.target.dataset.collectionDetailVideo); state.form.collectionDetailSelectedVideoIds = [...ids]; }
   if (event.target.dataset.collectionPickerVideo) { const ids = new Set(state.form.collectionPickerSelectedVideoIds || []); if (event.target.checked) ids.add(event.target.dataset.collectionPickerVideo); else ids.delete(event.target.dataset.collectionPickerVideo); state.form.collectionPickerSelectedVideoIds = [...ids]; }
