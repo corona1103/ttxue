@@ -42,7 +42,7 @@ const creatorAccounts = [
   { author: "林间心理屋", authorId: "AUTH-10021", phone: "13800001021", verified: "done", contract: "done", bank: "done", enterprise: "林间心理屋工作室", risk: "watch", riskText: "需关注", riskDetail: "疑似恶意洗稿 · 相似度命中 2 次" },
   { author: "朵朵讲故事", authorId: "AUTH-10024", phone: "13800001024", verified: "done", contract: "pending", bank: "pending", enterprise: "个人主体", risk: "normal", riskText: "正常", riskDetail: "未发现异常" },
   { author: "墨水工作室", authorId: "AUTH-10031", phone: "13800001031", verified: "done", contract: "done", bank: "done", enterprise: "墨水内容工作室", risk: "review", riskText: "需复核", riskDetail: "疑似刷单作弊 · 订单行为异常" },
-  { author: "大象叔叔", authorId: "AUTH-10035", phone: "13800001035", verified: "done", contract: "done", bank: "done", enterprise: "个人主体", risk: "normal", riskText: "正常", riskDetail: "未发现异常" },
+  { author: "大象叔叔", authorId: "AUTH-10035", phone: "13800001035", verified: "done", contract: "done", bank: "done", enterprise: "北京星河教育科技有限公司", risk: "normal", riskText: "正常", riskDetail: "未发现异常" },
   { author: "橙子老师", authorId: "AUTH-10041", phone: "13800001041", verified: "pending", contract: "pending", bank: "pending", enterprise: "个人主体", risk: "profile", riskText: "需补资料", riskDetail: "实名认证资料未齐全" }
 ];
 
@@ -70,12 +70,71 @@ creatorAccounts.forEach((account) => {
 });
 
 const publicCreatorSuppliers = [
-  { id: "SUP-0001", companyName: "北京星河教育科技有限公司", enterpriseCode: "91110108MA01XH8P6Q", centralBankAccount: "6222 **** **** 3819", bankAccounts: [{ id: "SUP-0001-BANK-001", label: "6222 **** **** 3819" }], platformStatus: "已入驻", associatedAuthors: ["周老师的奇妙课（AUTH-10018）"], publicContractStatus: "已签署" },
-  { id: "SUP-0002", companyName: "上海知行内容有限公司", enterpriseCode: "91310115MA1K4M7D2W", centralBankAccount: "6217 **** **** 9026", bankAccounts: [{ id: "SUP-0002-BANK-001", label: "6217 **** **** 9026" }, { id: "SUP-0002-BANK-002", label: "6217 **** **** 1843" }], platformStatus: "已入驻", associatedAuthors: ["林间心理屋（AUTH-10021）"], publicContractStatus: "已签署" },
-  { id: "SUP-0003", companyName: "杭州新声数字传媒有限公司", enterpriseCode: "91330106MA2B7N3L5R", centralBankAccount: "6228 **** **** 1174", bankAccounts: [{ id: "SUP-0003-BANK-001", label: "6228 **** **** 1174" }, { id: "SUP-0003-BANK-002", label: "6228 **** **** 5621" }], platformStatus: "尚未入驻", associatedAuthors: [], publicContractStatus: "待签署" }
+  { id: "SUP-0001", companyName: "北京星河教育科技有限公司", enterpriseCode: "91110108MA01XH8P6Q", centralBankAccount: "6222 **** **** 3819", bankAccounts: [{ id: "SUP-0001-BANK-001", label: "6222 **** **** 3819" }], platformStatus: "已入驻", associatedAuthors: ["周老师的奇妙课（AUTH-10018）", "大象叔叔（AUTH-10035）"], primaryAuthorId: "AUTH-10018", publicContractStatus: "已签署" },
+  { id: "SUP-0002", companyName: "上海知行内容有限公司", enterpriseCode: "91310115MA1K4M7D2W", centralBankAccount: "6217 **** **** 9026", bankAccounts: [{ id: "SUP-0002-BANK-001", label: "6217 **** **** 9026" }, { id: "SUP-0002-BANK-002", label: "6217 **** **** 1843" }], platformStatus: "已入驻", associatedAuthors: ["林间心理屋（AUTH-10021）"], primaryAuthorId: "AUTH-10021", publicContractStatus: "已签署" },
+  { id: "SUP-0003", companyName: "杭州新声数字传媒有限公司", enterpriseCode: "91330106MA2B7N3L5R", centralBankAccount: "6228 **** **** 1174", bankAccounts: [{ id: "SUP-0003-BANK-001", label: "6228 **** **** 1174" }, { id: "SUP-0003-BANK-002", label: "6228 **** **** 5621" }], platformStatus: "尚未入驻", associatedAuthors: [], primaryAuthorId: "", publicContractStatus: "待签署" }
 ];
 creatorAccounts.find((account) => account.authorId === "AUTH-10018").publicSupplierId = "SUP-0001";
+creatorAccounts.find((account) => account.authorId === "AUTH-10035").publicSupplierId = "SUP-0001";
 creatorAccounts.find((account) => account.authorId === "AUTH-10021").publicSupplierId = "SUP-0002";
+
+const publicSettlementRows = [
+  {
+    supplierId: "SUP-0001",
+    no: "PS-2026-11-0001",
+    period: "2026 年 11 月",
+    status: "pending",
+    statusText: "待主账号确认",
+    initiatedAt: "2026-12-03 10:28",
+    beneficiary: { companyName: "北京星河教育科技有限公司", enterpriseCode: "91110108MA01XH8P6Q" },
+    contractNumber: "待确认",
+    conversionRate: "待确认",
+    watchRate: "待确认",
+    initiatedBy: { name: "林晓（OPS-1001）", phone: "010-6888-1201", time: "2026-12-03 10:28" },
+    confirmedBy: null,
+    invoice: { title: "北京星河教育科技有限公司", taxNo: "91110108MA01XH8P6Q", amount: 48620, code: "INV-MOCK-202612-001" },
+    authors: [
+      { authorId: "AUTH-10018", author: "周老师的奇妙课", validGmv: 42800, conversionShare: 10700, watchShare: 18300, refund: 380, total: 28620, daily: [{ date: "11-28", orders: 34, gmv: 20400, share: 5100 }, { date: "11-29", orders: 28, gmv: 16800, share: 4200 }, { date: "11-30", orders: 26, gmv: 15600, share: 3900 }] },
+      { authorId: "AUTH-10035", author: "大象叔叔", validGmv: 31800, conversionShare: 7950, watchShare: 12650, refund: 600, total: 20000, daily: [{ date: "11-28", orders: 23, gmv: 13800, share: 3450 }, { date: "11-29", orders: 21, gmv: 12600, share: 3150 }, { date: "11-30", orders: 18, gmv: 10800, share: 2700 }] }
+    ]
+  },
+  {
+    supplierId: "SUP-0001",
+    no: "PS-2026-10-0008",
+    period: "2026 年 10 月",
+    status: "done",
+    statusText: "已确认 · 待打款",
+    initiatedAt: "2026-11-03 09:16",
+    beneficiary: { companyName: "北京星河教育科技有限公司", enterpriseCode: "91110108MA01XH8P6Q" },
+    contractNumber: "待确认",
+    conversionRate: "待确认",
+    watchRate: "待确认",
+    initiatedBy: { name: "林晓（OPS-1001）", phone: "010-6888-1201", time: "2026-11-03 09:16" },
+    confirmedBy: { name: "周老师的奇妙课（AUTH-10018）", phone: "13800001018", time: "2026-11-03 14:42" },
+    invoice: { title: "北京星河教育科技有限公司", taxNo: "91110108MA01XH8P6Q", amount: 38460, code: "INV-MOCK-202611-008" },
+    authors: [
+      { authorId: "AUTH-10018", author: "周老师的奇妙课", validGmv: 56200, conversionShare: 14050, watchShare: 24990, refund: 580, total: 38460, daily: [{ date: "10-26", orders: 42, gmv: 25200, share: 6300 }, { date: "10-27", orders: 38, gmv: 22800, share: 5700 }, { date: "10-28", orders: 31, gmv: 18600, share: 4650 }] }
+    ]
+  },
+  {
+    supplierId: "SUP-0002",
+    no: "PS-2026-11-0002",
+    period: "2026 年 11 月",
+    status: "confirmed",
+    statusText: "已确认 · 已打款",
+    initiatedAt: "2026-12-03 11:06",
+    beneficiary: { companyName: "上海知行内容有限公司", enterpriseCode: "91310115MA1K4M7D2W" },
+    contractNumber: "待确认",
+    conversionRate: "待确认",
+    watchRate: "待确认",
+    initiatedBy: { name: "林晓（OPS-1001）", phone: "010-6888-1201", time: "2026-12-03 11:06" },
+    confirmedBy: { name: "林间心理屋（AUTH-10021）", phone: "13800001021", time: "2026-12-03 15:18" },
+    invoice: { title: "上海知行内容有限公司", taxNo: "91310115MA1K4M7D2W", amount: 21980, code: "INV-MOCK-202612-002" },
+    authors: [
+      { authorId: "AUTH-10021", author: "林间心理屋", validGmv: 31800, conversionShare: 7950, watchShare: 14550, refund: 520, total: 21980, daily: [{ date: "11-27", orders: 29, gmv: 17400, share: 4350 }, { date: "11-28", orders: 26, gmv: 15600, share: 3900 }, { date: "11-29", orders: 23, gmv: 13800, share: 3450 }] }
+    ]
+  }
+];
 
 const publicPhoneDirectory = Object.fromEntries(creatorAccounts.map((account) => [account.phone, { authorId: account.authorId, author: account.author, videoCount: collections.filter((item) => item.authorId === account.authorId).reduce((sum, item) => sum + item.episodes, 0) }]));
 publicPhoneDirectory["13800001066"] = { authorId: "", author: "", videoCount: 0 };
@@ -184,7 +243,7 @@ const settlementRows = [
   { no: "ST-202610-0091", authors: [{ author: "橙子老师", authorId: "AUTH-10041", orders: 11, due: 16860, paid: 16860, share: 16860, refund: 30 }], period: "09/16 - 09/30", created: "2026-10-03 10:11", due: 16860, paid: 16860, status: "done", statusText: "已完成", items: 11 }
 ];
 
-collections.forEach((item) => { item.removedEpisodes = []; });
+collections.forEach((item) => { item.removedEpisodes = []; item.freeEpisodes = []; });
 
 const state = {
   route: "collections",
@@ -339,6 +398,19 @@ function publicSupplierForAccount(account) {
 
 function publicAccountsForSupplier(supplier) {
   return creatorAccounts.filter((account) => isPublicCreator(account) && (account.publicSupplierId === supplier.id || account.enterprise === supplier.companyName));
+}
+
+function primaryAccountForSupplier(supplier) {
+  if (!supplier?.primaryAuthorId) return null;
+  return publicAccountsForSupplier(supplier).find((account) => account.authorId === supplier.primaryAuthorId) || null;
+}
+
+function publicSettlementsForSupplier(supplierId) {
+  return publicSettlementRows.filter((row) => row.supplierId === supplierId);
+}
+
+function publicSettlementTotal(row) {
+  return row.authors.reduce((sum, author) => sum + Number(author.total || 0), 0);
 }
 
 function personalIdentityStatus(account) {
@@ -797,7 +869,7 @@ function renderPublicCreatorTableCard(groups) {
     const bankAccount = publicSupplierBankAccounts(supplier).find((item) => item.id === supplier.selectedBankAccountId) || publicSupplierBankAccounts(supplier)[0];
     const owner = group.accounts.find((account) => account.bdOwnerName)?.bdOwnerName || "未分配";
     const contractStatus = supplier.publicContractStatus || group.accounts.find((account) => account.publicContractStatus)?.publicContractStatus || "待签署";
-    return `<tr><td><div class="enterprise-cell"><strong>${escapeHtml(supplier.companyName)}</strong><span>${escapeHtml(supplier.enterpriseCode)}</span></div></td><td>${escapeHtml(owner)}</td><td>${accountStatusTag(contractStatus === "已签署" ? "done" : "pending", `对公合同${contractStatus}`)}</td><td class="mono">${escapeHtml(bankAccount.label)}</td><td class="mono">${group.accounts.length} 个</td><td class="mono">${group.collections.size} 个</td><td class="mono">${formatNumber(group.orders)}</td><td class="mono strong">${formatMoney(group.gross)}</td><td class="mono strong">${formatMoney(group.share)}</td><td class="action-col"><div class="row-actions action-stack"><button class="btn-text" data-action="open-public-bank-modal" data-supplier-id="${escapeHtml(supplier.id)}">切换收款号</button><button class="btn-text" data-action="open-public-authors-modal" data-supplier-id="${escapeHtml(supplier.id)}">修改绑定作者</button><button class="btn-text" data-action="open-public-contract-modal" data-supplier-id="${escapeHtml(supplier.id)}">查看合同规则</button></div></td></tr>`;
+    return `<tr><td><div class="enterprise-cell"><strong>${escapeHtml(supplier.companyName)}</strong><span>${escapeHtml(supplier.enterpriseCode)}</span></div></td><td>${escapeHtml(owner)}</td><td>${accountStatusTag(contractStatus === "已签署" ? "done" : "pending", `对公合同${contractStatus}`)}</td><td class="mono">${escapeHtml(bankAccount.label)}</td><td class="mono">${group.accounts.length} 个</td><td class="mono">${group.collections.size} 个</td><td class="mono">${formatNumber(group.orders)}</td><td class="mono strong">${formatMoney(group.gross)}</td><td class="mono strong">${formatMoney(group.share)}</td><td class="action-col"><div class="row-actions action-stack"><button class="btn-text public-settlement-action" data-action="open-public-settlements" data-supplier-id="${escapeHtml(supplier.id)}">查看结算单</button><button class="btn-text" data-action="open-public-bank-modal" data-supplier-id="${escapeHtml(supplier.id)}">切换收款号</button><button class="btn-text" data-action="open-public-authors-modal" data-supplier-id="${escapeHtml(supplier.id)}">修改绑定作者</button><button class="btn-text" data-action="open-public-contract-modal" data-supplier-id="${escapeHtml(supplier.id)}">查看合同规则</button></div></td></tr>`;
   }).join("");
   const table = rows ? `<table class="merged-account-table public-company-table"><thead><tr><th>企业名称</th><th>BD 责任人</th><th>合同签约</th><th>收款账号</th><th>账号个数</th><th>合集数</th><th>总订单</th><th>总收入</th><th>创作者分成</th><th class="action-col">操作</th></tr></thead><tbody>${rows}</tbody></table>` : emptyState("暂无对公创作者", "请先新增对公创作者或调整筛选条件");
   return `<div class="card table-card public-feature-table-card"><div class="table-head"><div><span class="table-title">对公创作者企业汇总</span><span class="table-caption">按企业展示关联账号与结算汇总</span></div><span class="public-feature-legend"><i></i>1230 对公作者改动</span></div><div class="table-wrap">${table}</div></div>`;
@@ -1022,6 +1094,8 @@ function handleSubmit(event) {
     const phoneCodes = data.getAll("creatorPhoneCode").map((code) => String(code).trim());
     const phoneEntries = phoneValues.map((phone, index) => ({ phone, code: phoneCodes[index] || "" })).filter((entry) => entry.phone);
     const phones = [...new Set(phoneEntries.map((entry) => entry.phone))];
+    const primaryIndex = String(data.get("primaryAuthorIndex") || "");
+    const primaryPhone = primaryIndex === "" ? "" : phoneValues[Number(primaryIndex)] || "";
     const contractType = String(data.get("contractType") || "template");
     const contractNumber = String(data.get("contractNumber") || "").trim();
     const authorizedWorks = data.getAll("workProject").map((project, index) => ({ project: String(project).trim(), title: String(data.getAll("workTitle")[index] || "").trim(), videos: Number(data.getAll("workVideos")[index] || 0) })).filter((work) => work.project || work.title || work.videos);
@@ -1031,6 +1105,9 @@ function handleSubmit(event) {
     const isNewSupplier = supplier.platformStatus === "尚未入驻";
     if (!phoneEntries.length || phones.some((phone) => !/^1\d{10}$/.test(phone))) { toast("请填写有效的 11 位手机号", "error"); return; }
     if (phoneEntries.some((entry) => entry.code !== PUBLIC_SMS_CODE)) { toast("请为每个手机号完成验证码校验（Demo：123456）", "error"); return; }
+    if (primaryIndex !== "" && !primaryPhone) { toast("主账号必须从已填写手机号中选择", "error"); return; }
+    if (isNewSupplier && (contractConfig.transferShare < 0 || contractConfig.transferShare > 60)) { toast("转化分成比例不能高于 60%", "error"); return; }
+    if (isNewSupplier && (contractConfig.watchShare < 0 || contractConfig.watchShare > 25)) { toast("时长分成比例不能高于 25%", "error"); return; }
     if (isNewSupplier && contractConfig.transferShare + contractConfig.watchShare > 100) { toast("A 转发分成与 B 时长分成合计不能超过 100%", "error"); return; }
     if (isNewSupplier && contractType === "custom" && !contractNumber) { toast("自定义合同需要填写合同编号", "error"); return; }
     const effectiveContractType = isNewSupplier ? contractType : (supplier.publicContractType || "template");
@@ -1073,6 +1150,7 @@ function handleSubmit(event) {
       supplier.publicContractType = effectiveContractType;
       supplier.publicContractNumber = effectiveContractNumber;
       supplier.publicContractConfig = effectiveContractConfig;
+      supplier.primaryAuthorId = primaryPhone ? creatorAccounts.find((account) => account.phone === primaryPhone && account.publicSupplierId === supplier.id)?.authorId || "" : "";
     }
     closeAllOverlays(); render(); toast(`已新增对公创作者：${createdAuthors.join("、")}`);
     return;
@@ -1169,6 +1247,19 @@ function handleClick(event) {
   if (action === "open-public-bank-modal") { openPublicBankAccountModal(target.dataset.supplierId); return; }
   if (action === "open-public-authors-modal") { openPublicAuthorsModal(target.dataset.supplierId); return; }
   if (action === "open-public-contract-modal") { openPublicContractModal(target.dataset.supplierId); return; }
+  if (action === "open-public-settlements") { openPublicSettlementList(target.dataset.supplierId); return; }
+  if (action === "view-public-settlement") { openPublicSettlementDetail(target.dataset.supplierId, target.dataset.settlementNo); return; }
+  if (action === "back-public-settlements") { openPublicSettlementList(target.dataset.supplierId); return; }
+  if (action === "view-public-settlement-attachment") { openPublicSettlementAttachment(target.dataset.supplierId, target.dataset.settlementNo, target.dataset.attachment); return; }
+  if (action === "set-public-primary") {
+    const supplier = publicCreatorSuppliers.find((item) => item.id === target.dataset.supplierId);
+    const account = creatorAccounts.find((item) => item.authorId === target.dataset.authorId);
+    if (!supplier || !account) return;
+    const oldPrimary = primaryAccountForSupplier(supplier);
+    const changeText = oldPrimary ? `当前主账号为「${oldPrimary.author}」，确认后将更换为「${account.author}」。` : `确认将「${account.author}」设置为企业主账号？`;
+    confirmAction("确认设置企业主账号？", `${changeText}主账号将接收并确认企业结算单。`, () => { supplier.primaryAuthorId = account.authorId; openPublicAuthorsModal(supplier.id); toast(`已将 ${account.author} 设置为企业主账号`); });
+    return;
+  }
   if (action === "remove-public-company-author") {
     const supplier = publicCreatorSuppliers.find((item) => item.id === target.dataset.supplierId);
     const account = creatorAccounts.find((item) => item.authorId === target.dataset.authorId);
@@ -1380,10 +1471,14 @@ function offEpisode(collectionId, episodeIndex) {
   const item = collectionById(collectionId);
   if (!item || item.removedEpisodes.includes(episodeIndex)) return;
   const displayIndex = activeEpisodes(item).findIndex((episode) => episode.index === episodeIndex) + 1;
-  item.removedEpisodes.push(episodeIndex);
-  item.episodes = Math.max(0, item.episodes - 1);
-  openCollectionDrawer(collectionId);
-  toast(`已下架「${item.title}」的第 ${displayIndex} 集，后续剧集已自动重排`);
+  const episode = item.episodesData[episodeIndex];
+  confirmAction("确认移出视频？", `移出后「${episode}」将从「${item.title}」中移除，并转为免费视频。`, () => {
+    item.removedEpisodes.push(episodeIndex);
+    item.freeEpisodes.push(episodeIndex);
+    item.episodes = Math.max(0, item.episodes - 1);
+    openCollectionDrawer(collectionId);
+    toast(`已移出「${item.title}」的第 ${displayIndex} 集，已转为免费视频`);
+  });
 }
 
 function openVideoModal(collectionId, episodeIndex) {
@@ -1441,10 +1536,54 @@ function openCreatorIncomeDrawer(authorId) {
 
 function openCollectionDrawer(id) {
   const item = collectionById(id); if (!item) return;
+  queueMicrotask(() => {
+    const drawer = $("#drawer");
+    drawer.querySelectorAll('[data-action="off-collection"], [data-action="toggle-micro"]').forEach((button) => button.remove());
+    drawer.querySelectorAll('[data-action="off-episode"]').forEach((button) => { button.textContent = "移出"; });
+    const summary = drawer.querySelector(".detail-section .detail-section-head .muted");
+    if (summary) summary.textContent = summary.textContent.replace("下架后", "移出后");
+  });
   const micro = microCourseItems.find((entry) => entry.collectionId === id && entry.status === "on");
   const episodes = activeEpisodes(item);
   $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>合集详情</h2><p>${item.id} · 最后更新于 ${item.updated}</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body"><div class="detail-hero"><div class="cover ${item.coverClass}">${escapeHtml(item.cover)}</div><div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.author)} · ${item.source} · ${item.paid ? "含付费内容" : "免费内容"}</p><div class="tag-row">${statusTag(item.status)}${micro ? '<span class="type-tag source-pgc">微课 Tab · 排名 ' + micro.order + '</span>' : ""}</div></div></div><div class="detail-section"><div class="detail-section-head"><h4>剧集列表</h4><span class="muted">共 ${item.episodes} 集 · 下架后自动重排</span></div><div class="episode-list">${episodes.map((episode, index) => `<div class="episode-row"><span class="episode-no">${String(index + 1).padStart(2, "0")}</span><div class="episode-cover ${item.coverClass}">${escapeHtml(item.cover)}</div><div class="episode-main"><div class="episode-title-line"><strong>${escapeHtml(episode.title)}</strong><span class="episode-paid ${episode.paid ? "paid" : "free"}">${episode.paid ? "付费" : "免费"}</span></div><div class="episode-meta"><span>视频 ID ${escapeHtml(episode.videoId)}</span><span>时长 ${episode.duration}</span><span>近30天播放量 ${formatNumber(episode.plays30)}</span></div></div><div class="episode-actions"><button class="btn-text" data-action="view-episode" data-collection-id="${item.id}" data-episode-index="${episode.index}">查看</button><button class="btn-text danger" data-action="off-episode" data-collection-id="${item.id}" data-episode-index="${episode.index}">下架</button></div></div>`).join("")}</div></div><div class="detail-section" style="display:flex; gap:8px; justify-content:flex-end">${item.status === "on" ? `<button class="btn btn-danger" data-action="off-collection" data-id="${item.id}">下架合集</button>` : ""}<button class="btn ${micro ? "btn-danger" : "btn-primary"}" data-action="toggle-micro" data-id="${item.id}">${micro ? "已加微课" : "加微课"}</button></div></div>`;
   $("#drawer").classList.remove("hidden"); $("#overlay").classList.remove("hidden");
+}
+
+function openPublicSettlementList(supplierId) {
+  const supplier = publicCreatorSuppliers.find((item) => item.id === supplierId);
+  if (!supplier) return;
+  const rows = publicSettlementsForSupplier(supplierId);
+  const primary = primaryAccountForSupplier(supplier);
+  const rowsHtml = rows.map((row) => `<tr><td><strong class="mono">${escapeHtml(row.no)}</strong></td><td>${escapeHtml(row.period)}</td><td class="mono strong">${formatMoney(publicSettlementTotal(row))}</td><td>${statusTag(row.status === "confirmed" ? "done" : row.status === "pending" ? "pending" : "processing", row.statusText)}</td><td class="muted">${escapeHtml(row.initiatedAt)}</td><td class="action-col"><button class="btn-text" data-action="view-public-settlement" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}">查看结算单</button></td></tr>`).join("");
+  $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>企业结算单</h2><p>${escapeHtml(supplier.companyName)} · ${escapeHtml(supplier.enterpriseCode)}</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body public-settlement-list-drawer"><div class="public-settlement-summary"><div><span>乙方收款主体</span><strong>${escapeHtml(supplier.companyName)}</strong></div><div><span>当前收款账号</span><strong>${escapeHtml((publicSupplierBankAccounts(supplier).find((item) => item.id === supplier.selectedBankAccountId) || publicSupplierBankAccounts(supplier)[0]).label)}</strong></div><div><span>主账号</span><strong>${primary ? `${escapeHtml(primary.author)} · ${escapeHtml(primary.authorId)}` : "未设置主账号"}</strong></div></div><div class="detail-section"><div class="detail-section-head"><h4>电子结算单</h4><span class="muted">共 ${rows.length} 份 · 直接查看</span></div><div class="table-wrap public-settlement-list-table"><table><thead><tr><th>结算单号</th><th>账期月份</th><th>结算金额</th><th>打款状态</th><th>发起时间</th><th class="action-col">操作</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="6">${emptyState("暂无结算单", "该企业还没有生成电子结算单")}</td></tr>`}</tbody></table></div></div></div>`;
+  $("#drawer").classList.remove("hidden"); $("#overlay").classList.remove("hidden");
+}
+
+function openPublicSettlementDetail(supplierId, settlementNo) {
+  const supplier = publicCreatorSuppliers.find((item) => item.id === supplierId);
+  const row = publicSettlementRows.find((item) => item.supplierId === supplierId && item.no === settlementNo);
+  if (!supplier || !row) return;
+  const primary = primaryAccountForSupplier(supplier);
+  const bankAccount = publicSupplierBankAccounts(supplier).find((item) => item.id === supplier.selectedBankAccountId) || publicSupplierBankAccounts(supplier)[0];
+  const total = publicSettlementTotal(row);
+  const amountRows = row.authors.map((author) => `<tr><td><strong>${escapeHtml(author.author)}</strong><span class="table-subtext mono">${escapeHtml(author.authorId)}</span></td><td class="mono">${formatMoney(author.validGmv)}</td><td class="mono">${formatMoney(author.conversionShare)}</td><td class="mono">${formatMoney(author.watchShare)}</td><td class="mono text-warning">-${formatMoney(author.refund)}</td><td class="mono strong">${formatMoney(author.total)}</td></tr>`).join("");
+  const confirmationHtml = `<div class="public-confirmation-grid"><div><span>甲方发起结算</span><strong>${escapeHtml(row.initiatedBy.name)}</strong><small>${escapeHtml(row.initiatedBy.time)} · ${escapeHtml(row.initiatedBy.phone)}</small></div><div><span>乙方主账号确认</span><strong>${row.confirmedBy ? escapeHtml(row.confirmedBy.name) : "待主账号确认"}</strong><small>${row.confirmedBy ? `${escapeHtml(row.confirmedBy.time)} · ${escapeHtml(row.confirmedBy.phone)}` : primary ? `主账号：${escapeHtml(primary.phone)}` : "请先设置企业主账号"}</small></div></div>`;
+  const pendingField = (label, value) => `<div><span>${label}</span><strong class="pending-confirm">${escapeHtml(value)}</strong></div>`;
+  $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>电子结算单</h2><p>${escapeHtml(row.no)} · ${escapeHtml(row.period)}</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body public-settlement-detail-drawer"><div class="public-settlement-detail-head"><div><span class="eyebrow">结算单号</span><strong class="mono">${escapeHtml(row.no)}</strong><p>${escapeHtml(row.period)} · 发起于 ${escapeHtml(row.initiatedAt)}</p></div><span>${statusTag(row.status === "confirmed" ? "done" : row.status === "pending" ? "pending" : "processing", row.statusText)}</span></div><div class="detail-section"><div class="detail-section-head"><h4>乙方收款主体信息</h4><span class="muted">以当前企业收款资料为准</span></div><div class="aigc-detail-grid"><div><span>企业名称</span><strong>${escapeHtml(row.beneficiary.companyName)}</strong></div><div><span>企业代码</span><strong class="mono">${escapeHtml(row.beneficiary.enterpriseCode)}</strong></div><div><span>收款账号</span><strong class="mono">${escapeHtml(bankAccount.label)}</strong></div><div><span>主账号</span><strong>${primary ? `${escapeHtml(primary.author)} · ${escapeHtml(primary.authorId)}` : "未设置主账号"}</strong></div></div></div><div class="detail-section"><div class="detail-section-head"><h4>结算金额清单</h4><span class="muted">账期：${escapeHtml(row.period)}</span></div><div class="table-wrap public-settlement-amount-table"><table><thead><tr><th>作品 / 账号</th><th>有效 GMV</th><th>转化分成</th><th>时长分成</th><th>退款扣减</th><th>账号总结算</th></tr></thead><tbody>${amountRows}</tbody><tfoot><tr><td>多个账号合计</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.validGmv, 0))}</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.conversionShare, 0))}</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.watchShare, 0))}</td><td class="mono text-warning">-${formatMoney(row.authors.reduce((sum, item) => sum + item.refund, 0))}</td><td class="mono strong">${formatMoney(total)}</td></tr></tfoot></table></div></div><div class="detail-section"><div class="detail-section-head"><h4>待确认合同字段</h4><span class="muted">结算前需要补充确认</span></div><div class="aigc-detail-grid settlement-pending-grid">${pendingField("合同编号", row.contractNumber)}${pendingField("转化分成比例", row.conversionRate)}${pendingField("时长分成比例", row.watchRate)}</div></div><div class="detail-section"><div class="detail-section-head"><h4>双方确认操作记录</h4><span class="muted">主账号接收企业结算确认单</span></div>${confirmationHtml}</div><div class="detail-section"><div class="detail-section-head"><h4>附件</h4><span class="muted">页面内直接查看，不执行下载</span></div><div class="public-settlement-attachments"><button class="attachment-preview-card" data-action="view-public-settlement-attachment" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}" data-attachment="amount"><span class="attachment-icon">▤</span><span><strong>金额明细</strong><small>查看每个账号每日有效订单与转化分成</small></span><b>查看</b></button><button class="attachment-preview-card" data-action="view-public-settlement-attachment" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}" data-attachment="invoice"><span class="attachment-icon pdf">PDF</span><span><strong>乙方电子发票 PDF</strong><small>${escapeHtml(row.invoice.code)} · 页面预览</small></span><b>查看</b></button></div></div><div class="detail-section public-settlement-back"><button class="btn" data-action="back-public-settlements" data-supplier-id="${escapeHtml(supplier.id)}">← 返回结算单列表</button></div></div>`;
+  $("#drawer").classList.remove("hidden"); $("#overlay").classList.remove("hidden");
+}
+
+function openPublicSettlementAttachment(supplierId, settlementNo, attachment) {
+  const row = publicSettlementRows.find((item) => item.supplierId === supplierId && item.no === settlementNo);
+  if (!row) return;
+  if (attachment === "amount") {
+    const dailyRows = row.authors.flatMap((author) => author.daily.map((item) => `<tr><td>${escapeHtml(item.date)}</td><td><strong>${escapeHtml(author.author)}</strong><span class="table-subtext mono">${escapeHtml(author.authorId)}</span></td><td class="mono">${formatNumber(item.orders)}</td><td class="mono">${formatMoney(item.gmv)}</td><td class="mono strong">${formatMoney(item.share)}</td></tr>`)).join("");
+    $("#modal-wrap").innerHTML = `<div class="modal public-attachment-modal"><div class="modal-head"><div><h2>金额明细</h2><p>${escapeHtml(row.no)} · ${escapeHtml(row.period)} · 每日累计口径</p></div><button class="close-btn" data-action="close-modal">×</button></div><div class="modal-body"><div class="public-info-note">包含每个账号每天的累计有效订单个数、订单 GMV 和转化分成金额。</div><div class="table-wrap public-daily-detail-table"><table><thead><tr><th>日期</th><th>作品账号</th><th>累计有效订单数</th><th>订单 GMV</th><th>转化分成金额</th></tr></thead><tbody>${dailyRows}</tbody></table></div></div><div class="modal-foot"><button class="btn btn-primary" data-action="close-modal">关闭</button></div></div>`;
+  } else {
+    const invoice = row.invoice;
+    $("#modal-wrap").innerHTML = `<div class="modal public-attachment-modal invoice-preview-modal"><div class="modal-head"><div><h2>乙方电子发票 PDF</h2><p>${escapeHtml(row.no)} · 页面预览</p></div><button class="close-btn" data-action="close-modal">×</button></div><div class="modal-body"><div class="invoice-paper"><div class="invoice-paper-head"><strong>电子发票（普通发票）</strong><span>发票号码：${escapeHtml(invoice.code)}</span></div><div class="invoice-paper-title">电子发票</div><div class="invoice-paper-grid"><div><span>销售方</span><strong>天天学教育科技有限公司</strong></div><div><span>购买方</span><strong>${escapeHtml(invoice.title)}</strong></div><div><span>企业代码</span><strong class="mono">${escapeHtml(invoice.taxNo)}</strong></div><div><span>价税合计</span><strong class="invoice-amount">${formatMoney(invoice.amount)}</strong></div></div><div class="invoice-paper-foot">此页面为 Demo 发票预览，不产生真实开票或下载动作。</div></div></div><div class="modal-foot"><button class="btn btn-primary" data-action="close-modal">关闭</button></div></div>`;
+  }
+  $("#modal-wrap").classList.remove("hidden");
 }
 
 function openSettlementDrawer(id) {
@@ -1531,6 +1670,7 @@ function openUnbindCompanyModal(authorId) {
 function detachPublicAccount(account, supplier = publicSupplierForAccount(account), adjustment = companySettlementAdjustment(account)) {
   const association = `${account.author}（${account.authorId}）`;
   if (supplier) supplier.associatedAuthors = supplier.associatedAuthors.filter((value) => value !== association);
+  if (supplier?.primaryAuthorId === account.authorId) supplier.primaryAuthorId = "";
   const deductionAmount = Number(adjustment.amount || 0);
   account.personalBalance = Number(account.personalBalance || 0) - deductionAmount;
   account.balanceAdjustments = account.balanceAdjustments || [];
@@ -1561,8 +1701,13 @@ function openPublicAuthorsModal(supplierId) {
   const supplier = publicCreatorSuppliers.find((item) => item.id === supplierId);
   if (!supplier) return;
   const accounts = publicAccountsForSupplier(supplier);
-  const authorRows = accounts.length ? accounts.map((account) => `<div class="public-binding-row"><div><strong>${escapeHtml(account.author)}</strong><span>${escapeHtml(account.authorId)} · ${escapeHtml(account.phone)}</span></div><button type="button" class="btn-text danger" data-action="remove-public-company-author" data-supplier-id="${escapeHtml(supplier.id)}" data-author-id="${escapeHtml(account.authorId)}">解除绑定</button></div>`).join("") : `<div class="public-empty-state">当前企业暂无绑定作者账号</div>`;
-  $("#modal-wrap").innerHTML = `<div class="modal public-management-modal"><div class="modal-head"><div><h2>修改绑定作者</h2><p>${escapeHtml(supplier.companyName)} · 支持解除或增加绑定手机号</p></div><button class="close-btn" data-action="close-modal">×</button></div><div class="modal-body"><div class="public-binding-list">${authorRows}</div><form data-form="public-company-association"><input type="hidden" name="supplierId" value="${escapeHtml(supplier.id)}" /><div class="form-field"><label>增加绑定手机号</label><input class="field" type="tel" name="creatorPhone" data-public-phone data-public-phone-index="company" placeholder="请输入已注册作者手机号" maxlength="11" /><div class="public-phone-result" data-public-phone-result="company">请输入手机号查询</div><div class="public-code-row"><input class="field" type="text" name="creatorPhoneCode" inputmode="numeric" maxlength="6" placeholder="验证码" /><button class="btn-text" type="button" data-action="send-public-phone-code" data-public-phone-index="company">获取验证码</button></div><span class="public-code-hint" data-public-code-hint="company">需验证码校验</span></div><button class="btn btn-small btn-primary" type="submit">增加绑定</button></form></div><div class="modal-foot"><button class="btn btn-primary" data-action="close-modal">完成</button></div></div>`;
+  const primary = primaryAccountForSupplier(supplier);
+  const authorRows = accounts.length ? accounts.map((account) => {
+    const isPrimary = primary?.authorId === account.authorId;
+    return `<div class="public-binding-row"><div><strong>${escapeHtml(account.author)} ${isPrimary ? '<span class="primary-account-badge">主账号</span>' : ""}</strong><span>${escapeHtml(account.authorId)} · ${escapeHtml(account.phone)}</span><small>${isPrimary ? "负责接收并确认企业结算单" : "普通关联作者账号"}</small></div><div class="public-binding-actions">${isPrimary ? '<span class="primary-account-current">已是主账号</span>' : `<button type="button" class="btn-text primary-account-action" data-action="set-public-primary" data-supplier-id="${escapeHtml(supplier.id)}" data-author-id="${escapeHtml(account.authorId)}">设为主账号</button>`}<button type="button" class="btn-text danger" data-action="remove-public-company-author" data-supplier-id="${escapeHtml(supplier.id)}" data-author-id="${escapeHtml(account.authorId)}">解除绑定</button></div></div>`;
+  }).join("") : `<div class="public-empty-state">当前企业暂无绑定作者账号</div>`;
+  const primaryHint = primary ? `当前主账号：${primary.author} · ${primary.authorId}` : "当前未设置主账号，结算单暂不能由企业主账号确认";
+  $("#modal-wrap").innerHTML = `<div class="modal public-management-modal"><div class="modal-head"><div><h2>修改绑定作者</h2><p>${escapeHtml(supplier.companyName)} · 支持解除或增加绑定手机号</p></div><button class="close-btn" data-action="close-modal">×</button></div><div class="modal-body"><div class="primary-account-note"><strong>企业主账号</strong><span>${escapeHtml(primaryHint)}</span></div><div class="public-binding-list">${authorRows}</div><form data-form="public-company-association"><input type="hidden" name="supplierId" value="${escapeHtml(supplier.id)}" /><div class="form-field"><label>增加绑定手机号</label><input class="field" type="tel" name="creatorPhone" data-public-phone data-public-phone-index="company" placeholder="请输入已注册作者手机号" maxlength="11" /><div class="public-phone-result" data-public-phone-result="company">请输入手机号查询</div><div class="public-code-row"><input class="field" type="text" name="creatorPhoneCode" inputmode="numeric" maxlength="6" placeholder="验证码" /><button class="btn-text" type="button" data-action="send-public-phone-code" data-public-phone-index="company">获取验证码</button></div><span class="public-code-hint" data-public-code-hint="company">需验证码校验</span></div><button class="btn btn-small btn-primary" type="submit">增加绑定</button></form></div><div class="modal-foot"><button class="btn btn-primary" data-action="close-modal">完成</button></div></div>`;
   $("#modal-wrap").classList.remove("hidden");
   updatePublicPhoneMatch("company", "");
 }
@@ -1592,7 +1737,7 @@ function publicSupplierBankAccounts(supplier) {
 }
 
 function publicPhoneRowHtml(index, phone = "") {
-  return `<tr data-public-phone-row="${index}"><td><input class="field" type="tel" name="creatorPhone" data-public-phone data-public-phone-index="${index}" value="${escapeHtml(phone)}" placeholder="请输入手机号" maxlength="11" /><div class="public-code-row"><input class="field" type="text" name="creatorPhoneCode" inputmode="numeric" maxlength="6" placeholder="验证码" /><button class="btn-text" type="button" data-action="send-public-phone-code" data-public-phone-index="${index}">获取验证码</button></div><span class="public-code-hint" data-public-code-hint="${index}">需验证码校验</span></td><td><div class="public-phone-result" data-public-phone-result="${index}">请输入手机号查询</div></td><td><button class="btn-text danger" type="button" data-action="remove-public-phone" data-public-phone-index="${index}">移除</button></td></tr>`;
+  return `<tr data-public-phone-row="${index}"><td><input class="field" type="tel" name="creatorPhone" data-public-phone data-public-phone-index="${index}" value="${escapeHtml(phone)}" placeholder="请输入手机号" maxlength="11" /><div class="public-code-row"><input class="field" type="text" name="creatorPhoneCode" inputmode="numeric" maxlength="6" placeholder="验证码" /><button class="btn-text" type="button" data-action="send-public-phone-code" data-public-phone-index="${index}">获取验证码</button></div><span class="public-code-hint" data-public-code-hint="${index}">需验证码校验</span></td><td><div class="public-phone-result" data-public-phone-result="${index}">请输入手机号查询</div></td><td><label class="primary-choice"><input type="radio" name="primaryAuthorIndex" value="${index}" /> 设为主账号</label></td><td><button class="btn-text danger" type="button" data-action="remove-public-phone" data-public-phone-index="${index}">移除</button></td></tr>`;
 }
 
 function publicWorkRowHtml() {
@@ -1601,7 +1746,7 @@ function publicWorkRowHtml() {
 
 function openPublicCreatorModal() {
   const supplierOptions = publicCreatorSuppliers.map((supplier) => `<option value="${supplier.id}">${escapeHtml(supplier.companyName)} · ${escapeHtml(supplier.enterpriseCode)} · ${escapeHtml(supplier.platformStatus)}</option>`).join("");
-  $("#modal-wrap").innerHTML = `<div class="modal corporate-creator-modal"><div class="modal-head"><div><h2>新增对公创作者</h2><p>先选择供应商，再配置对公合同与关联创作者账号。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="public-creator"><div class="modal-body"><section class="public-step"><div class="public-step-title"><b>1</b><div><strong>选择候选供应商</strong><span>展示公司名称和企业代码</span></div></div><select class="field public-supplier-select" name="supplierId" data-public-supplier required><option value="">请选择可用供应商</option>${supplierOptions}</select><div id="public-supplier-preview">${publicSupplierPreviewHtml(null)}</div></section><section class="public-step"><div class="public-step-title"><b>2</b><div><strong>企业与入驻信息</strong><span>选中供应商后自动查询回显</span></div></div><div class="public-info-note">如企业已入驻，将显示已关联作者账号；如尚未入驻，则按新增入驻流程继续配置。</div></section><section class="public-step"><div class="public-step-title"><b>3</b><div><strong>配置签约合同</strong><span>合同参数将同步到对公合同记录</span></div></div><div class="public-contract-type"><label><input type="radio" name="contractType" data-public-contract-type value="template" checked /> 模版合同</label><label><input type="radio" name="contractType" data-public-contract-type value="custom" /> 自定义合同</label></div><div class="public-contract-template" data-public-contract-template><div class="form-grid"><div class="form-field"><label>A 转发分成（%）<em>*</em></label><input class="field" type="number" name="transferShare" min="0" max="100" value="25" required /></div><div class="form-field"><label>B 时长分成（%）<em>*</em></label><input class="field" type="number" name="watchShare" min="0" max="100" value="25" required /></div><div class="form-field"><label>C 入驻补贴（元）</label><input class="field" type="number" name="entrySubsidy" min="0" max="500000" value="0" /></div></div><div class="form-field"><label>D 授权作品清单</label><div class="public-work-table-wrap"><table class="public-work-table"><thead><tr><th>项目</th><th>作品名称</th><th>视频数量</th><th></th></tr></thead><tbody data-public-work-list>${publicWorkRowHtml()}</tbody></table></div><button class="btn btn-small" type="button" data-action="add-public-work-row">＋ 增加作品</button></div></div><div class="public-contract-custom hidden" data-public-contract-custom><div class="form-field"><label>合同编号<em>*</em></label><input class="field" name="contractNumber" placeholder="请输入自定义合同编号" /></div><div class="form-grid"><div class="form-field"><label>A 转发分成（%）<em>*</em></label><input class="field" type="number" name="customTransferShare" min="0" max="100" value="25" /></div><div class="form-field"><label>B 时长分成（%）<em>*</em></label><input class="field" type="number" name="customWatchShare" min="0" max="100" value="25" /></div><div class="form-field"><label>C 入驻补贴（元）</label><input class="field" type="number" name="customEntrySubsidy" min="0" max="500000" value="0" /></div></div><span class="form-hint">自定义合同也需要配置分成比例，且 A + B 不能超过 100%。</span></div></section><section class="public-step"><div class="public-step-title"><b>4</b><div><strong>关联作者账号</strong><span>输入手机号实时查询作者 ID、账号状态和已上传视频数量</span></div></div><div class="public-phone-table-wrap"><table class="public-phone-table"><thead><tr><th>登录手机号 / 验证码</th><th>账号状态</th><th></th></tr></thead><tbody data-public-phone-list>${publicPhoneRowHtml(0)}</tbody></table></div><button class="btn btn-small" type="button" data-action="add-public-phone">＋ 增加手机号</button></section><section class="public-step public-confirm-step"><div class="public-step-title"><b>5</b><div><strong>确认新增入驻</strong><span>确认后将把企业信息同步到作者跟进列表，并将银行卡显示为 —</span></div></div></section></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" type="submit">确认新增入驻</button></div></form></div>`;
+  $("#modal-wrap").innerHTML = `<div class="modal corporate-creator-modal"><div class="modal-head"><div><h2>新增对公创作者</h2><p>先选择供应商，再配置对公合同与关联创作者账号。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="public-creator"><div class="modal-body"><section class="public-step"><div class="public-step-title"><b>1</b><div><strong>选择候选供应商</strong><span>展示公司名称和企业代码</span></div></div><select class="field public-supplier-select" name="supplierId" data-public-supplier required><option value="">请选择可用供应商</option>${supplierOptions}</select><div id="public-supplier-preview">${publicSupplierPreviewHtml(null)}</div></section><section class="public-step"><div class="public-step-title"><b>2</b><div><strong>企业与入驻信息</strong><span>选中供应商后自动查询回显</span></div></div><div class="public-info-note">如企业已入驻，将显示已关联作者账号；如尚未入驻，则按新增入驻流程继续配置。</div></section><section class="public-step"><div class="public-step-title"><b>3</b><div><strong>配置签约合同</strong><span>合同参数将同步到对公合同记录</span></div></div><div class="public-contract-type"><label><input type="radio" name="contractType" data-public-contract-type value="template" checked /> 模版合同</label><label><input type="radio" name="contractType" data-public-contract-type value="custom" /> 自定义合同</label></div><div class="public-contract-template" data-public-contract-template><div class="form-grid"><div class="form-field"><label>A 转发分成（%）<em>*</em></label><input class="field" type="number" name="transferShare" min="0" max="100" value="25" required /></div><div class="form-field"><label>B 时长分成（%）<em>*</em></label><input class="field" type="number" name="watchShare" min="0" max="100" value="25" required /></div><div class="form-field"><label>C 入驻补贴（元）</label><input class="field" type="number" name="entrySubsidy" min="0" max="500000" value="0" /></div></div><div class="form-field"><label>D 授权作品清单</label><div class="public-work-table-wrap"><table class="public-work-table"><thead><tr><th>项目</th><th>作品名称</th><th>视频数量</th><th></th></tr></thead><tbody data-public-work-list>${publicWorkRowHtml()}</tbody></table></div><button class="btn btn-small" type="button" data-action="add-public-work-row">＋ 增加作品</button></div></div><div class="public-contract-custom hidden" data-public-contract-custom><div class="form-field"><label>合同编号<em>*</em></label><input class="field" name="contractNumber" placeholder="请输入自定义合同编号" /></div><div class="form-grid"><div class="form-field"><label>A 转发分成（%）<em>*</em></label><input class="field" type="number" name="customTransferShare" min="0" max="100" value="25" /></div><div class="form-field"><label>B 时长分成（%）<em>*</em></label><input class="field" type="number" name="customWatchShare" min="0" max="100" value="25" /></div><div class="form-field"><label>C 入驻补贴（元）</label><input class="field" type="number" name="customEntrySubsidy" min="0" max="500000" value="0" /></div></div><span class="form-hint">自定义合同也需要配置分成比例，且 A + B 不能超过 100%。</span></div></section><section class="public-step"><div class="public-step-title"><b>4</b><div><strong>关联作者账号</strong><span>输入手机号实时查询作者 ID、账号状态和已上传视频数量；可选择一个企业主账号</span></div></div><div class="public-phone-table-wrap"><table class="public-phone-table"><thead><tr><th>登录手机号 / 验证码</th><th>账号状态</th><th>主账号</th><th></th></tr></thead><tbody data-public-phone-list>${publicPhoneRowHtml(0)}</tbody></table></div><button class="btn btn-small" type="button" data-action="add-public-phone">＋ 增加手机号</button></section><section class="public-step public-confirm-step"><div class="public-step-title"><b>5</b><div><strong>确认新增入驻</strong><span>确认后将把企业信息同步到作者跟进列表，并将银行卡显示为 —</span></div></div></section></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" type="submit">确认新增入驻</button></div></form></div>`;
   $("#modal-wrap").classList.remove("hidden");
   document.querySelectorAll("[data-public-supplier] option[value]").forEach((option) => {
     const supplier = publicCreatorSuppliers.find((item) => item.id === option.value);
@@ -1655,10 +1800,15 @@ function togglePublicContractType(type) {
   const template = $("[data-public-contract-template]");
   const custom = $("[data-public-contract-custom]");
   if (!template || !custom) return;
+  const shareLimitText = "系统限制：转化分成不高于 60%，时长分成不高于 25%，且 A + B 不超过 100%。";
+  const shareLimit = { transferShare: 60, watchShare: 25, customTransferShare: 60, customWatchShare: 25 };
+  if (!template.querySelector("[data-public-share-limit]")) template.insertAdjacentHTML("afterbegin", `<span class="form-hint public-share-limit-hint" data-public-share-limit>${shareLimitText}</span>`);
+  const customHint = custom.querySelector(".form-hint");
+  if (customHint) customHint.textContent = shareLimitText;
   template.classList.toggle("hidden", type !== "template");
   custom.classList.toggle("hidden", type !== "custom");
-  template.querySelectorAll("input").forEach((input) => { input.disabled = type !== "template"; input.required = type === "template" && ["transferShare", "watchShare"].includes(input.name); });
-  custom.querySelectorAll("input").forEach((input) => { input.disabled = type !== "custom"; input.required = type === "custom" && ["contractNumber", "customTransferShare", "customWatchShare"].includes(input.name); });
+  template.querySelectorAll("input").forEach((input) => { input.disabled = type !== "template"; input.required = type === "template" && ["transferShare", "watchShare"].includes(input.name); if (shareLimit[input.name]) input.max = shareLimit[input.name]; });
+  custom.querySelectorAll("input").forEach((input) => { input.disabled = type !== "custom"; input.required = type === "custom" && ["contractNumber", "customTransferShare", "customWatchShare"].includes(input.name); if (shareLimit[input.name]) input.max = shareLimit[input.name]; });
 }
 
 function addPublicPhoneRow() {
