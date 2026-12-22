@@ -59,9 +59,6 @@
     .eyebrow { position: relative; z-index: 1; color: #94b4ff; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
     h1 { position: relative; z-index: 1; margin: 7px 0 8px; font-size: clamp(27px, 4vw, 42px); line-height: 1.2; letter-spacing: -.045em; }
     .hero p { position: relative; z-index: 1; max-width: 790px; margin: 0; color: #c8d3ed; }
-    .hero-note { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-    .hero-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid rgba(255,255,255,.16); border-radius: 99px; color: #dbe6ff; background: rgba(255,255,255,.08); font-size: 12px; }
-    .hero-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #55d9c8; box-shadow: 0 0 0 4px rgba(85, 217, 200, .14); }
     .layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 19px; margin-top: 19px; align-items: start; }
     .panel, .card-section { border: 1px solid var(--line); border-radius: 18px; background: var(--white); box-shadow: 0 7px 24px rgba(28, 48, 92, .045); }
     .panel-head, .section-head { display: flex; justify-content: space-between; gap: 15px; align-items: flex-start; padding: 20px 21px 0; }
@@ -80,7 +77,7 @@
     .input-wrap input:focus, .select-wrap select:focus { border-color: #7998f4; box-shadow: 0 0 0 3px rgba(75, 116, 237, .12); background: #fff; }
     .unit { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: #99a6ba; font-size: 11px; pointer-events: none; }
     .form-divider { height: 1px; margin: 18px 0 2px; background: var(--line); }
-    .mode-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 8px; padding: 4px; border: 1px solid #dfe6f1; border-radius: 10px; background: #f5f7fb; }
+    .mode-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 8px; padding: 4px; border: 1px solid #dfe6f1; border-radius: 10px; background: #f5f7fb; }
     .mode-tab { padding: 8px 5px; border: 0; border-radius: 7px; color: #6b7890; background: transparent; font-size: 11px; font-weight: 750; line-height: 1.25; }
     .mode-tab:hover { color: var(--blue); background: #edf2ff; }
     .mode-tab.active { color: #fff; background: linear-gradient(135deg, #4874ed, #6256d5); box-shadow: 0 4px 10px rgba(72, 116, 237, .2); }
@@ -200,10 +197,6 @@
       <div class="eyebrow">REVENUE SHARE SIMULATOR</div>
       <h1>分成公式动态模拟</h1>
       <p>按月观察平台总分成、94% GMV预算边界，以及不同创作者在订单GMV、转化率和观看时长分成下的收入差异。</p>
-      <div class="hero-note">
-        <span class="hero-pill" id="heroStrategy">当前策略：60+25上限</span>
-        <span class="hero-pill">预算上限：94% GMV</span>
-      </div>
     </header>
 
     <section class="layout">
@@ -243,7 +236,6 @@
             <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="分成策略">
               <button class="mode-tab active" type="button" data-mode="6025" role="tab" aria-selected="true">60+25<br>上限</button>
               <button class="mode-tab" type="button" data-mode="5050" role="tab" aria-selected="false">50+50<br>上限</button>
-              <button class="mode-tab" type="button" data-mode="sum100" role="tab" aria-selected="false">加和100<br>个性化</button>
             </div>
           </div>
           <div class="field">
@@ -518,7 +510,6 @@
 
     function renderSummary(model) {
       const config = modeConfig();
-      $('heroStrategy').textContent = `当前策略：${config.label}`;
       $('metricGMV').textContent = money(model.monthlyGMV);
       $('metricGMVNote').textContent = `${money(state.dailyGMV)} × ${state.days}天`;
       $('metricPayout').textContent = money(model.totalPayout);
