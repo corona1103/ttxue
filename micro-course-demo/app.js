@@ -47,6 +47,7 @@ const state = {
   heroIndex: 0,
   selectedEpisode: null,
   playingEpisodeId: null,
+  lastWatchedEpisodeId: readLastWatched(),
   toastTimer: null
 };
 
@@ -64,6 +65,14 @@ function formatPlayCount(value) {
 
 function coverStyle(palette) {
   return `--cover-a:${palette[0]};--cover-b:${palette[1]};--cover-c:${palette[2]};`;
+}
+
+function readLastWatched() {
+  try { return window.localStorage.getItem('ttx-micro-course-last-watched') || null; } catch { return null; }
+}
+
+function writeLastWatched(id) {
+  try { window.localStorage.setItem('ttx-micro-course-last-watched', id); } catch { /* 本地预览环境可能禁用存储 */ }
 }
 
 function makePack(category, grade) {
@@ -161,7 +170,7 @@ function renderSubnav() {
     <div class="subnav-scroll">
       ${categories.map((category) => `
         <button class="subnav-item ${category.id === state.activeCategory ? 'active' : ''}" type="button" data-category="${category.id}" aria-current="${category.id === state.activeCategory ? 'page' : 'false'}">
-          <span class="subnav-icon">${esc(category.icon)}</span>${esc(category.name)}
+          ${category.id === 'story' ? '<img class="story-wordmark" src="story-wordmark.svg" alt="讲故事" />' : esc(category.name)}
         </button>
       `).join('')}
     </div>
@@ -175,10 +184,10 @@ function renderSubnav() {
   `;
 }
 
-function renderHero(hero, heroCount) {
+function renderHero(hero, heroCount, tile = false) {
   const playing = state.playingEpisodeId === hero.id;
   return `
-    <article class="hero-card cover-art ${playing ? 'is-playing' : ''}" style="${coverStyle(hero.palette)}" data-episode-id="${hero.id}">
+    <article class="hero-card ${tile ? 'hero-tile' : ''} cover-art ${playing ? 'is-playing' : ''}" style="${coverStyle(hero.palette)}" data-episode-id="${hero.id}">
       <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
       <div class="hero-copy">
         <span class="hero-eyebrow">${esc(hero.eyebrow)}</span>
@@ -203,11 +212,11 @@ function renderEpisodeCard(episode) {
     <article class="episode-card ${playing ? 'is-playing' : ''}" data-episode-id="${episode.id}">
       <div class="episode-cover cover-art" style="${coverStyle(episode.palette)}">
         <div class="cover-pattern"><span>${esc(episode.label)}</span><strong>${esc(episode.title.split(' · ')[0])}</strong></div>
-        <span class="episode-badge ${episode.badge === 'VIP' ? 'vip' : 'free'}">${esc(episode.badge)}</span>
+        <span class="episode-badge ${episode.isNew ? 'new' : episode.badge === 'VIP' ? 'vip' : 'free'}">${episode.isNew ? '上新' : esc(episode.badge)}</span>
         <span class="episode-play">${playing ? 'Ⅱ' : '▶'}</span>
         <div class="cover-stats"><span>▷ ${formatPlayCount(episode.plays)}</span><span>♡ ${formatPlayCount(episode.favorites)}</span></div>
       </div>
-      <div class="episode-info"><h3>${esc(episode.title)}</h3><div class="episode-meta-row"><div class="episode-tags">${episode.tags.slice(0, 2).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div>${episode.isNew ? '<span class="episode-new">上新</span>' : ''}</div></div>
+      <div class="episode-info"><h3>${esc(episode.title)}</h3><div class="episode-tags">${episode.tags.slice(0, 2).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div></div>
     </article>
   `;
 }
@@ -215,8 +224,7 @@ function renderEpisodeCard(episode) {
 function renderContent() {
   const pack = getPack();
   $('#content').innerHTML = `
-    <div class="feature-layout">${renderHero(pack.heroes[state.heroIndex], pack.heroes.length)}</div>
-    <div class="episode-grid">${pack.episodes.map(renderEpisodeCard).join('')}</div>
+    <div class="episode-grid">${renderHero(pack.heroes[state.heroIndex], pack.heroes.length, true)}${pack.episodes.map(renderEpisodeCard).join('')}</div>
   `;
 }
 
@@ -255,9 +263,17 @@ function render() {
   renderModal();
 }
 
-function openEpisode(id) {
-  state.selectedEpisode = id;
-  renderModal();
+function startPlayback(id) {
+  const pack = getPack();
+  const remembered = pack.episodes.find((episode) => episode.id === state.lastWatchedEpisodeId);
+  const requested = pack.episodes.find((episode) => episode.id === id);
+  const episode = remembered || requested || pack.episodes[0];
+  state.selectedEpisode = episode.id;
+  state.playingEpisodeId = episode.id;
+  state.lastWatchedEpisodeId = episode.id;
+  writeLastWatched(episode.id);
+  render();
+  showToast(remembered ? `继续播放：${episode.title}` : `开始播放：${episode.title}`);
 }
 
 function handleClick(event) {
@@ -287,10 +303,7 @@ function handleClick(event) {
   if (playButton) {
     event.stopPropagation();
     const id = playButton.dataset.playId;
-    state.playingEpisodeId = id;
-    if (!state.selectedEpisode) state.selectedEpisode = id;
-    render();
-    showToast('已进入模拟播放态，Demo 不加载真实视频');
+    startPlayback(id);
     return;
   }
 
@@ -308,7 +321,7 @@ function handleClick(event) {
 
   const episode = event.target.closest('[data-episode-id]');
   if (episode) {
-    openEpisode(episode.dataset.episodeId);
+    startPlayback(episode.dataset.episodeId);
   }
 }
 
