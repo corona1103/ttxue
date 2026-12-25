@@ -187,7 +187,7 @@ function renderSubnav() {
 function renderHero(hero, heroCount, tile = false) {
   const playing = state.playingEpisodeId === hero.id;
   return `
-    <article class="hero-card ${tile ? 'hero-tile' : ''} cover-art ${playing ? 'is-playing' : ''}" style="${coverStyle(hero.palette)}" data-episode-id="${hero.id}">
+    <article class="hero-card ${tile ? 'hero-tile' : ''} cover-art ${playing ? 'is-playing' : ''}" style="${coverStyle(hero.palette)}">
       <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
       <div class="hero-copy">
         <span class="hero-eyebrow">${esc(hero.eyebrow)}</span>
@@ -207,16 +207,15 @@ function renderHero(hero, heroCount, tile = false) {
 }
 
 function renderEpisodeCard(episode) {
-  const playing = state.playingEpisodeId === episode.id;
+  const showTags = state.activeCategory === 'hot';
   return `
-    <article class="episode-card ${playing ? 'is-playing' : ''}" data-episode-id="${episode.id}">
+    <article class="episode-card">
       <div class="episode-cover cover-art" style="${coverStyle(episode.palette)}">
         <div class="cover-pattern"><span>${esc(episode.label)}</span><strong>${esc(episode.title.split(' · ')[0])}</strong></div>
         <span class="episode-badge ${episode.isNew ? 'new' : episode.badge === 'VIP' ? 'vip' : 'free'}">${episode.isNew ? '上新' : esc(episode.badge)}</span>
-        <span class="episode-play">${playing ? 'Ⅱ' : '▶'}</span>
         <div class="cover-stats"><span>▷ ${formatPlayCount(episode.plays)}</span><span>♡ ${formatPlayCount(episode.favorites)}</span></div>
       </div>
-      <div class="episode-info"><h3>${esc(episode.title)}</h3><div class="episode-tags">${episode.tags.slice(0, 2).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div></div>
+      <div class="episode-info"><h3>${esc(episode.title)}</h3>${showTags ? `<div class="episode-tags">${episode.tags.slice(0, 2).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div>` : ''}</div>
     </article>
   `;
 }
@@ -319,10 +318,6 @@ function handleClick(event) {
     return;
   }
 
-  const episode = event.target.closest('[data-episode-id]');
-  if (episode) {
-    startPlayback(episode.dataset.episodeId);
-  }
 }
 
 document.addEventListener('click', handleClick);

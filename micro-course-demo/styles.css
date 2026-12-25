@@ -138,3 +138,6 @@ button { border: 0; color: inherit; cursor: pointer; }
 .episode-badge.new { display: block; background: #ff6f65; color: #fff; }
 @media (max-width: 1180px) { .episode-cover { height: auto; }.hero-tile .hero-copy { padding-left: 24px; } }
 @media (max-width: 760px) { .episode-grid .hero-card.hero-tile { grid-column: 1 / -1; aspect-ratio: 1.65 / 1; }.hero-tile .hero-copy { max-width: 70%; padding: 24px 0 24px 24px; }.hero-tile .hero-copy h1 { font-size: 30px; }.hero-tile .hero-illustration { right: -11%; width: 48%; }.hero-tile .hero-controls { right: 12px; bottom: 10px; }.episode-cover { height: auto; }.story-wordmark { width: 72px; height: 24px; } }
+
+/* 剧集卡是内容展示卡，不承担播放入口。 */
+.episode-card { cursor: default; }.episode-card:hover { border-color: rgba(170, 232, 211, .1); transform: none; }.episode-card .episode-play { display: none; }
