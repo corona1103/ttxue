@@ -7,7 +7,8 @@ const categories = [
   { id: 'history', name: '人文历史', icon: '史' },
   { id: 'ai', name: 'AI 科技', icon: 'AI' },
   { id: 'growth', name: '成长素养', icon: '心' },
-  { id: 'art', name: '艺术美育', icon: '艺' }
+  { id: 'art', name: '艺术美育', icon: '艺' },
+  { id: 'story', name: '讲故事', icon: '✿' }
 ];
 
 const grades = ['全年级', '一年级', '二年级', '三年级', '四年级', '五年级', '六年级'];
@@ -21,7 +22,8 @@ const categoryTopics = {
   history: ['穿越时空博物馆', '中国故事会', '文明的脚印', '少年历史局'],
   ai: ['AI 未来课堂', '机器人的一天', '代码小小梦', '发明家训练营'],
   growth: ['情绪小怪兽', '成长加油站', '我是小队长', '友谊练习册'],
-  art: ['艺术家的一天', '音乐魔法屋', '色彩探险记', '小小设计师']
+  art: ['艺术家的一天', '音乐魔法屋', '色彩探险记', '小小设计师'],
+  story: ['晚安故事会', '森林里的朋友', '小小英雄传', '月亮邮局']
 };
 
 const palettes = [
@@ -100,8 +102,10 @@ function makePack(category, grade) {
     return {
       id: `${category.id}-${grade}-${index + 1}`,
       title: `${makeTitle(index)} · 第${index + 1}集`,
-      badge: premium ? 'VIP' : index % 2 === 0 ? '免费' : '上新',
+      badge: premium ? 'VIP' : '免费',
+      isNew: index === 1 || index === 5 || index === 7,
       label: category.name,
+      tags: [category.name, index % 3 === 0 ? '经典 IP' : index % 3 === 1 ? '专题课' : '轻动画'],
       grade,
       palette,
       plays: 16800 + categoryIndex * 1830 + gradeIndex * 920 + index * 1370,
@@ -199,29 +203,19 @@ function renderEpisodeCard(episode) {
     <article class="episode-card ${playing ? 'is-playing' : ''}" data-episode-id="${episode.id}">
       <div class="episode-cover cover-art" style="${coverStyle(episode.palette)}">
         <div class="cover-pattern"><span>${esc(episode.label)}</span><strong>${esc(episode.title.split(' · ')[0])}</strong></div>
-        <span class="episode-badge ${episode.badge === 'VIP' ? 'vip' : episode.badge === '免费' ? 'free' : 'new'}">${esc(episode.badge)}</span>
+        <span class="episode-badge ${episode.badge === 'VIP' ? 'vip' : 'free'}">${esc(episode.badge)}</span>
         <span class="episode-play">${playing ? 'Ⅱ' : '▶'}</span>
         <div class="cover-stats"><span>▷ ${formatPlayCount(episode.plays)}</span><span>♡ ${formatPlayCount(episode.favorites)}</span></div>
       </div>
-      <div class="episode-info"><span class="episode-label">${esc(episode.label)} · ${esc(episode.grade)}</span><h3>${esc(episode.title)}</h3><p>${playing ? '正在播放 · 点击查看详情' : '点击查看剧集详情'}</p></div>
+      <div class="episode-info"><h3>${esc(episode.title)}</h3><div class="episode-meta-row"><div class="episode-tags">${episode.tags.slice(0, 2).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div>${episode.isNew ? '<span class="episode-new">上新</span>' : ''}</div></div>
     </article>
   `;
 }
 
 function renderContent() {
   const pack = getPack();
-  const category = categories.find((item) => item.id === state.activeCategory) || categories[0];
-  const gradeLabel = state.activeGrade === '全年级' ? '全年级' : `${state.activeGrade}精选`;
   $('#content').innerHTML = `
-    <div class="content-heading">
-      <div><span class="section-kicker">ANIMATION MICRO-COURSE</span><h2>${esc(category.name)} <em>${esc(gradeLabel)}</em></h2><p>今天也有新的知识正在发生，挑一集开始探索吧。</p></div>
-      <div class="content-summary"><strong>${pack.episodes.length + 2}</strong><span>个精选剧集</span><i></i><strong>${state.activeGrade === '全年级' ? '1–6' : state.activeGrade.replace('年级', '')}</strong><span>年级内容</span></div>
-    </div>
-    <div class="feature-layout">
-      ${renderHero(pack.heroes[state.heroIndex], pack.heroes.length)}
-      <div class="side-note"><span class="note-line"></span><strong>今日学习灵感</strong><p>把大问题拆成小故事，每一次点击都能带走一个新发现。</p><button type="button" data-feedback="已为你保留今日学习灵感">收藏灵感 <span>↗</span></button></div>
-    </div>
-    <div class="list-heading"><div><span class="section-kicker">PLAYLIST</span><h2>更多剧集</h2></div><button type="button" class="sort-button" data-feedback="当前按运营配置顺序展示">运营顺序 <span>↕</span></button></div>
+    <div class="feature-layout">${renderHero(pack.heroes[state.heroIndex], pack.heroes.length)}</div>
     <div class="episode-grid">${pack.episodes.map(renderEpisodeCard).join('')}</div>
   `;
 }
@@ -254,6 +248,7 @@ function showToast(message) {
 }
 
 function render() {
+  $('#app-shell').classList.toggle('story-theme', state.activeCategory === 'story');
   renderTopbar();
   renderSubnav();
   renderContent();
