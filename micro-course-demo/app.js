@@ -26,6 +26,8 @@ const categoryTopics = {
   story: ['晚安故事会', '森林里的朋友', '小小英雄传', '月亮邮局']
 };
 
+const hotCategoryTags = ['语文阅读', 'AI 科技', '科学探究', '数理逻辑', '成长素养', '人文历史'];
+
 const palettes = [
   ['#5a3bff', '#1ed7c2', '#ffb84c'],
   ['#ff6c72', '#ffbd58', '#6a43e8'],
@@ -114,7 +116,7 @@ function makePack(category, grade) {
       badge: premium ? 'VIP' : '免费',
       isNew: index === 1 || index === 5 || index === 7,
       label: category.name,
-      tags: [category.name, index % 3 === 0 ? '经典 IP' : index % 3 === 1 ? '专题课' : '轻动画'],
+      tags: [category.id === 'hot' ? hotCategoryTags[index % hotCategoryTags.length] : category.name, index % 3 === 0 ? '经典 IP' : index % 3 === 1 ? '专题课' : '轻动画'],
       grade,
       palette,
       plays: 16800 + categoryIndex * 1830 + gradeIndex * 920 + index * 1370,
@@ -222,8 +224,16 @@ function renderEpisodeCard(episode) {
 
 function renderContent() {
   const pack = getPack();
+  const currentGradeIndex = gradesForData.indexOf(state.activeGrade);
+  const recommendedGrade = state.activeGrade === '全年级' || state.activeGrade === '六年级'
+    ? '四年级'
+    : gradesForData[currentGradeIndex + 1] || '四年级';
+  const recommendedPack = getPack(state.activeCategory, recommendedGrade);
   $('#content').innerHTML = `
     <div class="episode-grid">${renderHero(pack.heroes[state.heroIndex], pack.heroes.length, true)}${pack.episodes.map(renderEpisodeCard).join('')}</div>
+    <div class="grade-divider"><span>当前年级暂无更多合集，下方为您推荐可能感兴趣的其他内容。</span></div>
+    <div class="other-grade-heading"><strong>其他年级推荐</strong><span>${esc(recommendedGrade)}</span></div>
+    <div class="episode-grid other-grade-grid">${recommendedPack.episodes.slice(0, 4).map(renderEpisodeCard).join('')}</div>
   `;
 }
 

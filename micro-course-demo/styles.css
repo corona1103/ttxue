@@ -141,3 +141,10 @@ button { border: 0; color: inherit; cursor: pointer; }
 
 /* 剧集卡是内容展示卡，不承担播放入口。 */
 .episode-card { cursor: default; }.episode-card:hover { border-color: rgba(170, 232, 211, .1); transform: none; }.episode-card .episode-play { display: none; }
+
+/* 焦点 Banner 与普通卡片保持同一行高，仅保留两列横向比例。 */
+.episode-grid .hero-card.hero-tile { aspect-ratio: 2.48 / 1; }
+.grade-divider { display: flex; align-items: center; gap: 18px; margin: 42px 0 18px; color: #87a59e; font-size: 12px; white-space: nowrap; }
+.grade-divider::before, .grade-divider::after { flex: 1; height: 1px; background: rgba(170, 237, 218, .16); content: ''; }
+.other-grade-heading { display: flex; align-items: baseline; gap: 10px; margin: 0 0 14px; }.other-grade-heading strong { font-size: 20px; }.other-grade-heading span { color: var(--green); font-size: 13px; }.other-grade-grid { margin-top: 0; padding-bottom: 18px; }
+@media (max-width: 760px) { .episode-grid .hero-card.hero-tile { aspect-ratio: 1.9 / 1; }.grade-divider { margin: 30px 0 15px; font-size: 11px; white-space: normal; text-align: center; }.other-grade-heading strong { font-size: 17px; } }
