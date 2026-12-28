@@ -86,8 +86,26 @@ const initialState = {
   earnings: { total: 12840.5, gross: 3000, estimatedAfterTax: 2800.66, available: 2846.5, frozen: 0, settling: 1234.99, withdrawn: 6780 },
   earningsMode: 'current',
   enterpriseSettlements: [
-    { id: 'ES-2026-10', period: '2026年10月账期', subject: '好未来教育科技有限公司', account: '招商银行 · 尾号 5678', total: 3268.50, status: 'pending_confirm', invoiceFileName: '' },
-    { id: 'ES-2026-09', period: '2026年09月账期', subject: '好未来教育科技有限公司', account: '招商银行 · 尾号 5678', total: 2840.00, status: 'pending_confirm', invoiceFileName: '' }
+    {
+      id: 'PS-2026-11-0001', period: '2026 年 11 月', subject: '北京星河教育科技有限公司', enterpriseCode: '91110108MA01XH8P6Q', account: '6222 **** **** 3819', total: 48620, status: 'pending_confirm', invoiceFileName: '',
+      initiatedAt: '2026-12-03 10:28', initiatedBy: { name: '林晓（OPS-1001）', phone: '010-6888-1201', time: '2026-12-03 10:28' }, confirmedBy: null,
+      contractNumber: '待确认', conversionRate: '待确认', watchRate: '待确认', primaryAccount: '周老师的奇妙课 · AUTH-10018',
+      authors: [
+        { authorId: 'AUTH-10018', author: '周老师的奇妙课', validGmv: 42800, conversionShare: 10700, watchShare: 18300, refund: 380, total: 28620, daily: [{ date: '11-28', orders: 34, gmv: 20400, share: 5100 }, { date: '11-29', orders: 28, gmv: 16800, share: 4200 }, { date: '11-30', orders: 26, gmv: 15600, share: 3900 }] },
+        { authorId: 'AUTH-10035', author: '大象叔叔', validGmv: 31800, conversionShare: 7950, watchShare: 12650, refund: 600, total: 20000, daily: [{ date: '11-28', orders: 23, gmv: 13800, share: 3450 }, { date: '11-29', orders: 21, gmv: 12600, share: 3150 }, { date: '11-30', orders: 18, gmv: 10800, share: 2700 }] }
+      ],
+      invoice: { title: '北京星河教育科技有限公司', taxNo: '91110108MA01XH8P6Q', amount: 48620, code: 'INV-MOCK-202612-001' }
+    },
+    {
+      id: 'PS-2026-10-0008', period: '2026 年 10 月', subject: '北京星河教育科技有限公司', enterpriseCode: '91110108MA01XH8P6Q', account: '6222 **** **** 3819', total: 58460, status: 'pending_confirm', invoiceFileName: '',
+      initiatedAt: '2026-11-03 09:16', initiatedBy: { name: '林晓（OPS-1001）', phone: '010-6888-1201', time: '2026-11-03 09:16' }, confirmedBy: { name: '周老师的奇妙课（AUTH-10018）', phone: '13800001018', time: '2026-11-03 14:42' },
+      contractNumber: 'HT-2026-10-0008', conversionRate: '25%', watchRate: '50%', primaryAccount: '周老师的奇妙课 · AUTH-10018',
+      authors: [
+        { authorId: 'AUTH-10042', author: '账号A', validGmv: 56200, conversionShare: 14050, watchShare: 24990, refund: 580, total: 38460, daily: [{ date: '10-26', orders: 42, gmv: 25200, share: 6300 }, { date: '10-27', orders: 38, gmv: 22800, share: 5700 }, { date: '10-28', orders: 31, gmv: 18600, share: 4650 }] },
+        { authorId: 'AUTH-10043', author: '账号B', validGmv: 31800, conversionShare: 7950, watchShare: 12650, refund: 600, total: 20000, daily: [{ date: '10-26', orders: 23, gmv: 13800, share: 3450 }, { date: '10-27', orders: 21, gmv: 12600, share: 3150 }, { date: '10-28', orders: 18, gmv: 10800, share: 2700 }] }
+      ],
+      invoice: { title: '北京星河教育科技有限公司', taxNo: '91110108MA01XH8P6Q', amount: 58460, code: 'INV-MOCK-202611-008' }
+    }
   ],
   enterpriseSettlementsExpanded: false,
   withdrawal: { id: 'WD202610120018', amount: 0, net: 0, status: 'draft', reason: '', timeline: [] },
@@ -119,6 +137,7 @@ const bankDisplay = () => state.creator.bank ? `${state.creator.bank.bankName} �
 const enterpriseDisplay = () => state.creator.enterprise ? `已关联 · ${state.creator.enterprise.name}` : '未关联';
 const isEnterpriseAccount = () => state.creator.accountType === 'enterprise';
 const enterpriseSettlementById = (id) => state.enterpriseSettlements.find((item) => item.id === id);
+const enterpriseSettlementTotal = (settlement) => (settlement?.authors || []).reduce((sum, author) => sum + Number(author.total || 0), 0);
 const unpaidEnterpriseSettlements = () => state.enterpriseSettlements.filter((item) => item.status !== 'paid');
 const enterpriseSettlementButton = (settlement) => settlement.status === 'pending_confirm' ? '去确认' : settlement.status === 'confirmed_pending_invoice' ? '上传发票' : '审核中';
 const enterpriseSettlementStatusLabel = (settlement) => settlement.status === 'pending_confirm' ? '待确认' : settlement.status === 'confirmed_pending_invoice' ? '待上传发票' : settlement.status === 'invoice_uploaded' ? '平台审核中' : '已付款';
@@ -533,22 +552,40 @@ function confirmEnterpriseSettlement() {
   const settlement = enterpriseSettlementById(state.form.enterpriseBillId);
   if (!settlement || settlement.status !== 'pending_confirm') return;
   state.sheet = 'enterpriseSettlementConfirm';
+  state.form.enterpriseSettlementCode = '';
+  state.form.enterpriseSettlementCodeSent = false;
+  state.form.enterpriseSettlementCodeError = '';
   render();
 }
 
-function confirmEnterpriseSettlementFinal() {
+function sendEnterpriseSettlementCode() {
   const settlement = enterpriseSettlementById(state.form.enterpriseBillId);
   if (!settlement || settlement.status !== 'pending_confirm') return;
+  state.form.enterpriseSettlementCodeSent = true;
+  state.form.enterpriseSettlementCodeError = '';
+  render();
+  setToast('info', '验证码已发送', `验证码已发送至 ${formatPhone(state.creator.phone)}，Demo 验证码为 123456`);
+}
+
+function verifyEnterpriseSettlementCode() {
+  const settlement = enterpriseSettlementById(state.form.enterpriseBillId);
+  if (!settlement || settlement.status !== 'pending_confirm') return;
+  if (String(state.form.enterpriseSettlementCode || '') !== '123456') {
+    state.form.enterpriseSettlementCodeError = '验证码错误，请重新输入。';
+    render();
+    return;
+  }
   settlement.status = 'confirmed_pending_invoice';
+  settlement.confirmedBy = { name: `${state.creator.name}（主账号）`, phone: state.creator.phone, time: new Date().toISOString().slice(0, 16).replace('T', ' ') };
   state.sheet = null;
   state.form = {};
   render();
-  setToast('success', '结算金额已确认', '请上传对应的电子发票 PDF');
+  setToast('success', '结算金额已确认', '请上传对应的电子发票 PDF 或 ORD 文件');
 }
 
 function saveEnterpriseInvoice() {
   const settlement = enterpriseSettlementById(state.form.enterpriseBillId);
-  if (!settlement || state.form.enterpriseInvoiceValidation?.type !== 'success') return setToast('error', '发票上传失败', '请先选择符合要求的 PDF 文件');
+  if (!settlement || state.form.enterpriseInvoiceValidation?.type !== 'success') return setToast('error', '发票上传失败', '请先选择符合要求的 PDF 或 ORD 文件');
   settlement.status = 'invoice_uploaded';
   settlement.invoiceFileName = state.form.enterpriseInvoiceFileName;
   state.sheet = null;
@@ -851,7 +888,7 @@ function renderEnterpriseSettlementItem(settlement) {
   const isInvoicePending = settlement.status === 'confirmed_pending_invoice';
   const action = isPendingConfirm ? `data-action="open-enterprise-settlement"` : isInvoicePending ? `data-action="open-enterprise-invoice"` : '';
   const disabled = settlement.status === 'invoice_uploaded' ? ' disabled' : '';
-  return `<div class="enterprise-settlement-item" data-enterprise-bill="${esc(settlement.id)}"><div class="enterprise-settlement-item-main"><div><strong>${esc(settlement.period)}</strong><span>${esc(settlement.id)} · 总金额 ${rmbFixed(settlement.total)}</span></div><span class="inline-status ${isPendingConfirm ? 'warning' : isInvoicePending ? 'warning' : 'blue'}">${enterpriseSettlementStatusLabel(settlement)}</span></div><div class="enterprise-settlement-item-foot"><span>${settlement.status === 'invoice_uploaded' ? '已确认金额，请等待平台审核结算' : '收款主体：' + esc(settlement.subject)}</span><button class="secondary-btn" ${action}${disabled}>${enterpriseSettlementButton(settlement)}</button></div></div>`;
+  return `<div class="enterprise-settlement-item" data-enterprise-bill="${esc(settlement.id)}"><div class="enterprise-settlement-item-main"><div><strong>${esc(settlement.period)}</strong><span>${esc(settlement.id)} · 总金额 ${rmbFixed(enterpriseSettlementTotal(settlement))}</span></div><span class="inline-status ${isPendingConfirm ? 'warning' : isInvoicePending ? 'warning' : 'blue'}">${enterpriseSettlementStatusLabel(settlement)}</span></div><div class="enterprise-settlement-item-foot"><span>${settlement.status === 'invoice_uploaded' ? '已确认金额，请等待平台审核结算' : '收款主体：' + esc(settlement.subject)}</span><button class="secondary-btn" ${action}${disabled}>${enterpriseSettlementButton(settlement)}</button></div></div>`;
 }
 
 function renderEnterpriseSettlementNotice() {
@@ -1305,24 +1342,30 @@ function renderEnterpriseSettlementSheet() {
   const settlement = enterpriseSettlementById(state.form.enterpriseBillId);
   if (!settlement) return `${sheetHead('电子结算确认单')}<div class="empty-card">结算单不存在或已完成付款。</div>`;
   const status = enterpriseSettlementStatusLabel(settlement);
-  return `${sheetHead('电子结算确认单', settlement.period)}<div class="enterprise-settlement-sheet-status"><span class="inline-status warning">${status}</span><span>${esc(settlement.id)}</span></div><div class="detail-lines enterprise-settlement-detail"><div class="detail-line"><span>收款主体名称</span><span>${esc(settlement.subject)}</span></div><div class="detail-line"><span>收款账号</span><span>${esc(settlement.account)}</span></div><div class="detail-line"><span>账期</span><span>${esc(settlement.period)}</span></div><div class="detail-line"><span>总金额</span><span class="price">${rmbFixed(settlement.total)}</span></div></div><div class="sheet-note enterprise-settlement-note">请核对电子结算确认单中的收款主体、账期和总金额，确认后进入发票上传流程。</div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="confirm-enterprise-settlement" ${settlement.status === 'pending_confirm' ? '' : 'disabled'}>确认结算金额</button></div>`;
+  const total = enterpriseSettlementTotal(settlement);
+  const amountRows = (settlement.authors || []).map((author) => `<tr><td><strong>${esc(author.author)}</strong><span class="table-subtext mono">${esc(author.authorId)}</span></td><td class="mono">${rmbFixed(author.validGmv)}</td><td class="mono">${rmbFixed(author.conversionShare)}</td><td class="mono">${rmbFixed(author.watchShare)}</td><td class="mono text-warning">-${rmbFixed(author.refund)}</td><td class="mono strong">${rmbFixed(author.total)}</td></tr>`).join('');
+  const confirmation = settlement.confirmedBy ? `<div><span>乙方主账号确认</span><strong>${esc(settlement.confirmedBy.name)}</strong><small>${esc(settlement.confirmedBy.time)} · ${esc(settlement.confirmedBy.phone)}</small></div>` : '<div><span>乙方主账号确认</span><strong>待主账号确认</strong><small>请核对结算单后完成短信验证码验证</small></div>';
+  const action = settlement.status === 'pending_confirm' ? '<button class="primary-btn blue" data-action="confirm-enterprise-settlement">确认结算金额</button>' : '<button class="primary-btn blue" data-action="close-sheet">关闭</button>';
+  return `${sheetHead('电子结算确认单', `${settlement.id} · ${settlement.period}`)}<div class="enterprise-settlement-paper"><div class="enterprise-settlement-paper-head"><div><span class="eyebrow">企业结算确认单</span><h3>电子结算单</h3></div><span class="inline-status ${settlement.status === 'pending_confirm' ? 'warning' : 'blue'}">${status}</span></div><div class="enterprise-settlement-paper-meta"><span>结算单号：${esc(settlement.id)}</span><span>账期：${esc(settlement.period)}</span><span>发起时间：${esc(settlement.initiatedAt)}</span></div><div class="enterprise-settlement-paper-section"><h4>乙方收款主体信息</h4><div class="enterprise-settlement-paper-grid"><div><span>收款主体名称</span><strong>${esc(settlement.subject)}</strong></div><div><span>企业代码</span><strong class="mono">${esc(settlement.enterpriseCode || '—')}</strong></div><div><span>收款账号</span><strong class="mono">${esc(settlement.account)}</strong></div><div><span>企业主账号</span><strong>${esc(settlement.primaryAccount || '—')}</strong></div></div></div><div class="enterprise-settlement-paper-section"><div class="enterprise-settlement-paper-section-head"><h4>结算金额清单</h4><span>账期：${esc(settlement.period)}</span></div><div class="enterprise-settlement-table-wrap"><table class="enterprise-settlement-table"><thead><tr><th>作品 / 账号</th><th>有效 GMV</th><th>转化分成</th><th>时长分成</th><th>退款扣减</th><th>账号总结算</th></tr></thead><tbody>${amountRows}</tbody><tfoot><tr><td>多个账号合计</td><td class="mono">${rmbFixed((settlement.authors || []).reduce((sum, item) => sum + Number(item.validGmv || 0), 0))}</td><td class="mono">${rmbFixed((settlement.authors || []).reduce((sum, item) => sum + Number(item.conversionShare || 0), 0))}</td><td class="mono">${rmbFixed((settlement.authors || []).reduce((sum, item) => sum + Number(item.watchShare || 0), 0))}</td><td class="mono text-warning">-${rmbFixed((settlement.authors || []).reduce((sum, item) => sum + Number(item.refund || 0), 0))}</td><td class="mono strong">${rmbFixed(total)}</td></tr></tfoot></table></div></div><div class="enterprise-settlement-paper-section"><h4>合同字段</h4><div class="enterprise-settlement-paper-grid"><div><span>合同编号</span><strong>${esc(settlement.contractNumber || '待确认')}</strong></div><div><span>转化分成比例</span><strong>${esc(settlement.conversionRate || '待确认')}</strong></div><div><span>时长分成比例</span><strong>${esc(settlement.watchRate || '待确认')}</strong></div><div><span>附件</span><strong>${esc(settlement.invoiceFileName || '电子发票待上传')}</strong></div></div></div><div class="enterprise-settlement-paper-section"><h4>双方确认操作记录</h4><div class="enterprise-settlement-confirm-record"><div><span>甲方发起结算</span><strong>${esc(settlement.initiatedBy?.name || '运营平台')}</strong><small>${esc(settlement.initiatedBy?.time || settlement.initiatedAt || '')} · ${esc(settlement.initiatedBy?.phone || '')}</small></div>${confirmation}</div></div></div><div class="sheet-note enterprise-settlement-note">请核对完整电子结算确认单内容，确认收款主体、账期、明细和总金额后继续。</div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button>${action}</div>`;
 }
 function renderEnterpriseSettlementConfirmSheet() {
   const settlement = enterpriseSettlementById(state.form.enterpriseBillId);
   if (!settlement) return `${sheetHead('确认结算金额')}<div class="empty-card">结算单不存在。</div>`;
-  return `${sheetHead('确认结算金额', '请再次核对结算要点')}<div class="detail-lines enterprise-settlement-detail"><div class="detail-line"><span>收款主体名称</span><span>${esc(settlement.subject)}</span></div><div class="detail-line"><span>收款账号</span><span>${esc(settlement.account)}</span></div><div class="detail-line"><span>账期</span><span>${esc(settlement.period)}</span></div><div class="detail-line"><span>总金额</span><span class="price">${rmbFixed(settlement.total)}</span></div></div><div class="enterprise-invoice-warning">请依据合同要求，开具相应发票，并上传电子发票pdf！</div><div class="sheet-actions"><button class="secondary-btn" data-action="back-enterprise-settlement">取消</button><button class="primary-btn blue" data-action="confirm-enterprise-settlement-final">确认</button></div>`;
+  const validation = state.form.enterpriseSettlementCodeError ? `<div class="upload-validation error">${esc(state.form.enterpriseSettlementCodeError)}</div>` : '';
+  return `${sheetHead('确认结算金额', '通过短信验证码验证手机号')}<div class="detail-lines enterprise-settlement-detail"><div class="detail-line"><span>收款主体名称</span><span>${esc(settlement.subject)}</span></div><div class="detail-line"><span>收款账号</span><span>${esc(settlement.account)}</span></div><div class="detail-line"><span>账期</span><span>${esc(settlement.period)}</span></div><div class="detail-line"><span>总金额</span><span class="price">${rmbFixed(enterpriseSettlementTotal(settlement))}</span></div></div><div class="enterprise-invoice-warning">请依据合同要求，开具相应发票，并上传电子发票 PDF 或 ORD！</div><div class="field"><label class="field-label">短信验证码</label><div class="code-row"><input class="field-control" inputmode="numeric" maxlength="6" placeholder="请输入短信验证码" value="${esc(state.form.enterpriseSettlementCode || '')}" data-sheet-field="enterpriseSettlementCode" /><button class="code-button" data-action="enterprise-settlement-code">${state.form.enterpriseSettlementCodeSent ? '重新获取' : '获取验证码'}</button></div><div class="field-tip">验证码将发送至 ${esc(formatPhone(state.creator.phone))}，Demo 验证码为 123456</div>${validation}</div><div class="sheet-actions"><button class="secondary-btn" data-action="back-enterprise-settlement">返回结算单</button><button class="primary-btn blue" data-action="verify-enterprise-settlement-code" ${String(state.form.enterpriseSettlementCode || '').length === 6 ? '' : 'disabled'}>确认结算金额</button></div>`;
 }
 function renderEnterpriseInvoiceSheet() {
   const settlement = enterpriseSettlementById(state.form.enterpriseBillId);
   const validation = state.form.enterpriseInvoiceValidation;
   const validationHtml = validation ? `<div class="upload-validation ${validation.type}">${esc(validation.message)}</div>` : '';
-  return `${sheetHead('上传电子发票', settlement ? settlement.period : '')}<div class="sheet-note">请上传与本结算单对应的电子发票 PDF 文件，单个文件不超过 20MB。</div><div class="detail-lines enterprise-settlement-detail"><div class="detail-line"><span>收款主体名称</span><span>${esc(settlement?.subject || '')}</span></div><div class="detail-line"><span>总金额</span><span class="price">${rmbFixed(settlement?.total || 0)}</span></div></div><div class="field"><label class="field-label">电子发票 PDF</label><input class="field-control file-control" type="file" accept="application/pdf,.pdf" data-file-field="enterpriseInvoiceFile" /><small class="file-name">${esc(state.form.enterpriseInvoiceFileName || '未选择文件')}</small>${validationHtml}</div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-enterprise-invoice" ${validation?.type === 'success' ? '' : 'disabled'}>上传发票</button></div>`;
+  return `${sheetHead('上传电子发票', settlement ? settlement.period : '')}<div class="sheet-note">请上传与本结算单对应的电子发票 PDF 或 ORD 文件，单个文件不超过 20MB。</div><div class="detail-lines enterprise-settlement-detail"><div class="detail-line"><span>收款主体名称</span><span>${esc(settlement?.subject || '')}</span></div><div class="detail-line"><span>总金额</span><span class="price">${rmbFixed(enterpriseSettlementTotal(settlement))}</span></div></div><div class="field"><label class="field-label">电子发票 PDF / ORD</label><input class="field-control file-control" type="file" accept=".pdf,.ord,application/pdf" data-file-field="enterpriseInvoiceFile" /><small class="file-name">${esc(state.form.enterpriseInvoiceFileName || '未选择文件')}</small>${validationHtml}</div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="save-enterprise-invoice" ${validation?.type === 'success' ? '' : 'disabled'}>上传发票</button></div>`;
 }
 
 function assignEnterpriseInvoice(file) {
   const name = String(file?.name || '');
-  const validType = String(file?.type || '').toLowerCase() === 'application/pdf' || name.toLowerCase().endsWith('.pdf');
-  const validation = !validType ? { type: 'error', message: '仅支持上传 PDF 格式的电子发票。' } : file.size > 20 * 1024 * 1024 ? { type: 'error', message: '电子发票文件不能超过 20MB。' } : { type: 'success', message: 'PDF 文件校验通过。' };
+  const lowerName = name.toLowerCase();
+  const validType = lowerName.endsWith('.pdf') || lowerName.endsWith('.ord');
+  const validation = !validType ? { type: 'error', message: '仅支持上传 PDF 或 ORD 格式的电子发票。' } : file.size > 20 * 1024 * 1024 ? { type: 'error', message: '电子发票文件不能超过 20MB。' } : { type: 'success', message: `${lowerName.endsWith('.ord') ? 'ORD' : 'PDF'} 文件校验通过。` };
   state.form.enterpriseInvoiceFileName = name;
   state.form.enterpriseInvoiceValidation = validation;
   render();
@@ -1492,7 +1535,7 @@ function setDemoEnterprise() {
   state.creator.contractStatus = 'signed';
   state.earningsMode = 'enterpriseTotal';
   state.enterpriseSettlementsExpanded = false;
-  state.enterpriseSettlements.forEach((item) => { item.status = 'pending_confirm'; item.invoiceFileName = ''; });
+  state.enterpriseSettlements.forEach((item) => { item.status = 'pending_confirm'; item.invoiceFileName = ''; item.confirmedBy = null; });
   state.activeView = 'settings';
   state.sheet = null;
   state.form = {};
@@ -1612,7 +1655,8 @@ function handleAction(action, target) {
     case 'open-enterprise-settlement': if (isEnterpriseAccount()) openSheet('enterpriseSettlement', { enterpriseBillId: target.closest('[data-enterprise-bill]')?.dataset.enterpriseBill || target.dataset.enterpriseBill }); break;
     case 'confirm-enterprise-settlement': confirmEnterpriseSettlement(); break;
     case 'back-enterprise-settlement': state.sheet = 'enterpriseSettlement'; render(); break;
-    case 'confirm-enterprise-settlement-final': confirmEnterpriseSettlementFinal(); break;
+    case 'enterprise-settlement-code': sendEnterpriseSettlementCode(); break;
+    case 'verify-enterprise-settlement-code': verifyEnterpriseSettlementCode(); break;
     case 'open-enterprise-invoice': if (isEnterpriseAccount()) openSheet('enterpriseInvoice', { enterpriseBillId: target.closest('[data-enterprise-bill]')?.dataset.enterpriseBill || target.dataset.enterpriseBill }); break;
     case 'save-enterprise-invoice': saveEnterpriseInvoice(); break;
     case 'open-withdraw-form': if (!state.creator.verified || state.creator.isMinor) return openSheet('identity'); if (!state.creator.enterprise && !state.creator.bank) return openSheet('bank'); openSheet('withdrawal'); break;
@@ -1670,6 +1714,10 @@ document.addEventListener('input', (event) => {
       if (amountPreview) amountPreview.textContent = money(amount);
       if (netPreview) netPreview.textContent = money(amount);
       if (submit) submit.disabled = Boolean(error || !state.form.amount);
+    }
+    if (state.sheet === 'enterpriseSettlementConfirm' && field === 'enterpriseSettlementCode') {
+      const submit = document.querySelector('[data-action="verify-enterprise-settlement-code"]');
+      if (submit) submit.disabled = String(value || '').length !== 6;
     }
     if (state.sheet === 'identity' && field === 'identityConsent') render();
   }

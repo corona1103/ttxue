@@ -89,3 +89,18 @@ button { cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .auth-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px;padding:4px;border-radius:10px;background:#f2f3f6}
 .auth-mode-tabs button{height:34px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:12px}
 .auth-mode-tabs button.active{color:var(--ink);background:#fff;box-shadow:0 1px 4px rgba(22,24,35,.08);font-weight:700}
+
+/* 企业结算单：按电子 PDF 纸张样式展示完整结算内容 */
+.enterprise-settlement-paper{margin:0 -2px;padding:16px 13px;border:1px solid #e2e5ec;border-radius:6px;background:#fff;box-shadow:0 4px 14px rgba(34,44,72,.08);color:#252735}
+.enterprise-settlement-paper-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:2px solid #252735;padding-bottom:12px}
+.enterprise-settlement-paper-head h3{margin:4px 0 0;font-size:20px;letter-spacing:1px}
+.enterprise-settlement-paper-head .eyebrow{color:#7b8190;font-size:10px}
+.enterprise-settlement-paper-meta{display:flex;flex-wrap:wrap;gap:5px 14px;padding:10px 0;border-bottom:1px solid #e5e7ec;color:#6f7480;font-size:10px;line-height:1.5}
+.enterprise-settlement-paper-section{margin-top:15px}
+.enterprise-settlement-paper-section h4{margin:0 0 9px;font-size:12px}
+.enterprise-settlement-paper-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.enterprise-settlement-paper-section-head>span{color:#8b909b;font-size:10px}
+.enterprise-settlement-paper-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:11px;border:1px solid #e5e7ec;background:#fafbfc}
+.enterprise-settlement-paper-grid>div{min-width:0}.enterprise-settlement-paper-grid span{display:block;color:#858a96;font-size:10px}.enterprise-settlement-paper-grid strong{display:block;margin-top:3px;overflow-wrap:anywhere;font-size:11px}
+.enterprise-settlement-table-wrap{overflow:auto;border:1px solid #e1e4ea}.enterprise-settlement-table{width:100%;min-width:580px;border-collapse:collapse;font-size:10px}.enterprise-settlement-table th,.enterprise-settlement-table td{padding:8px 6px;border-bottom:1px solid #e7e9ee;text-align:right;white-space:nowrap}.enterprise-settlement-table th:first-child,.enterprise-settlement-table td:first-child{text-align:left}.enterprise-settlement-table th{background:#f4f6f9;color:#697080;font-weight:650}.enterprise-settlement-table tbody tr:last-child td{border-bottom:1px solid #dfe2e8}.enterprise-settlement-table tfoot td{background:#fafbfc;font-weight:650}.enterprise-settlement-table strong{display:block}.enterprise-settlement-table .table-subtext{display:block;margin-top:2px;color:#8a8f9c;font-size:9px}.enterprise-settlement-table .text-warning{color:#bd7740}
+.enterprise-settlement-confirm-record{display:grid;gap:9px}.enterprise-settlement-confirm-record>div{padding:10px;border:1px solid #e5e7ec;border-radius:6px;background:#fafbfc}.enterprise-settlement-confirm-record span,.enterprise-settlement-confirm-record small{display:block;color:#858a96;font-size:10px}.enterprise-settlement-confirm-record strong{display:block;margin:4px 0;font-size:11px}.enterprise-settlement-confirm-record small{line-height:1.4}
+@media (max-width:390px){.enterprise-settlement-paper{padding:13px 10px}.enterprise-settlement-paper-grid{grid-template-columns:1fr}.enterprise-settlement-paper-head h3{font-size:18px}}
