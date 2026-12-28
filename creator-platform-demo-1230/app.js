@@ -892,7 +892,7 @@ function renderEnterpriseSettlementItem(settlement) {
 }
 
 function renderEnterpriseSettlementNotice() {
-  if (!isEnterpriseAccount() || state.earningsMode !== 'enterpriseTotal') return '';
+  if (!isEnterpriseAccount() || state.earningsMode !== 'enterpriseTotal' || !state.creator.verified || state.creator.isMinor || state.creator.idStatus !== 'pass') return '';
   const settlements = unpaidEnterpriseSettlements();
   if (!settlements.length) return '';
   const multiple = settlements.length > 1;
