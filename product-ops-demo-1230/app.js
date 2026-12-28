@@ -4,14 +4,45 @@ const collections = [
   { id: "COL-202610-024", title: "绘本里的中国故事", author: "朵朵讲故事", authorId: "AUTH-10024", source: "UGC", paid: false, episodes: 24, plays: 205670, completion: 81, revenue: 12540, status: "on", updated: "2026-10-27 14:08", cover: "绘", coverClass: "cover-3", summary: "从经典绘本认识中国节气、风物和人物。", episodesData: ["夸父追日", "年兽的传说", "神农尝百草", "愚公移山"] },
   { id: "COL-202610-031", title: "AI 时代的创意写作", author: "墨水工作室", authorId: "AUTH-10031", source: "PGC", paid: true, episodes: 9, plays: 73880, completion: 59, revenue: 21320, status: "on", updated: "2026-10-26 11:36", cover: "写", coverClass: "cover-4", summary: "把灵感变成故事，掌握 AI 辅助创作的方法。", episodesData: ["灵感从哪里来", "人物弧光练习", "AI 不是代笔", "完成你的第一篇小说"] },
   { id: "COL-202610-035", title: "小小建筑师", author: "大象叔叔", authorId: "AUTH-10035", source: "UGC", paid: false, episodes: 15, plays: 112090, completion: 74, revenue: 8420, status: "on", updated: "2026-10-25 18:12", cover: "筑", coverClass: "cover-5", summary: "观察身边的建筑，动手搭建自己的城市。", episodesData: ["房子为什么站得住", "桥梁的秘密", "我的未来城市", "城市里的光"] },
-  { id: "COL-202610-041", title: "小小音乐家：节奏启蒙", author: "橙子老师", authorId: "AUTH-10041", source: "PGC", paid: true, episodes: 16, plays: 88760, completion: 63, revenue: 16280, status: "off", updated: "2026-10-22 10:21", cover: "乐", coverClass: "cover-3", summary: "从拍手和身体律动开始，认识节奏与旋律。", episodesData: ["身体是乐器", "认识四分音符", "一起做节拍器", "给故事配音乐"] }
+  { id: "COL-202610-041", title: "小小音乐家：节奏启蒙", author: "橙子老师", authorId: "AUTH-10041", source: "PGC", paid: true, episodes: 16, plays: 88760, completion: 74, revenue: 16280, status: "on", updated: "2026-10-22 10:21", cover: "乐", coverClass: "cover-3", summary: "从拍手和身体律动开始，认识节奏与旋律。", episodesData: ["身体是乐器", "认识四分音符", "一起做节拍器", "给故事配音乐"] },
+  { id: "COL-202610-042", title: "自然观察站：四季植物", author: "小鹿科学社", authorId: "AUTH-10042", source: "PGC", paid: false, episodes: 10, plays: 67240, completion: 78, revenue: 9680, status: "on", updated: "2026-10-29 11:12", cover: "植", coverClass: "cover-2", summary: "认识四季植物，建立孩子的自然观察习惯。", episodesData: ["一粒种子的旅行", "叶子为什么会变色", "寻找城市里的果实", "做一份自然观察日记"] },
+  { id: "COL-202610-043", title: "英语小剧场：日常表达", author: "麦麦英语屋", authorId: "AUTH-10043", source: "UGC", paid: true, episodes: 14, plays: 58320, completion: 71, revenue: 12400, status: "on", updated: "2026-10-29 09:36", cover: "英", coverClass: "cover-4", summary: "用连续小剧场练习高频生活表达。", episodesData: ["Hello, new friend", "At the breakfast table", "Let's go outside", "My little weekend"] }
+];
+
+const MICRO_GRADES = ["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"];
+
+const microCategoryRows = [
+  { id: "MICRO-CAT-001", name: "热门", type: "系统分类", enabled: true, order: 1 },
+  { id: "MICRO-CAT-002", name: "语文阅读", type: "运营分类", enabled: true, order: 2 },
+  { id: "MICRO-CAT-003", name: "数理逻辑", type: "运营分类", enabled: true, order: 3 },
+  { id: "MICRO-CAT-004", name: "英语表达", type: "运营分类", enabled: true, order: 4 },
+  { id: "MICRO-CAT-005", name: "科学探究", type: "运营分类", enabled: true, order: 5 },
+  { id: "MICRO-CAT-006", name: "人文历史", type: "运营分类", enabled: true, order: 6 },
+  { id: "MICRO-CAT-007", name: "AI科技", type: "运营分类", enabled: true, order: 7 },
+  { id: "MICRO-CAT-008", name: "成长素养", type: "运营分类", enabled: true, order: 8 },
+  { id: "MICRO-CAT-009", name: "艺术美育", type: "运营分类", enabled: true, order: 9 },
+  { id: "MICRO-CAT-010", name: "科学启蒙", type: "运营分类", enabled: true, order: 10 },
+  { id: "MICRO-CAT-011", name: "成长心理", type: "运营分类", enabled: true, order: 11 },
+  { id: "MICRO-CAT-012", name: "人文故事", type: "运营分类", enabled: true, order: 12 },
+  { id: "MICRO-CAT-013", name: "创意表达", type: "运营分类", enabled: true, order: 13 }
+];
+
+const microAutomationRules = [
+  { id: "MICRO-RULE-001", name: "高完播率内容自动补位", enabled: true, conditions: { status: "在架", paidType: "不限", category: "全部分类", minCompletion: 70 }, limit: 6, sortBy: "近7日播放量", sortDirection: "desc", updatedAt: "2026-10-28 10:20", lastRunAt: "2026-10-28 10:30" },
+  { id: "MICRO-RULE-002", name: "免费内容低位补充", enabled: false, conditions: { status: "在架", paidType: "免费", category: "成长素养", minCompletion: 50 }, limit: 3, sortBy: "完播率", sortDirection: "desc", updatedAt: "2026-10-26 16:40", lastRunAt: "尚未执行" }
+];
+
+const microImportPreviewRows = [
+  { collectionId: "COL-202610-042", subject: "科学", category: "科学探究", grade: "三年级、四年级", order: 5, positionType: "card", badge: "上新" },
+  { collectionId: "COL-202610-043", subject: "英语", category: "英语表达", grade: "四年级、五年级", order: 6, positionType: "card", badge: "精选" }
 ];
 
 const microCourseItems = [
-  { collectionId: "COL-202610-018", subject: "科学", category: "科学启蒙", order: 1, effective: "2026-10-01", exposure: 248600, clicks: 17240, status: "on" },
-  { collectionId: "COL-202610-021", subject: "心理", category: "成长心理", order: 2, effective: "2026-10-06", exposure: 201450, clicks: 12870, status: "on" },
-  { collectionId: "COL-202610-024", subject: "语文", category: "人文故事", order: 3, effective: "2026-10-13", exposure: 185390, clicks: 11940, status: "on" },
-  { collectionId: "COL-202610-031", subject: "艺术", category: "创意表达", order: 4, effective: "2026-10-20", exposure: 130220, clicks: 7480, status: "on" }
+  { collectionId: "COL-202610-018", subject: "科学", category: "科学启蒙", order: 1, gradePlacements: { "三年级": 1, "四年级": 4 }, effective: "2026-10-01", exposure: 248600, clicks: 17240, status: "on" },
+  { collectionId: "COL-202610-021", subject: "心理", category: "成长心理", order: 2, gradePlacements: { "三年级": 3, "四年级": 1, "五年级": 2 }, effective: "2026-10-06", exposure: 201450, clicks: 12870, status: "on" },
+  { collectionId: "COL-202610-024", subject: "语文", category: "人文故事", order: 3, gradePlacements: { "二年级": 2, "三年级": 5 }, effective: "2026-10-13", exposure: 185390, clicks: 11940, status: "on" },
+  { collectionId: "COL-202610-031", subject: "艺术", category: "创意表达", order: 4, gradePlacements: { "四年级": 3, "五年级": 1, "六年级": 2 }, effective: "2026-10-20", exposure: 130220, clicks: 7480, status: "on" },
+  { collectionId: "COL-202610-041", subject: "艺术", category: "艺术美育", order: 5, gradePlacements: {}, effective: "2026-10-28", exposure: 0, clicks: 0, status: "off" }
 ];
 
 const incomeRows = [
@@ -38,12 +69,12 @@ incomeRows.forEach((row, index) => {
 const currentOperator = { employeeId: "OPS-1001", name: "林晓" };
 
 const creatorAccounts = [
-  { author: "周老师的奇妙课", authorId: "AUTH-10018", phone: "13800001018", verified: "done", contract: "done", bank: "done", enterprise: "天天学教研工作室", risk: "normal", riskText: "正常", riskDetail: "未发现异常" },
-  { author: "林间心理屋", authorId: "AUTH-10021", phone: "13800001021", verified: "done", contract: "done", bank: "done", enterprise: "林间心理屋工作室", risk: "watch", riskText: "需关注", riskDetail: "疑似恶意洗稿 · 相似度命中 2 次" },
-  { author: "朵朵讲故事", authorId: "AUTH-10024", phone: "13800001024", verified: "done", contract: "pending", bank: "pending", enterprise: "个人主体", risk: "normal", riskText: "正常", riskDetail: "未发现异常" },
-  { author: "墨水工作室", authorId: "AUTH-10031", phone: "13800001031", verified: "done", contract: "done", bank: "done", enterprise: "墨水内容工作室", risk: "review", riskText: "需复核", riskDetail: "疑似刷单作弊 · 订单行为异常" },
-  { author: "大象叔叔", authorId: "AUTH-10035", phone: "13800001035", verified: "done", contract: "done", bank: "done", enterprise: "北京星河教育科技有限公司", risk: "normal", riskText: "正常", riskDetail: "未发现异常" },
-  { author: "橙子老师", authorId: "AUTH-10041", phone: "13800001041", verified: "pending", contract: "pending", bank: "pending", enterprise: "个人主体", risk: "profile", riskText: "需补资料", riskDetail: "实名认证资料未齐全" }
+  { author: "周老师的奇妙课", realName: "周敏", authorId: "AUTH-10018", phone: "13800001018", verified: "done", contract: "done", bank: "done", enterprise: "天天学教研工作室", risk: "normal", riskText: "正常", riskDetail: "未发现异常" },
+  { author: "林间心理屋", realName: "林晓雯", authorId: "AUTH-10021", phone: "13800001021", verified: "done", contract: "done", bank: "done", enterprise: "林间心理屋工作室", risk: "watch", riskText: "需关注", riskDetail: "疑似恶意洗稿 · 相似度命中 2 次" },
+  { author: "朵朵讲故事", realName: "陈朵", authorId: "AUTH-10024", phone: "13800001024", verified: "done", contract: "pending", bank: "pending", enterprise: "个人主体", risk: "normal", riskText: "正常", riskDetail: "未发现异常" },
+  { author: "墨水工作室", realName: "许墨", authorId: "AUTH-10031", phone: "13800001031", verified: "done", contract: "done", bank: "done", enterprise: "墨水内容工作室", risk: "review", riskText: "需复核", riskDetail: "疑似刷单作弊 · 订单行为异常" },
+  { author: "大象叔叔", realName: "王浩", authorId: "AUTH-10035", phone: "13800001035", verified: "done", contract: "done", bank: "done", enterprise: "北京星河教育科技有限公司", risk: "normal", riskText: "正常", riskDetail: "未发现异常" },
+  { author: "橙子老师", realName: "赵橙", authorId: "AUTH-10041", phone: "13800001041", verified: "pending", contract: "pending", bank: "pending", enterprise: "个人主体", risk: "profile", riskText: "需补资料", riskDetail: "实名认证资料未齐全" }
 ];
 
 const bdOwners = [
@@ -106,14 +137,15 @@ const publicSettlementRows = [
     statusText: "已确认 · 待打款",
     initiatedAt: "2026-11-03 09:16",
     beneficiary: { companyName: "北京星河教育科技有限公司", enterpriseCode: "91110108MA01XH8P6Q" },
-    contractNumber: "待确认",
-    conversionRate: "待确认",
-    watchRate: "待确认",
+    contractNumber: "HT-2026-10-0008",
+    conversionRate: "25%",
+    watchRate: "50%",
     initiatedBy: { name: "林晓（OPS-1001）", phone: "010-6888-1201", time: "2026-11-03 09:16" },
     confirmedBy: { name: "周老师的奇妙课（AUTH-10018）", phone: "13800001018", time: "2026-11-03 14:42" },
-    invoice: { title: "北京星河教育科技有限公司", taxNo: "91110108MA01XH8P6Q", amount: 38460, code: "INV-MOCK-202611-008" },
+    invoice: { title: "北京星河教育科技有限公司", taxNo: "91110108MA01XH8P6Q", amount: 58460, code: "INV-MOCK-202611-008" },
     authors: [
-      { authorId: "AUTH-10018", author: "周老师的奇妙课", validGmv: 56200, conversionShare: 14050, watchShare: 24990, refund: 580, total: 38460, daily: [{ date: "10-26", orders: 42, gmv: 25200, share: 6300 }, { date: "10-27", orders: 38, gmv: 22800, share: 5700 }, { date: "10-28", orders: 31, gmv: 18600, share: 4650 }] }
+      { authorId: "AUTH-10042", author: "账号A", validGmv: 56200, conversionShare: 14050, watchShare: 24990, refund: 580, total: 38460, daily: [{ date: "10-26", orders: 42, gmv: 25200, share: 6300 }, { date: "10-27", orders: 38, gmv: 22800, share: 5700 }, { date: "10-28", orders: 31, gmv: 18600, share: 4650 }] },
+      { authorId: "AUTH-10043", author: "账号B", validGmv: 31800, conversionShare: 7950, watchShare: 12650, refund: 600, total: 20000, daily: [{ date: "10-26", orders: 23, gmv: 13800, share: 3450 }, { date: "10-27", orders: 21, gmv: 12600, share: 3150 }, { date: "10-28", orders: 18, gmv: 10800, share: 2700 }] }
     ]
   },
   {
@@ -277,6 +309,10 @@ const $ = (selector) => document.querySelector(selector);
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
 const formatNumber = (value) => Number(value || 0).toLocaleString("zh-CN");
 const formatMoney = (value) => `¥${Number(value || 0).toLocaleString("zh-CN", { minimumFractionDigits: 0 })}`;
+const gradePlacementSummary = (item) => {
+  const placements = Object.entries(item.gradePlacements || {}).sort((a, b) => a[1] - b[1]);
+  return placements.length ? placements.map(([grade, order]) => `${grade} · 第${order}位`).join("、") : "未配置年级";
+};
 const percent = (value) => `${Number(value || 0).toFixed(value % 1 ? 1 : 0)}%`;
 const collectionById = (id) => collections.find((item) => item.id === id);
 const episodeDurations = ["08:42", "06:15", "09:18", "07:36", "05:54"];
@@ -309,12 +345,14 @@ function init() {
   state.route = routeMeta[initial.route] ? initial.route : "collections";
   state.selectedAuthorId = initial.param || null;
   state.filters = defaultFilters(state.route);
+  state.microSelectedIds = [];
   if (!location.hash) history.replaceState(null, "", "#/collections");
   window.addEventListener("hashchange", () => {
     const next = parseHashRoute();
     state.route = routeMeta[next.route] ? next.route : "collections";
     state.selectedAuthorId = next.param || null;
     state.filters = defaultFilters(state.route);
+    state.microSelectedIds = [];
     state.bdEditingAuthorId = null;
     closeAllOverlays();
     render();
@@ -337,7 +375,7 @@ function parseHashRoute() {
 
 function defaultFilters(route) {
   if (route === "collections") return { collectionStatus: "on", collectionPeriod: "30" };
-  if (route === "micro-course") return {};
+  if (route === "micro-course") return { microView: "resources", microKeyword: "", microAuthor: "", microCategory: "", microGrade: "", microStatus: "on", microSlotType: "" };
   if (route === "aigc-analysis") return { aigcView: "pipeline", aigcPeriod: "30", aigcKeyword: "", aigcResult: "", aigcLines: aigcLineOptions.map((line) => line.id) };
   if (route === "aigc-videos") return { aigcVideoKeyword: "", aigcVideoResult: "" };
   if (route === "creator-income") return { incomeView: "authors", incomeMonth: "2026-10", incomeContract: "", incomeBank: "", incomeCreatorType: "", incomeBdOwner: "", incomeTrendRange: "30", incomeDashboardExpanded: false };
@@ -403,6 +441,11 @@ function publicAccountsForSupplier(supplier) {
 function primaryAccountForSupplier(supplier) {
   if (!supplier?.primaryAuthorId) return null;
   return publicAccountsForSupplier(supplier).find((account) => account.authorId === supplier.primaryAuthorId) || null;
+}
+
+function publicPrimaryAccountLabel(account) {
+  if (!account) return "未设置主账号";
+  return `${account.phone} · ${account.realName || account.author} · ${account.authorId}`;
 }
 
 function publicSettlementsForSupplier(supplierId) {
@@ -608,20 +651,59 @@ function renderAigcVideos() {
   return `${pageHead("AIGC量产管理", "视频管理", "查看量产视频的归属项目、责任人和审核结果，支持进入作品详情。", `<a class="btn" href="#/aigc-analysis">去数据分析</a>`)}<div class="metric-grid"><div class="metric-card"><div class="metric-label">视频总数</div><div class="metric-value">${aigcVideoRows.length}</div><div class="metric-trend">当前 Mock 数据</div><div class="metric-icon">▤</div></div><div class="metric-card"><div class="metric-label">已通过</div><div class="metric-value">${aigcVideoRows.filter((row) => row.reviewResult === "通过").length}</div><div class="metric-trend">可进入后续生产</div><div class="metric-icon">✓</div></div><div class="metric-card"><div class="metric-label">待审核</div><div class="metric-value">${aigcVideoRows.filter((row) => row.reviewResult === "待审核").length}</div><div class="metric-trend">需要审核队列处理</div><div class="metric-icon">◷</div></div><div class="metric-card"><div class="metric-label">已驳回</div><div class="metric-value">${aigcVideoRows.filter((row) => row.reviewResult === "驳回").length}</div><div class="metric-trend metric-alert-red">重点关注驳回理由</div><div class="metric-icon">!</div></div></div><div class="card filter-card"><div class="filter-row"><span class="filter-label">视频筛选</span><div class="field-wrap"><span class="search-icon">⌕</span><input class="field search" data-filter="aigcVideoKeyword" value="${escapeHtml(state.filters.aigcVideoKeyword || "")}" placeholder="搜索视频 / 项目 / 责任人" /></div><select class="field select-field" data-filter="aigcVideoResult"><option value="">全部审核结果</option><option value="通过" ${result === "通过" ? "selected" : ""}>通过</option><option value="驳回" ${result === "驳回" ? "selected" : ""}>驳回</option><option value="待审核" ${result === "待审核" ? "selected" : ""}>待审核</option></select><span class="filter-spacer"></span><button class="btn btn-small" data-action="clear-filters">清空筛选</button></div></div><div class="card table-card"><div class="table-head"><div><span class="table-title">AIGC 视频列表</span><span class="table-caption">共 ${rows.length} 条</span></div></div><div class="table-wrap"><table class="aigc-table"><thead><tr><th>作品</th><th>项目</th><th>责任人</th><th>博主</th><th>审核结果</th><th>驳回理由</th><th>提交日期</th><th class="action-col">操作</th></tr></thead><tbody>${aigcWorkListRows(rows) || `<tr><td colspan="8">${emptyState("暂无视频", "换一个关键词或清空筛选试试")}</td></tr>`}</tbody></table></div></div>`;
 }
 
+function microCategoryOptions(selected = "", includeAll = false) {
+  const rows = microCategoryRows.filter((row) => row.enabled || row.name === selected).sort((a, b) => a.order - b.order);
+  return `${includeAll ? '<option value="">全部分类</option>' : ''}${rows.map((row) => `<option value="${escapeHtml(row.name)}" ${row.name === selected ? "selected" : ""}>${escapeHtml(row.name)}</option>`).join("")}`;
+}
+
+function normalizeMicroOrders() {
+  microCourseItems.filter((item) => item.status === "on").sort((a, b) => a.order - b.order).forEach((item, index) => { item.order = index + 1; });
+}
+
+function microItemPosition(item) { return item.positionType || (item.order === 1 ? "hero" : "card"); }
+function microItemBadge(item) { return item.badge || (item.category === "科学启蒙" ? "VIP" : item.status === "on" ? "精选" : "待上架"); }
+
 function renderMicroCourse() {
+  const view = state.filters.microView || "resources";
+  const active = microCourseItems.filter((item) => item.status === "on");
+  const exposure = active.reduce((sum, item) => sum + item.exposure, 0);
+  const clicks = active.reduce((sum, item) => sum + item.clicks, 0);
+  const clickRate = exposure ? (clicks / exposure * 100).toFixed(1) : "0.0";
+  const tabs = `<div class="micro-config-tabs"><button class="micro-config-tab ${view === "resources" ? "is-active" : ""}" data-action="set-micro-view" data-view="resources">资源位管理<span>${active.length}</span></button><button class="micro-config-tab ${view === "categories" ? "is-active" : ""}" data-action="set-micro-view" data-view="categories">分类配置<span>${microCategoryRows.filter((row) => row.enabled).length}</span></button><button class="micro-config-tab ${view === "automation" ? "is-active" : ""}" data-action="set-micro-view" data-view="automation">自动化规则<span>${microAutomationRules.filter((row) => row.enabled).length}</span></button></div>`;
+  const body = view === "categories" ? renderMicroCategories() : view === "automation" ? renderMicroAutomation() : renderMicroResources();
+  const headAction = view === "resources" ? `<button class="btn" data-action="open-add-micro">＋ 单条新增</button><button class="btn btn-primary" data-action="open-micro-import">↑ 导入 Excel 批量上架</button>` : `<button class="btn btn-primary" data-action="${view === "categories" ? "open-micro-category" : "open-micro-automation"}">${view === "categories" ? "＋ 新建分类" : "＋ 新建规则"}</button>`;
+  return `${pageHead("产品运营", "微课 Tab 运营", "从后台配置资源位、动态分类和自动化规则；本 Demo 仅展示运营后台，不包含 C 端预览。", headAction)}<div class="metric-grid">${metricCard("在架合集", active.length, "同一剧集可配置多个年级", "◈")}${metricCard("累计曝光", formatNumber(exposure), "较上周 +12.4%", "◎")}${metricCard("累计点击", formatNumber(clicks), "较上周 +8.6%", "↗")}${metricCard("平均点击率", `${clickRate}<small>%</small>`, "目标 12%", "%")}</div>${tabs}${body}`;
+}
+
+function renderMicroResources() {
+  const keyword = (state.filters.microKeyword || "").toLowerCase();
+  const author = (state.filters.microAuthor || "").toLowerCase();
+  const grade = state.filters.microGrade || "";
+  const status = state.filters.microStatus || "on";
+  const slotType = state.filters.microSlotType || "";
   const filtered = microCourseItems.filter((item) => {
     const collection = collectionById(item.collectionId);
-    const keyword = (state.filters.microKeyword || "").toLowerCase();
-    const author = (state.filters.microAuthor || "").toLowerCase();
-    return item.status === "on" && (!keyword || [item.collectionId, collection?.title || ""].some((v) => v.toLowerCase().includes(keyword))) && (!author || (collection?.author || "").toLowerCase().includes(author)) && (!state.filters.microCategory || item.category === state.filters.microCategory);
+    return (!keyword || [item.collectionId, collection?.title || ""].some((v) => v.toLowerCase().includes(keyword))) && (!author || (collection?.author || "").toLowerCase().includes(author)) && (!state.filters.microCategory || item.category === state.filters.microCategory) && (!grade || Number(item.gradePlacements?.[grade]) > 0) && (!status || item.status === status) && (!slotType || microItemPosition(item) === slotType);
   }).sort((a, b) => a.order - b.order);
   const active = microCourseItems.filter((item) => item.status === "on");
   const exposure = active.reduce((sum, item) => sum + item.exposure, 0);
   const clicks = active.reduce((sum, item) => sum + item.clicks, 0);
   const clickRate = exposure ? (clicks / exposure * 100).toFixed(1) : "0.0";
-  const filter = `<div class="card filter-card"><div class="filter-row"><span class="filter-label">资源位筛选</span><div class="field-wrap"><span class="search-icon">⌕</span><input class="field search" data-filter="microKeyword" value="${escapeHtml(state.filters.microKeyword || "")}" placeholder="搜索合集 ID / 标题" /></div><input class="field" data-filter="microAuthor" value="${escapeHtml(state.filters.microAuthor || "")}" placeholder="归属作者" style="width:130px" /><select class="field select-field" data-filter="microCategory"><option value="">全部分类</option>${["科学启蒙", "成长心理", "人文故事", "创意表达", "待配置"].map((x) => `<option ${state.filters.microCategory === x ? "selected" : ""}>${x}</option>`).join("")}</select><span class="filter-spacer"></span><button class="btn btn-small" data-action="clear-filters">清空筛选</button></div></div>`;
-  const rows = filtered.map((item) => { const collection = collectionById(item.collectionId); return `<tr><td><div class="sort-cell"><span class="sort-no">${item.order}</span><div class="sort-buttons"><button title="上移" data-action="micro-move" data-id="${item.collectionId}" data-direction="up">▲</button><button title="下移" data-action="micro-move" data-id="${item.collectionId}" data-direction="down">▼</button></div></div></td><td><div class="title-cell"><div class="cover ${collection.coverClass}">${escapeHtml(collection.cover)}</div><div><strong>${escapeHtml(collection.title)}</strong><span>${escapeHtml(collection.id)} · ${escapeHtml(collection.author)} · ${escapeHtml(collection.authorId)}</span></div></div></td><td><div class="micro-taxonomy"><strong>${escapeHtml(item.subject || "未设置")}</strong><span>${escapeHtml(item.category || "未设置")}</span></div></td><td class="mono">${item.effective}</td><td class="mono">${formatNumber(item.exposure)}</td><td class="mono">${formatNumber(item.clicks)} <span class="muted">(${item.exposure ? (item.clicks / item.exposure * 100).toFixed(1) : "0.0"}%)</span></td><td>${statusTag(item.status, item.status === "on" ? "在架" : "已移出")}</td><td class="action-col"><div class="row-actions"><button class="btn-text" data-action="view-collection" data-id="${item.collectionId}">查看详情</button>${item.status === "on" ? `<button class="btn-text danger" data-action="remove-micro" data-id="${item.collectionId}">移出微课</button>` : ""}</div></td></tr>`; }).join("");
-  return `${pageHead("产品运营", "微课 Tab 运营", "管理动画微课 Tab 的精选内容和曝光资源位。", `<button class="btn btn-primary" data-action="open-add-micro">＋ 新增精选</button>`)}<div class="metric-grid">${metricCard("在架合集", active.length, "最多支持 5 个资源位", "◈")}${metricCard("累计曝光", formatNumber(exposure), "较上周 +12.4%", "◎")}${metricCard("累计点击", formatNumber(clicks), "较上周 +8.6%", "↗")}${metricCard("平均点击率", `${clickRate}<small>%</small>`, "目标 12%", "%")}</div><div class="micro-grid"><div class="card insight-card"><div class="insight-head"><div><div class="insight-title">近 7 日曝光趋势</div><div class="insight-sub">单位：千次</div></div><span class="status-tag status-on">持续增长</span></div><div class="bars">${[44, 55, 49, 70, 64, 88, 77].map((v, i) => `<div class="bar-col"><div class="bar" style="height:${v}%"></div><small>${["10/22", "10/23", "10/24", "10/25", "10/26", "10/27", "今天"][i]}</small></div>`).join("")}</div><div class="legend-row"><span><i class="legend-dot"></i>微课 Tab 曝光</span><span><i class="legend-dot cyan"></i>点击率 ${clickRate}%</span></div></div><div class="card pulse-card"><div class="insight-title">资源位健康度</div><div class="insight-sub">基于近 7 日点击与收入</div><div class="pulse-number">良好</div><div class="pulse-progress"><span style="width:84%; background:linear-gradient(90deg,#28b5a7,#73d7bd)"></span></div><div class="pulse-foot"><span>点击率目标 12%</span><strong style="color:var(--green)">当前 ${clickRate}%</strong></div><div class="quick-list"><div class="quick-item"><div class="quick-rank">01</div><div><strong>小小发明家</strong><span>轮换 8 秒 · 科学启蒙</span></div><div class="quick-value">6.9%</div></div><div class="quick-item"><div class="quick-rank">02</div><div><strong>情绪小课</strong><span>轮换 10 秒 · 成长心理</span></div><div class="quick-value">6.4%</div></div></div></div></div>${filter}<div class="card table-card"><div class="table-head"><div><span class="table-title">在架资源位</span><span class="table-caption">拖动或使用箭头调整展示顺序</span></div><span class="sortable-hint">排序越前，曝光权重越高</span></div><div class="table-wrap">${filtered.length ? `<table><thead><tr><th>排序</th><th>合集信息</th><th>学科 / 分类</th><th>生效时间</th><th>曝光</th><th>点击</th><th>状态</th><th class="action-col">操作</th></tr></thead><tbody>${rows}</tbody></table>` : emptyState("暂无符合条件的资源位", "可调整筛选条件或新增精选")}</div></div>`;
+  const filter = `<div class="card filter-card"><div class="filter-row"><span class="filter-label">资源位筛选</span><div class="field-wrap"><span class="search-icon">⌕</span><input class="field search" data-filter="microKeyword" value="${escapeHtml(state.filters.microKeyword || "")}" placeholder="搜索合集 ID / 标题" /></div><input class="field" data-filter="microAuthor" value="${escapeHtml(state.filters.microAuthor || "")}" placeholder="归属作者" style="width:130px" /><select class="field select-field" data-filter="microCategory">${microCategoryOptions(state.filters.microCategory || "", true)}</select><select class="field select-field" data-filter="microGrade"><option value="">全部年级</option>${MICRO_GRADES.map((x) => `<option value="${x}" ${grade === x ? "selected" : ""}>${x}</option>`).join("")}</select><select class="field select-field" data-filter="microSlotType"><option value="">全部资源位</option><option value="hero" ${slotType === "hero" ? "selected" : ""}>焦点大卡</option><option value="card" ${slotType === "card" ? "selected" : ""}>普通卡片</option></select><select class="field select-field" data-filter="microStatus"><option value="on" ${status === "on" ? "selected" : ""}>在架</option><option value="off" ${status === "off" ? "selected" : ""}>已移出</option><option value="" ${status === "" ? "selected" : ""}>全部状态</option></select><span class="filter-spacer"></span><button class="btn btn-small" data-action="clear-filters">清空筛选</button></div></div>`;
+  const rows = filtered.map((item) => { const collection = collectionById(item.collectionId); return `<tr><td><div class="sort-cell"><span class="sort-no">${item.order}</span><div class="sort-buttons"><button title="上移" data-action="micro-move" data-id="${item.collectionId}" data-direction="up">▲</button><button title="下移" data-action="micro-move" data-id="${item.collectionId}" data-direction="down">▼</button></div></div></td><td><div class="title-cell"><div class="cover ${collection.coverClass}">${escapeHtml(collection.cover)}</div><div><strong>${escapeHtml(collection.title)}</strong><span>${escapeHtml(collection.id)} · ${escapeHtml(collection.author)} · ${escapeHtml(collection.authorId)}</span></div></div></td><td><div class="micro-taxonomy"><strong>${escapeHtml(item.subject || "未设置")} / ${escapeHtml(item.category || "未设置")}</strong><span><i class="micro-badge">${escapeHtml(microItemBadge(item))}</i> ${microItemPosition(item) === "hero" ? "焦点大卡" : "普通卡片"}</span></div></td><td><div class="micro-grade-placement"><strong>${Object.keys(item.gradePlacements || {}).length} 个年级</strong><span>${escapeHtml(gradePlacementSummary(item))}</span><button class="btn-text" data-action="configure-micro-grades" data-id="${item.collectionId}">配置年级排序</button></div></td><td class="mono">${item.effective}</td><td class="mono">${formatNumber(item.exposure)}</td><td class="mono">${formatNumber(item.clicks)} <span class="muted">(${item.exposure ? (item.clicks / item.exposure * 100).toFixed(1) : "0.0"}%)</span></td><td>${statusTag(item.status, item.status === "on" ? "在架" : "已移出")}</td><td class="action-col"><div class="row-actions"><button class="btn-text" data-action="view-collection" data-id="${item.collectionId}">查看详情</button>${item.status === "on" ? `<button class="btn-text danger" data-action="remove-micro" data-id="${item.collectionId}">移出微课</button>` : `<button class="btn-text" data-action="republish-micro" data-id="${item.collectionId}">重新上架</button>`}</div></td></tr>`; }).join("");
+  return `<div class="micro-grid"><div class="card insight-card"><div class="insight-head"><div><div class="insight-title">近 7 日曝光趋势</div><div class="insight-sub">单位：千次</div></div><span class="status-tag status-on">持续增长</span></div><div class="bars">${[44, 55, 49, 70, 64, 88, 77].map((v, i) => `<div class="bar-col"><div class="bar" style="height:${v}%"></div><small>${["10/22", "10/23", "10/24", "10/25", "10/26", "10/27", "今天"][i]}</small></div>`).join("")}</div><div class="legend-row"><span><i class="legend-dot"></i>微课 Tab 曝光</span><span><i class="legend-dot cyan"></i>点击率 ${clickRate}%</span></div></div><div class="card pulse-card"><div class="insight-title">资源位健康度</div><div class="insight-sub">基于近 7 日点击与收入</div><div class="pulse-number">良好</div><div class="pulse-progress"><span style="width:84%; background:linear-gradient(90deg,#28b5a7,#73d7bd)"></span></div><div class="pulse-foot"><span>点击率目标 12%</span><strong style="color:var(--green)">当前 ${clickRate}%</strong></div><div class="quick-list"><div class="quick-item"><div class="quick-rank">01</div><div><strong>小小发明家</strong><span>轮换 8 秒 · 科学启蒙</span></div><div class="quick-value">6.9%</div></div><div class="quick-item"><div class="quick-rank">02</div><div><strong>情绪小课</strong><span>轮换 10 秒 · 成长心理</span></div><div class="quick-value">6.4%</div></div></div></div></div>${filter}<div class="card table-card"><div class="table-head"><div><span class="table-title">已上架资源位</span><span class="table-caption">共 ${filtered.length} 条；当前列表内容均已上架</span></div><span class="sortable-hint">仅保留单条移出 / 调整顺序，批量上架请使用 Excel 导入</span></div><div class="table-wrap">${filtered.length ? `<table><thead><tr><th>排序</th><th>合集信息</th><th>学科 / 分类 / 位置</th><th>适用年级 / C 端排序</th><th>生效时间</th><th>曝光</th><th>点击</th><th>状态</th><th class="action-col">操作</th></tr></thead><tbody>${rows}</tbody></table>` : emptyState("暂无符合条件的已上架资源位", "可通过 Excel 导入批量上架新内容")}</div></div>`;
+}
+
+function renderMicroCategories() {
+  const keyword = (state.filters.microCategoryKeyword || "").toLowerCase();
+  const rows = [...microCategoryRows].filter((row) => !keyword || row.name.toLowerCase().includes(keyword)).sort((a, b) => a.order - b.order);
+  const body = rows.map((row) => { const count = microCourseItems.filter((item) => item.category === row.name).length; return `<tr><td class="mono">${row.order}</td><td><strong>${escapeHtml(row.name)}</strong></td><td><span class="micro-type-tag ${row.type === "系统分类" ? "system" : ""}">${escapeHtml(row.type)}</span></td><td>${statusTag(row.enabled ? "on" : "off", row.enabled ? "启用" : "停用")}</td><td class="mono">${count} 个资源位</td><td class="action-col"><div class="row-actions"><button class="btn-text" data-action="edit-micro-category" data-id="${row.id}">编辑</button><button class="btn-text" data-action="toggle-micro-category" data-id="${row.id}">${row.enabled ? "停用" : "启用"}</button><button class="btn-text" data-action="move-micro-category" data-id="${row.id}" data-direction="up">上移</button><button class="btn-text" data-action="move-micro-category" data-id="${row.id}" data-direction="down">下移</button>${row.type === "运营分类" ? `<button class="btn-text danger" data-action="delete-micro-category" data-id="${row.id}">删除</button>` : ""}</div></td></tr>`; }).join("");
+  return `<div class="card micro-config-note"><strong>动态分类配置</strong><span>分类名称、顺序和启停状态会同步到 C 端微课 Tab；同一资源可在不同年级独立配置排序。</span></div><div class="card filter-card"><div class="filter-row"><span class="filter-label">分类筛选</span><div class="field-wrap"><span class="search-icon">⌕</span><input class="field search" data-filter="microCategoryKeyword" value="${escapeHtml(state.filters.microCategoryKeyword || "")}" placeholder="搜索分类名称" /></div><span class="filter-spacer"></span><button class="btn btn-small" data-action="clear-filters">清空筛选</button></div></div><div class="card table-card micro-category-list"><div class="table-head"><div><span class="table-title">分类列表</span><span class="table-caption">共 ${rows.length} 个分类</span></div><span class="sortable-hint">系统分类“热门”不可删除</span></div><div class="table-wrap"><table><thead><tr><th>排序</th><th>分类名称</th><th>类型</th><th>状态</th><th>关联资源位</th><th class="action-col">操作</th></tr></thead><tbody>${body || `<tr><td colspan="6">${emptyState("暂无分类", "新建一个运营分类试试")}</td></tr>`}</tbody></table></div></div>`;
+}
+
+function renderMicroAutomation() {
+  const rows = microAutomationRules.map((row) => `<div class="micro-rule-card"><div class="micro-rule-main"><div class="micro-rule-title"><span class="micro-rule-icon">⚙</span><div><strong>${escapeHtml(row.name)}</strong><span>${escapeHtml(row.id)} · 更新于 ${escapeHtml(row.updatedAt)}</span></div></div><span class="micro-switch ${row.enabled ? "is-on" : ""}" data-action="toggle-micro-automation" data-id="${row.id}"><i></i>${row.enabled ? "启用" : "停用"}</span></div><div class="micro-rule-grid"><div><span>触发条件</span><strong>${escapeHtml(row.conditions.status)} · ${escapeHtml(row.conditions.paidType)} · ${escapeHtml(row.conditions.category)} · 完播率 ≥ ${row.conditions.minCompletion}%</strong></div><div><span>资源位上限</span><strong>前 ${row.limit} 个</strong></div><div><span>排序方式</span><strong>${escapeHtml(row.sortBy)} ${row.sortDirection === "desc" ? "↓" : "↑"}</strong></div><div><span>最近执行</span><strong>${escapeHtml(row.lastRunAt || "尚未执行")}</strong></div></div><div class="micro-rule-actions"><button class="btn btn-small btn-primary" data-action="execute-micro-automation" data-id="${row.id}" ${row.enabled ? "" : "disabled"}>立即执行</button><button class="btn btn-small" data-action="edit-micro-automation" data-id="${row.id}">编辑</button><button class="btn-text" data-action="toggle-micro-automation" data-id="${row.id}">${row.enabled ? "停用规则" : "启用规则"}</button></div></div>`).join("");
+  return `<div class="card micro-config-note"><strong>自动化上架 / 排序</strong><span>按条件从合集池筛选内容，自动补充到微课资源位并重新编号；立即执行仅为 Demo Mock，不调用真实后端。</span></div><div class="micro-rule-list">${rows || emptyState("暂无自动化规则", "新建一条规则开始自动运营")}</div>`;
 }
 
 function renderCreatorIncomeLegacy() {
@@ -1005,6 +1087,11 @@ function handleInput(event) {
     updatePublicPhoneMatch(target.dataset.publicPhoneIndex, target.value);
     return;
   }
+  if (target.matches("[data-grade-order]")) {
+    const preview = target.closest("tr")?.querySelector("[data-grade-preview]");
+    if (preview) preview.textContent = target.value ? `C 端第 ${target.value} 位` : "未配置";
+    return;
+  }
   if (!target.matches("[data-filter]")) return;
   state.filters[target.dataset.filter] = target.value;
   render();
@@ -1014,6 +1101,26 @@ function handleInput(event) {
 
 function handleChange(event) {
   const target = event.target;
+  if (target.matches("[data-micro-select-all]")) {
+    const visible = [...document.querySelectorAll("[data-micro-select]")].map((node) => node.dataset.microSelect);
+    const current = new Set(state.microSelectedIds || []);
+    visible.forEach((id) => target.checked ? current.add(id) : current.delete(id));
+    state.microSelectedIds = [...current];
+    render();
+    return;
+  }
+  if (target.matches("[data-micro-select]")) {
+    const current = new Set(state.microSelectedIds || []);
+    if (target.checked) current.add(target.dataset.microSelect); else current.delete(target.dataset.microSelect);
+    state.microSelectedIds = [...current];
+    render();
+    return;
+  }
+  if (target.matches("[data-micro-import-file]")) {
+    const nameNode = document.querySelector("[data-micro-import-name]");
+    if (nameNode) nameNode.textContent = target.files?.[0]?.name ? `已选择：${target.files[0].name}` : "尚未选择文件，当前展示模板预览";
+    return;
+  }
   if (target.matches("[data-aigc-line-filter]")) {
     const current = aigcSelectedLines();
     const next = target.checked ? [...new Set([...current, target.dataset.aigcLineFilter])] : current.filter((lineId) => lineId !== target.dataset.aigcLineFilter);
@@ -1021,6 +1128,17 @@ function handleChange(event) {
     state.filters.aigcLines = next;
     state.aigcLineMenuOpen = true;
     render();
+    return;
+  }
+  if (target.matches("[data-grade-toggle]")) {
+    const row = target.closest("tr");
+    const orderInput = row?.querySelector("[data-grade-order]");
+    const preview = row?.querySelector("[data-grade-preview]");
+    if (orderInput) {
+      orderInput.disabled = !target.checked;
+      if (target.checked && !orderInput.value) orderInput.value = String(document.querySelectorAll("[data-grade-toggle]:checked").length);
+    }
+    if (preview) preview.textContent = target.checked ? `C 端第 ${orderInput?.value || ""} 位` : "未配置";
     return;
   }
   if (target.matches("[data-public-supplier]")) { updatePublicSupplierPreview(target.value); return; }
@@ -1217,6 +1335,80 @@ function handleSubmit(event) {
     closeAllOverlays(); render(); toast(existing ? "激励任务已更新" : "激励任务已创建");
     return;
   }
+  if (form.dataset.form === "micro-grade-placement") {
+    event.preventDefault();
+    const data = new FormData(form);
+    const item = microCourseItems.find((entry) => entry.collectionId === String(form.dataset.collectionId || ""));
+    const grades = data.getAll("grade").map((grade) => String(grade));
+    if (!item || !grades.length) { toast("至少选择一个适用年级", "error"); return; }
+    const gradePlacements = {};
+    for (const grade of grades) {
+      const order = Number(data.get(`order_${grade}`) || 0);
+      if (!Number.isInteger(order) || order < 1) { toast(`请填写${grade}的有效排序值`, "error"); return; }
+      gradePlacements[grade] = order;
+    }
+    item.gradePlacements = gradePlacements;
+    closeAllOverlays(); render(); toast("已保存各年级的独立排序");
+    return;
+  }
+  if (form.dataset.form === "micro-batch") {
+    event.preventDefault();
+    const data = new FormData(form);
+    const action = form.dataset.batchAction;
+    const selected = (state.microSelectedIds || []).map((id) => microCourseItems.find((item) => item.collectionId === id)).filter(Boolean);
+    if (!selected.length) { toast("请先选择资源位", "error"); return; }
+    if (action === "publish") selected.forEach((item) => { if (collectionById(item.collectionId)?.status === "on") item.status = "on"; });
+    if (action === "remove") selected.forEach((item) => { item.status = "off"; });
+    if (action === "category") selected.forEach((item) => { item.category = String(data.get("category") || ""); });
+    if (action === "sort") { const start = Number(data.get("startOrder") || 0); if (!Number.isInteger(start) || start < 1) { toast("请输入有效的起始排序值", "error"); return; } selected.forEach((item, index) => { item.order = start + index; }); }
+    normalizeMicroOrders();
+    state.microSelectedIds = [];
+    closeAllOverlays(); render(); toast("批量操作已完成");
+    return;
+  }
+  if (form.dataset.form === "micro-category") {
+    event.preventDefault();
+    const data = new FormData(form);
+    const id = String(data.get("id") || `MICRO-CAT-${String(microCategoryRows.length + 1).padStart(3, "0")}`);
+    const name = String(data.get("name") || "").trim();
+    if (!name) { toast("请输入分类名称", "error"); return; }
+    if (microCategoryRows.some((row) => row.name === name && row.id !== id)) { toast("分类名称不能重复", "error"); return; }
+    const existing = microCategoryRows.find((row) => row.id === id);
+    const item = { id, name, type: existing?.type === "系统分类" ? "系统分类" : String(data.get("type") || "运营分类"), enabled: data.get("enabled") === "on", order: Number(data.get("order") || microCategoryRows.length + 1) };
+    if (existing) Object.assign(existing, item); else microCategoryRows.push(item);
+    microCategoryRows.sort((a, b) => a.order - b.order).forEach((row, index) => { row.order = index + 1; });
+    closeAllOverlays(); render(); toast(existing ? "分类已更新" : "分类已创建");
+    return;
+  }
+  if (form.dataset.form === "micro-automation") {
+    event.preventDefault();
+    const data = new FormData(form);
+    const name = String(data.get("name") || "").trim();
+    if (!name) { toast("请输入规则名称", "error"); return; }
+    const id = String(data.get("id") || `MICRO-RULE-${String(microAutomationRules.length + 1).padStart(3, "0")}`);
+    const existing = microAutomationRules.find((row) => row.id === id);
+    const item = { id, name, enabled: data.get("enabled") === "on", conditions: { status: String(data.get("conditionStatus") || "在架"), paidType: String(data.get("paidType") || "不限"), category: String(data.get("conditionCategory") || "全部分类"), minCompletion: Number(data.get("minCompletion") || 0) }, limit: Number(data.get("limit") || 1), sortBy: String(data.get("sortBy") || "近7日播放量"), sortDirection: String(data.get("sortDirection") || "desc"), updatedAt: "2026-12-24 15:20", lastRunAt: existing?.lastRunAt || "尚未执行" };
+    if (existing) Object.assign(existing, item); else microAutomationRules.unshift(item);
+    closeAllOverlays(); render(); toast(existing ? "自动化规则已更新" : "自动化规则已创建");
+    return;
+  }
+  if (form.dataset.form === "micro-import") {
+    event.preventDefault();
+    let imported = 0;
+    microImportPreviewRows.forEach((row) => {
+      const collection = collectionById(row.collectionId);
+      if (!collection) return;
+      const existing = microCourseItems.find((item) => item.collectionId === row.collectionId);
+      const gradePlacements = {};
+      String(row.grade || "").split(/[、,，]/).filter(Boolean).forEach((grade) => { gradePlacements[grade.trim()] = row.order; });
+      const item = { collectionId: row.collectionId, subject: row.subject, category: row.category, order: Number(row.order), positionType: row.positionType, badge: row.badge, gradePlacements, effective: "2026-12-25", exposure: existing?.exposure || 0, clicks: existing?.clicks || 0, status: "on" };
+      if (existing) Object.assign(existing, item); else microCourseItems.push(item);
+      imported += 1;
+    });
+    normalizeMicroOrders();
+    closeAllOverlays(); render(); toast(`已从 Excel 导入 ${imported} 条内容，并完成批量上架与排序`);
+    return;
+  }
   if (form.dataset.form !== "micro-add") return;
   event.preventDefault();
   const data = new FormData(form);
@@ -1224,10 +1416,12 @@ function handleSubmit(event) {
   const subject = String(data.get("subject") || "").trim();
   const category = String(data.get("category") || "").trim();
   const order = Number(data.get("order"));
+  const positionType = String(data.get("positionType") || "card");
+  const badge = String(data.get("badge") || "精选").trim();
   if (!collectionId || !subject || !category || !order) { toast("请完整填写必填项", "error"); return; }
   const existing = microCourseItems.find((item) => item.collectionId === collectionId);
   if (existing && existing.status === "on") { toast("该合集已在微课 Tab 中", "error"); return; }
-  const item = { collectionId, subject, category, order, effective: data.get("effective") || "2026-10-28", exposure: existing?.exposure || 0, clicks: existing?.clicks || 0, status: "on" };
+  const item = { collectionId, subject, category, order, positionType, badge, gradePlacements: existing?.gradePlacements || {}, effective: data.get("effective") || "2026-10-28", exposure: existing?.exposure || 0, clicks: existing?.clicks || 0, status: "on" };
   if (existing) Object.assign(existing, item); else microCourseItems.push(item);
   microCourseItems.sort((a, b) => a.order - b.order).forEach((entry, index) => { entry.order = index + 1; });
   closeAllOverlays(); render(); toast("精选内容已加入微课 Tab");
@@ -1237,11 +1431,23 @@ function handleClick(event) {
   const target = event.target.closest("[data-action]");
   if (!target) return;
   const action = target.dataset.action;
-  if (action === "clear-filters") { state.filters = {}; render(); return; }
+  if (action === "clear-filters") { state.filters = state.route === "micro-course" ? { ...defaultFilters("micro-course"), microView: state.filters.microView || "resources" } : {}; render(); return; }
   if (action === "toggle-income-dashboard") { state.filters.incomeDashboardExpanded = !state.filters.incomeDashboardExpanded; render(); return; }
   if (action === "set-income-view") { state.filters.incomeView = target.dataset.view || "authors"; render(); return; }
   if (action === "set-workboard-view") { state.filters.workboardView = target.dataset.view || "authors"; render(); return; }
   if (action === "set-aigc-view") { state.filters.aigcView = target.dataset.view || "pipeline"; render(); return; }
+  if (action === "set-micro-view") { state.filters.microView = target.dataset.view || "resources"; state.microSelectedIds = []; render(); return; }
+  if (action === "open-micro-import") { openMicroImportModal(); return; }
+  if (action === "micro-batch") { openMicroBatchModal(target.dataset.batchAction); return; }
+  if (action === "open-micro-category") { openMicroCategoryModal(); return; }
+  if (action === "edit-micro-category") { openMicroCategoryModal(target.dataset.id); return; }
+  if (action === "toggle-micro-category") { const row = microCategoryRows.find((item) => item.id === target.dataset.id); if (row) { row.enabled = !row.enabled; render(); toast(`分类已${row.enabled ? "启用" : "停用"}`); } return; }
+  if (action === "move-micro-category") { moveMicroCategory(target.dataset.id, target.dataset.direction); return; }
+  if (action === "delete-micro-category") { const row = microCategoryRows.find((item) => item.id === target.dataset.id); if (!row || row.type === "系统分类") return; confirmAction("确认删除分类？", `删除「${row.name}」后，已关联资源位不会被删除，但需要重新配置分类。`, () => { const index = microCategoryRows.indexOf(row); microCategoryRows.splice(index, 1); microCategoryRows.forEach((item, order) => { item.order = order + 1; }); render(); toast("分类已删除"); }); return; }
+  if (action === "open-micro-automation") { openMicroAutomationModal(); return; }
+  if (action === "edit-micro-automation") { openMicroAutomationModal(target.dataset.id); return; }
+  if (action === "toggle-micro-automation") { const row = microAutomationRules.find((item) => item.id === target.dataset.id); if (row) { row.enabled = !row.enabled; render(); toast(`规则已${row.enabled ? "启用" : "停用"}`); } return; }
+  if (action === "execute-micro-automation") { executeMicroAutomation(target.dataset.id); return; }
   if (action === "open-public-creator") { openPublicCreatorModal(); return; }
   if (action === "edit-public-association") { openPublicAssociationModal(target.dataset.authorId); return; }
   if (action === "open-public-bank-modal") { openPublicBankAccountModal(target.dataset.supplierId); return; }
@@ -1403,6 +1609,7 @@ function handleClick(event) {
     else toast("仅可将已上架合集加入微课 Tab", "error");
     return;
   }
+  if (action === "configure-micro-grades") { openMicroGradePlacementModal(target.dataset.id); return; }
   if (action === "add-micro" || action === "open-add-micro") { openMicroModal(action === "add-micro" ? target.dataset.id : ""); return; }
   if (action === "view-episode") { openVideoModal(target.dataset.collectionId, Number(target.dataset.episodeIndex)); return; }
   if (action === "off-episode") { offEpisode(target.dataset.collectionId, Number(target.dataset.episodeIndex)); return; }
@@ -1427,6 +1634,7 @@ function handleClick(event) {
   if (action === "off-collection") { const item = collectionById(target.dataset.id); confirmAction("确认下架合集？", `下架后「${item.title}」将不再对用户展示，但历史播放和收入数据会保留。`, () => { item.status = "off"; render(); toast("合集已下架"); }); return; }
   if (action === "republish-collection") { const item = collectionById(target.dataset.id); confirmAction("确认重新上架合集？", `上架后「${item.title}」会恢复对用户展示。`, () => { item.status = "on"; render(); toast("合集已重新上架"); }); return; }
   if (action === "remove-micro") { const micro = microCourseItems.find((entry) => entry.collectionId === target.dataset.id); const item = collectionById(target.dataset.id); confirmAction("确认移出微课？", `移出后「${item.title}」会从微课 Tab 资源位移除，但合集本身仍保持当前状态。`, () => { micro.status = "off"; render(); toast("已移出微课"); }); return; }
+  if (action === "republish-micro") { const micro = microCourseItems.find((entry) => entry.collectionId === target.dataset.id); const item = collectionById(target.dataset.id); if (!micro || item?.status !== "on") { toast("仅可重新上架合集本身仍在架的内容", "error"); return; } micro.status = "on"; micro.order = microCourseItems.filter((entry) => entry.status === "on").length; normalizeMicroOrders(); render(); toast("已重新上架微课"); return; }
   if (action === "micro-move") { moveMicro(target.dataset.id, target.dataset.direction); return; }
   if (action === "view-settlement") { openSettlementDrawer(target.dataset.id); return; }
   if (action === "open-import-settlement") { openSettlementImportModal(); return; }
@@ -1465,6 +1673,15 @@ function moveMicro(id, direction) {
   if (index < 0 || next < 0 || next >= active.length) { toast(direction === "up" ? "已经是第一位" : "已经是最后一位", "error"); return; }
   [active[index].order, active[next].order] = [active[next].order, active[index].order];
   render(); toast("展示顺序已更新");
+}
+
+function moveMicroCategory(id, direction) {
+  const rows = [...microCategoryRows].sort((a, b) => a.order - b.order);
+  const index = rows.findIndex((row) => row.id === id);
+  const next = direction === "up" ? index - 1 : index + 1;
+  if (index < 0 || next < 0 || next >= rows.length) { toast(direction === "up" ? "已经是第一位" : "已经是最后一位", "error"); return; }
+  [rows[index].order, rows[next].order] = [rows[next].order, rows[index].order];
+  render(); toast("分类顺序已更新");
 }
 
 function offEpisode(collectionId, episodeIndex) {
@@ -1555,7 +1772,7 @@ function openPublicSettlementList(supplierId) {
   const rows = publicSettlementsForSupplier(supplierId);
   const primary = primaryAccountForSupplier(supplier);
   const rowsHtml = rows.map((row) => `<tr><td><strong class="mono">${escapeHtml(row.no)}</strong></td><td>${escapeHtml(row.period)}</td><td class="mono strong">${formatMoney(publicSettlementTotal(row))}</td><td>${statusTag(row.status === "confirmed" ? "done" : row.status === "pending" ? "pending" : "processing", row.statusText)}</td><td class="muted">${escapeHtml(row.initiatedAt)}</td><td class="action-col"><button class="btn-text" data-action="view-public-settlement" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}">查看结算单</button></td></tr>`).join("");
-  $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>企业结算单</h2><p>${escapeHtml(supplier.companyName)} · ${escapeHtml(supplier.enterpriseCode)}</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body public-settlement-list-drawer"><div class="public-settlement-summary"><div><span>乙方收款主体</span><strong>${escapeHtml(supplier.companyName)}</strong></div><div><span>当前收款账号</span><strong>${escapeHtml((publicSupplierBankAccounts(supplier).find((item) => item.id === supplier.selectedBankAccountId) || publicSupplierBankAccounts(supplier)[0]).label)}</strong></div><div><span>主账号</span><strong>${primary ? `${escapeHtml(primary.author)} · ${escapeHtml(primary.authorId)}` : "未设置主账号"}</strong></div></div><div class="detail-section"><div class="detail-section-head"><h4>电子结算单</h4><span class="muted">共 ${rows.length} 份 · 直接查看</span></div><div class="table-wrap public-settlement-list-table"><table><thead><tr><th>结算单号</th><th>账期月份</th><th>结算金额</th><th>打款状态</th><th>发起时间</th><th class="action-col">操作</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="6">${emptyState("暂无结算单", "该企业还没有生成电子结算单")}</td></tr>`}</tbody></table></div></div></div>`;
+  $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>企业结算单</h2><p>${escapeHtml(supplier.companyName)} · ${escapeHtml(supplier.enterpriseCode)}</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body public-settlement-list-drawer"><div class="public-settlement-summary"><div><span>乙方收款主体</span><strong>${escapeHtml(supplier.companyName)}</strong></div><div><span>当前收款账号</span><strong>${escapeHtml((publicSupplierBankAccounts(supplier).find((item) => item.id === supplier.selectedBankAccountId) || publicSupplierBankAccounts(supplier)[0]).label)}</strong></div><div><span>主账号</span><strong>${escapeHtml(publicPrimaryAccountLabel(primary))}</strong></div></div><div class="detail-section"><div class="detail-section-head"><h4>电子结算单</h4><span class="muted">共 ${rows.length} 份 · 直接查看</span></div><div class="table-wrap public-settlement-list-table"><table><thead><tr><th>结算单号</th><th>账期月份</th><th>结算金额</th><th>打款状态</th><th>发起时间</th><th class="action-col">操作</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="6">${emptyState("暂无结算单", "该企业还没有生成电子结算单")}</td></tr>`}</tbody></table></div></div></div>`;
   $("#drawer").classList.remove("hidden"); $("#overlay").classList.remove("hidden");
 }
 
@@ -1567,9 +1784,10 @@ function openPublicSettlementDetail(supplierId, settlementNo) {
   const bankAccount = publicSupplierBankAccounts(supplier).find((item) => item.id === supplier.selectedBankAccountId) || publicSupplierBankAccounts(supplier)[0];
   const total = publicSettlementTotal(row);
   const amountRows = row.authors.map((author) => `<tr><td><strong>${escapeHtml(author.author)}</strong><span class="table-subtext mono">${escapeHtml(author.authorId)}</span></td><td class="mono">${formatMoney(author.validGmv)}</td><td class="mono">${formatMoney(author.conversionShare)}</td><td class="mono">${formatMoney(author.watchShare)}</td><td class="mono text-warning">-${formatMoney(author.refund)}</td><td class="mono strong">${formatMoney(author.total)}</td></tr>`).join("");
-  const confirmationHtml = `<div class="public-confirmation-grid"><div><span>甲方发起结算</span><strong>${escapeHtml(row.initiatedBy.name)}</strong><small>${escapeHtml(row.initiatedBy.time)} · ${escapeHtml(row.initiatedBy.phone)}</small></div><div><span>乙方主账号确认</span><strong>${row.confirmedBy ? escapeHtml(row.confirmedBy.name) : "待主账号确认"}</strong><small>${row.confirmedBy ? `${escapeHtml(row.confirmedBy.time)} · ${escapeHtml(row.confirmedBy.phone)}` : primary ? `主账号：${escapeHtml(primary.phone)}` : "请先设置企业主账号"}</small></div></div>`;
+  const confirmationAccount = publicPrimaryAccountLabel(primary);
+  const confirmationHtml = `<div class="public-confirmation-grid"><div><span>甲方发起结算</span><strong>${escapeHtml(row.initiatedBy.name)}</strong><small>${escapeHtml(row.initiatedBy.time)} · ${escapeHtml(row.initiatedBy.phone)}</small></div><div><span>乙方主账号确认</span><strong>${row.confirmedBy ? escapeHtml(confirmationAccount) : "待主账号确认"}</strong><small>${row.confirmedBy ? `${escapeHtml(row.confirmedBy.time)} · 联系电话：${escapeHtml(primary?.phone || row.confirmedBy.phone)}` : primary ? `主账号：${escapeHtml(confirmationAccount)}` : "请先设置企业主账号"}</small></div></div>`;
   const pendingField = (label, value) => `<div><span>${label}</span><strong class="pending-confirm">${escapeHtml(value)}</strong></div>`;
-  $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>电子结算单</h2><p>${escapeHtml(row.no)} · ${escapeHtml(row.period)}</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body public-settlement-detail-drawer"><div class="public-settlement-detail-head"><div><span class="eyebrow">结算单号</span><strong class="mono">${escapeHtml(row.no)}</strong><p>${escapeHtml(row.period)} · 发起于 ${escapeHtml(row.initiatedAt)}</p></div><span>${statusTag(row.status === "confirmed" ? "done" : row.status === "pending" ? "pending" : "processing", row.statusText)}</span></div><div class="detail-section"><div class="detail-section-head"><h4>乙方收款主体信息</h4><span class="muted">以当前企业收款资料为准</span></div><div class="aigc-detail-grid"><div><span>企业名称</span><strong>${escapeHtml(row.beneficiary.companyName)}</strong></div><div><span>企业代码</span><strong class="mono">${escapeHtml(row.beneficiary.enterpriseCode)}</strong></div><div><span>收款账号</span><strong class="mono">${escapeHtml(bankAccount.label)}</strong></div><div><span>主账号</span><strong>${primary ? `${escapeHtml(primary.author)} · ${escapeHtml(primary.authorId)}` : "未设置主账号"}</strong></div></div></div><div class="detail-section"><div class="detail-section-head"><h4>结算金额清单</h4><span class="muted">账期：${escapeHtml(row.period)}</span></div><div class="table-wrap public-settlement-amount-table"><table><thead><tr><th>作品 / 账号</th><th>有效 GMV</th><th>转化分成</th><th>时长分成</th><th>退款扣减</th><th>账号总结算</th></tr></thead><tbody>${amountRows}</tbody><tfoot><tr><td>多个账号合计</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.validGmv, 0))}</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.conversionShare, 0))}</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.watchShare, 0))}</td><td class="mono text-warning">-${formatMoney(row.authors.reduce((sum, item) => sum + item.refund, 0))}</td><td class="mono strong">${formatMoney(total)}</td></tr></tfoot></table></div></div><div class="detail-section"><div class="detail-section-head"><h4>待确认合同字段</h4><span class="muted">结算前需要补充确认</span></div><div class="aigc-detail-grid settlement-pending-grid">${pendingField("合同编号", row.contractNumber)}${pendingField("转化分成比例", row.conversionRate)}${pendingField("时长分成比例", row.watchRate)}</div></div><div class="detail-section"><div class="detail-section-head"><h4>双方确认操作记录</h4><span class="muted">主账号接收企业结算确认单</span></div>${confirmationHtml}</div><div class="detail-section"><div class="detail-section-head"><h4>附件</h4><span class="muted">页面内直接查看，不执行下载</span></div><div class="public-settlement-attachments"><button class="attachment-preview-card" data-action="view-public-settlement-attachment" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}" data-attachment="amount"><span class="attachment-icon">▤</span><span><strong>金额明细</strong><small>查看每个账号每日有效订单与转化分成</small></span><b>查看</b></button><button class="attachment-preview-card" data-action="view-public-settlement-attachment" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}" data-attachment="invoice"><span class="attachment-icon pdf">PDF</span><span><strong>乙方电子发票 PDF</strong><small>${escapeHtml(row.invoice.code)} · 页面预览</small></span><b>查看</b></button></div></div><div class="detail-section public-settlement-back"><button class="btn" data-action="back-public-settlements" data-supplier-id="${escapeHtml(supplier.id)}">← 返回结算单列表</button></div></div>`;
+  $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>电子结算单</h2><p>${escapeHtml(row.no)} · ${escapeHtml(row.period)}</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body public-settlement-detail-drawer"><div class="public-settlement-detail-head"><div><span class="eyebrow">结算单号</span><strong class="mono">${escapeHtml(row.no)}</strong><p>${escapeHtml(row.period)} · 发起于 ${escapeHtml(row.initiatedAt)}</p></div><span>${statusTag(row.status === "confirmed" ? "done" : row.status === "pending" ? "pending" : "processing", row.statusText)}</span></div><div class="detail-section"><div class="detail-section-head"><h4>乙方收款主体信息</h4><span class="muted">以当前企业收款资料为准</span></div><div class="aigc-detail-grid"><div><span>企业名称</span><strong>${escapeHtml(row.beneficiary.companyName)}</strong></div><div><span>企业代码</span><strong class="mono">${escapeHtml(row.beneficiary.enterpriseCode)}</strong></div><div><span>收款账号</span><strong class="mono">${escapeHtml(bankAccount.label)}</strong></div><div><span>主账号</span><strong>${escapeHtml(publicPrimaryAccountLabel(primary))}</strong></div></div></div><div class="detail-section"><div class="detail-section-head"><h4>结算金额清单</h4><span class="muted">账期：${escapeHtml(row.period)}</span></div><div class="table-wrap public-settlement-amount-table"><table><thead><tr><th>作品 / 账号</th><th>有效 GMV</th><th>转化分成</th><th>时长分成</th><th>退款扣减</th><th>账号总结算</th></tr></thead><tbody>${amountRows}</tbody><tfoot><tr><td>多个账号合计</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.validGmv, 0))}</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.conversionShare, 0))}</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.watchShare, 0))}</td><td class="mono text-warning">-${formatMoney(row.authors.reduce((sum, item) => sum + item.refund, 0))}</td><td class="mono strong">${formatMoney(total)}</td></tr></tfoot></table></div></div><div class="detail-section"><div class="detail-section-head"><h4>待确认合同字段</h4><span class="muted">结算前需要补充确认</span></div><div class="aigc-detail-grid settlement-pending-grid">${pendingField("合同编号", row.contractNumber)}${pendingField("转化分成比例", row.conversionRate)}${pendingField("时长分成比例", row.watchRate)}</div></div><div class="detail-section"><div class="detail-section-head"><h4>双方确认操作记录</h4><span class="muted">主账号接收企业结算确认单</span></div>${confirmationHtml}</div><div class="detail-section"><div class="detail-section-head"><h4>附件</h4><span class="muted">页面内直接查看，不执行下载</span></div><div class="public-settlement-attachments"><button class="attachment-preview-card" data-action="view-public-settlement-attachment" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}" data-attachment="amount"><span class="attachment-icon">▤</span><span><strong>金额明细</strong><small>查看每个账号每日有效订单与转化分成</small></span><b>查看</b></button><button class="attachment-preview-card" data-action="view-public-settlement-attachment" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}" data-attachment="invoice"><span class="attachment-icon pdf">PDF</span><span><strong>乙方电子发票 PDF</strong><small>${escapeHtml(row.invoice.code)} · 页面预览</small></span><b>查看</b></button></div></div><div class="detail-section public-settlement-back"><button class="btn" data-action="back-public-settlements" data-supplier-id="${escapeHtml(supplier.id)}">← 返回结算单列表</button></div></div>`;
   $("#drawer").classList.remove("hidden"); $("#overlay").classList.remove("hidden");
 }
 
@@ -1606,8 +1824,68 @@ function openSettlementImportModal() {
 function openMicroModal(preselected = "") {
   const candidates = collections.filter((item) => item.status === "on" && !microCourseItems.some((entry) => entry.collectionId === item.id && entry.status === "on"));
   const defaultOrder = microCourseItems.filter((item) => item.status === "on").length + 1;
-  $("#modal-wrap").innerHTML = `<div class="modal"><div class="modal-head"><div><h2>新增微课精选</h2><p>从在架合集里选择内容加入微课 Tab。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-add"><div class="modal-body"><div class="form-grid"><div class="form-field full"><label>选择合集<em>*</em></label><select class="field" name="collectionId" required><option value="">请选择候选合集</option>${candidates.map((item) => `<option value="${item.id}" ${preselected === item.id ? "selected" : ""}>${item.title} · ${item.author}</option>`).join("")}</select><span class="form-hint">仅展示已上架且尚未加入微课 Tab 的合集</span></div><div class="form-field"><label>学科<em>*</em></label><select class="field" name="subject" required><option value="">请选择学科</option><option>语文</option><option>数学</option><option>英语</option><option>科学</option><option>心理</option><option>艺术</option></select></div><div class="form-field"><label>分类<em>*</em></label><select class="field" name="category" required><option value="">请选择分类</option><option>科学启蒙</option><option>成长心理</option><option>人文故事</option><option>创意表达</option></select></div><div class="form-field"><label>展示排序<em>*</em></label><input class="field" type="number" min="1" max="20" name="order" value="${defaultOrder}" required /></div><div class="form-field"><label>生效时间<em>*</em></label><input class="field" type="date" name="effective" value="2026-10-28" required /></div></div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" type="submit">确认加入</button></div></form></div>`;
+  $("#modal-wrap").innerHTML = `<div class="modal"><div class="modal-head"><div><h2>新增微课精选</h2><p>从在架合集里选择内容加入微课 Tab。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-add"><div class="modal-body"><div class="form-grid"><div class="form-field full"><label>选择合集<em>*</em></label><select class="field" name="collectionId" required><option value="">请选择候选合集</option>${candidates.map((item) => `<option value="${item.id}" ${preselected === item.id ? "selected" : ""}>${item.title} · ${item.author}</option>`).join("")}</select><span class="form-hint">仅展示已上架且尚未加入微课 Tab 的合集</span></div><div class="form-field"><label>学科<em>*</em></label><select class="field" name="subject" required><option value="">请选择学科</option><option>语文</option><option>数学</option><option>英语</option><option>科学</option><option>心理</option><option>艺术</option></select></div><div class="form-field"><label>分类<em>*</em></label><select class="field" name="category" required><option value="">请选择分类</option>${microCategoryOptions("", false)}</select></div><div class="form-field"><label>资源位类型</label><select class="field" name="positionType"><option value="hero">焦点大卡</option><option value="card" selected>普通卡片</option></select></div><div class="form-field"><label>展示标签</label><input class="field" name="badge" value="精选" placeholder="例如：VIP / 上新" /></div><div class="form-field"><label>展示排序<em>*</em></label><input class="field" type="number" min="1" max="99" name="order" value="${defaultOrder}" required /></div><div class="form-field"><label>生效时间<em>*</em></label><input class="field" type="date" name="effective" value="2026-10-28" required /></div></div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" type="submit">确认加入</button></div></form></div>`;
   $("#modal-wrap").classList.remove("hidden");
+}
+
+function openMicroImportModal() {
+  const preview = microImportPreviewRows.map((row) => { const collection = collectionById(row.collectionId); return `<tr><td><strong>${escapeHtml(collection?.title || row.collectionId)}</strong><span class="table-subtext mono">${escapeHtml(row.collectionId)}</span></td><td>${escapeHtml(collection?.author || "—")}</td><td>${escapeHtml(row.category)}</td><td>${escapeHtml(row.grade)}</td><td class="mono">${row.order}</td><td>${escapeHtml(row.positionType === "hero" ? "焦点大卡" : "普通卡片")}</td></tr>`; }).join("");
+  $("#modal-wrap").innerHTML = `<div class="modal micro-import-modal"><div class="modal-head"><div><h2>导入 Excel 批量上架</h2><p>上传资源位模板，一次完成新内容上架、分类、年级和排序配置。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-import"><div class="modal-body"><div class="micro-import-upload"><div><strong>上传 Excel 文件</strong><span>支持 .xlsx / .xls / .csv；Demo 会按模板字段展示解析结果。</span></div><label class="btn btn-small">选择文件<input type="file" name="importFile" data-micro-import-file accept=".xlsx,.xls,.csv" hidden /></label><b data-micro-import-name>尚未选择文件，当前展示模板预览</b></div><div class="micro-import-fields"><span>模板字段：合集 ID、学科、分类、适用年级、排序值、资源位类型、展示标签</span><span>排序策略：使用 Excel 中的排序值，导入后自动并入当前已上架列表</span></div><div class="table-wrap micro-import-preview"><table><thead><tr><th>合集信息</th><th>作者</th><th>分类</th><th>适用年级</th><th>排序值</th><th>资源位类型</th></tr></thead><tbody>${preview}</tbody></table></div><div class="form-hint">本次将模拟导入 ${microImportPreviewRows.length} 条新内容；已存在于资源位的内容会更新配置，不会重复创建。</div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button type="submit" class="btn btn-primary">确认导入并上架</button></div></form></div>`;
+  $("#modal-wrap").classList.remove("hidden");
+}
+
+function openMicroGradePlacementModal(collectionId) {
+  const item = microCourseItems.find((entry) => entry.collectionId === collectionId);
+  const collection = collectionById(collectionId);
+  if (!item || !collection) return;
+  const rows = MICRO_GRADES.map((grade) => {
+    const order = Number(item.gradePlacements?.[grade] || 0);
+    return `<tr><td><label class="micro-grade-check"><input type="checkbox" name="grade" value="${escapeHtml(grade)}" data-grade-toggle="${escapeHtml(grade)}" ${order ? "checked" : ""} />${escapeHtml(grade)}</label></td><td><input class="field micro-grade-order" type="number" min="1" max="99" name="order_${escapeHtml(grade)}" data-grade-order="${escapeHtml(grade)}" value="${order || ""}" placeholder="排序" ${order ? "" : "disabled"} /></td><td><span class="micro-grade-preview" data-grade-preview="${escapeHtml(grade)}">${order ? `C 端第 ${order} 位` : "未配置"}</span></td></tr>`;
+  }).join("");
+  $("#modal-wrap").innerHTML = `<div class="modal micro-grade-modal"><div class="modal-head"><div><h2>配置年级排序</h2><p>${escapeHtml(collection.title)} · ${escapeHtml(collection.id)}</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-grade-placement" data-collection-id="${escapeHtml(collectionId)}"><div class="modal-body"><div class="micro-grade-intro"><strong>同一剧集只维护一份内容</strong><span>勾选适用年级，并分别填写该剧集在各年级 C 端列表中的排序位置。</span></div><div class="micro-grade-table-wrap"><table class="micro-grade-table"><thead><tr><th>适用年级</th><th>排序值</th><th>效果回显</th></tr></thead><tbody>${rows}</tbody></table></div><div class="form-hint">例如：三年级填 1、四年级填 5，保存后同一剧集会在两个年级展示在不同位置。</div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" type="submit">保存年级排序</button></div></form></div>`;
+  $("#modal-wrap").classList.remove("hidden");
+}
+
+function openMicroBatchModal(batchAction) {
+  const ids = (state.microSelectedIds || []).filter((id) => microCourseItems.some((item) => item.collectionId === id));
+  if (!ids.length) { toast("请先选择资源位", "error"); return; }
+  const labels = { publish: "批量上架", remove: "批量移出", category: "批量设置分类", sort: "批量排序" };
+  const body = batchAction === "category" ? `<div class="form-field"><label>目标分类<em>*</em></label><select class="field" name="category" required>${microCategoryOptions("", false)}</select></div>` : batchAction === "sort" ? `<div class="form-field"><label>起始排序值<em>*</em></label><input class="field" type="number" min="1" name="startOrder" value="1" required /><span class="form-hint">按当前选择顺序依次编号。</span></div>` : `<div class="micro-batch-summary"><strong>已选择 ${ids.length} 个资源位</strong><span>${ids.map((id) => escapeHtml(collectionById(id)?.title || id)).join("、")}</span></div><p class="form-hint">${batchAction === "publish" ? "仅合集本身处于上架状态的内容会恢复到微课 Tab。" : "移出后内容仍保留在资源池，可随时重新上架。"}</p>`;
+  $("#modal-wrap").innerHTML = `<div class="modal micro-batch-modal"><div class="modal-head"><div><h2>${labels[batchAction]}</h2><p>对已选择的资源位统一执行运营操作。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-batch" data-batch-action="${batchAction}"><div class="modal-body">${body}</div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button type="submit" class="btn btn-primary">确认${labels[batchAction]}</button></div></form></div>`;
+  $("#modal-wrap").classList.remove("hidden");
+}
+
+function openMicroCategoryModal(id = "") {
+  const row = microCategoryRows.find((item) => item.id === id) || { id: "", name: "", type: "运营分类", enabled: true, order: microCategoryRows.length + 1 };
+  $("#modal-wrap").innerHTML = `<div class="modal micro-config-modal"><div class="modal-head"><div><h2>${id ? "编辑分类" : "新建分类"}</h2><p>分类用于配置微课 Tab 顶部的动态内容分组。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-category"><div class="modal-body"><input type="hidden" name="id" value="${escapeHtml(row.id)}" /><div class="form-grid"><div class="form-field full"><label>分类名称<em>*</em></label><input class="field" name="name" value="${escapeHtml(row.name)}" placeholder="例如：寒假专题" required /></div><div class="form-field"><label>分类类型</label><select class="field" name="type" ${row.type === "系统分类" ? "disabled" : ""}><option ${row.type === "运营分类" ? "selected" : ""}>运营分类</option><option ${row.type === "系统分类" ? "selected" : ""}>系统分类</option></select></div><div class="form-field"><label>排序值<em>*</em></label><input class="field" type="number" name="order" min="1" value="${row.order}" required /></div></div><label class="micro-form-check"><input type="checkbox" name="enabled" ${row.enabled ? "checked" : ""} /> 发布到 C 端分类导航</label></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button type="submit" class="btn btn-primary">保存分类</button></div></form></div>`;
+  $("#modal-wrap").classList.remove("hidden");
+}
+
+function openMicroAutomationModal(id = "") {
+  const row = microAutomationRules.find((item) => item.id === id) || { id: "", name: "", enabled: true, conditions: { status: "在架", paidType: "不限", category: "全部分类", minCompletion: 70 }, limit: 6, sortBy: "近7日播放量", sortDirection: "desc", updatedAt: "", lastRunAt: "尚未执行" };
+  const categoryOptions = `<option value="全部分类" ${row.conditions.category === "全部分类" ? "selected" : ""}>全部分类</option>${microCategoryOptions(row.conditions.category, false)}`;
+  $("#modal-wrap").innerHTML = `<div class="modal micro-config-modal"><div class="modal-head"><div><h2>${id ? "编辑自动化规则" : "新建自动化规则"}</h2><p>规则可按合集状态、付费类型、分类和完播率自动补充资源位。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-automation"><div class="modal-body"><input type="hidden" name="id" value="${escapeHtml(row.id)}" /><div class="form-field"><label>规则名称<em>*</em></label><input class="field" name="name" value="${escapeHtml(row.name)}" placeholder="例如：高完播率内容自动补位" required /></div><div class="form-grid"><div class="form-field"><label>合集状态</label><select class="field" name="conditionStatus"><option ${row.conditions.status === "在架" ? "selected" : ""}>在架</option><option ${row.conditions.status === "全部" ? "selected" : ""}>全部</option></select></div><div class="form-field"><label>付费类型</label><select class="field" name="paidType"><option ${row.conditions.paidType === "不限" ? "selected" : ""}>不限</option><option ${row.conditions.paidType === "免费" ? "selected" : ""}>免费</option><option ${row.conditions.paidType === "付费" ? "selected" : ""}>付费</option></select></div><div class="form-field"><label>内容分类</label><select class="field" name="conditionCategory">${categoryOptions}</select></div><div class="form-field"><label>最低完播率（%）</label><input class="field" type="number" min="0" max="100" name="minCompletion" value="${row.conditions.minCompletion}" /></div><div class="form-field"><label>资源位上限</label><input class="field" type="number" min="1" max="50" name="limit" value="${row.limit}" /></div><div class="form-field"><label>排序字段</label><select class="field" name="sortBy"><option ${row.sortBy === "近7日播放量" ? "selected" : ""}>近7日播放量</option><option ${row.sortBy === "完播率" ? "selected" : ""}>完播率</option><option ${row.sortBy === "更新时间" ? "selected" : ""}>更新时间</option></select></div><div class="form-field"><label>排序方向</label><select class="field" name="sortDirection"><option value="desc" ${row.sortDirection === "desc" ? "selected" : ""}>从高到低</option><option value="asc" ${row.sortDirection === "asc" ? "selected" : ""}>从低到高</option></select></div></div><label class="micro-form-check"><input type="checkbox" name="enabled" ${row.enabled ? "checked" : ""} /> 保存后启用规则</label></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button type="submit" class="btn btn-primary">保存规则</button></div></form></div>`;
+  $("#modal-wrap").classList.remove("hidden");
+}
+
+function executeMicroAutomation(id) {
+  const rule = microAutomationRules.find((item) => item.id === id);
+  if (!rule || !rule.enabled) return;
+  const existingIds = new Set(microCourseItems.filter((item) => item.status === "on").map((item) => item.collectionId));
+  let candidates = collections.filter((item) => (rule.conditions.status === "全部" || item.status === "on") && (rule.conditions.paidType === "不限" || (rule.conditions.paidType === "付费" ? item.paid : !item.paid)) && (rule.conditions.category === "全部分类" || microCourseItems.find((entry) => entry.collectionId === item.id)?.category === rule.conditions.category) && item.completion >= rule.conditions.minCompletion);
+  const direction = rule.sortDirection === "asc" ? -1 : 1;
+  candidates = candidates.sort((a, b) => { const metric = (item) => rule.sortBy === "完播率" ? item.completion : rule.sortBy === "更新时间" ? Date.parse(item.updated) : item.plays; return (metric(b) - metric(a)) * direction; }).slice(0, rule.limit);
+  let added = 0;
+  candidates.forEach((collection) => {
+    let item = microCourseItems.find((entry) => entry.collectionId === collection.id);
+    if (!item) { item = { collectionId: collection.id, subject: "待配置", category: rule.conditions.category === "全部分类" ? "待配置" : rule.conditions.category, order: 999, gradePlacements: {}, effective: "2026-10-28", exposure: 0, clicks: 0, status: "on" }; microCourseItems.push(item); added += 1; }
+    else if (item.status !== "on") { item.status = "on"; added += 1; }
+  });
+  normalizeMicroOrders();
+  rule.lastRunAt = "2026-12-24 15:20";
+  rule.updatedAt = rule.lastRunAt;
+  render();
+  toast(`规则执行完成，已${added ? `补充 ${added} 个内容` : "检查现有内容"}并重新编号`);
 }
 
 function openIncentiveRuleFormModal(ruleId = "", readonly = false) {
