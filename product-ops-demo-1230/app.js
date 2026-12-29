@@ -284,6 +284,25 @@ const settlementRows = [
 
 collections.forEach((item) => { item.removedEpisodes = []; item.freeEpisodes = []; });
 
+const knowledgeGraphRows = [
+  { collectionId: "COL-202610-018", tags: [{ level1: "科学启蒙", level2: "科学探究", level3: "实验观察" }, { level1: "科学启蒙", level2: "科学探究", level3: "动手实践" }] },
+  { collectionId: "COL-202610-021", tags: [{ level1: "成长素养", level2: "成长心理", level3: "情绪管理" }] },
+  { collectionId: "COL-202610-024", tags: [{ level1: "人文故事", level2: "阅读理解", level3: "中国故事" }, { level1: "人文故事", level2: "传统文化", level3: "节日习俗" }] }
+];
+const knowledgeGraphMockCollections = [
+  { id: "COL-202610-044", title: "国学启蒙：成语故事", author: "朵朵讲故事" },
+  { id: "COL-202610-045", title: "小小地理家：认识地图", author: "小鹿科学社" }
+];
+const knowledgeGraphMockIds = ["COL-202610-018", "COL-202610-021", "COL-202610-024", "COL-202610-031", "COL-202610-035", "COL-202610-041", "COL-202610-042", "COL-202610-043", "COL-202610-044", "COL-202610-045"];
+const knowledgeGraphTaxonomy = [
+  { name: "科学启蒙", children: [{ name: "科学探究", children: ["实验观察", "动手实践", "自然现象"] }, { name: "地理认知", children: ["地图启蒙", "空间认知"] }] },
+  { name: "成长素养", children: [{ name: "成长心理", children: ["情绪管理", "自我认知", "人际交往"] }, { name: "生活能力", children: ["习惯养成", "安全教育"] }] },
+  { name: "人文故事", children: [{ name: "阅读理解", children: ["故事阅读", "中国故事", "信息提取"] }, { name: "传统文化", children: ["节日习俗", "成语典故", "历史人物", "文化认知"] }] },
+  { name: "英语表达", children: [{ name: "日常表达", children: ["口语启蒙", "情景对话"] }, { name: "词汇积累", children: ["生活词汇", "主题词汇"] }] },
+  { name: "AI科技", children: [{ name: "创意表达", children: ["AI写作", "创意构思"] }, { name: "数字素养", children: ["人工智能", "信息安全"] }] },
+  { name: "艺术美育", children: [{ name: "音乐启蒙", children: ["节奏感知", "旋律欣赏"] }, { name: "视觉艺术", children: ["色彩认知", "艺术创作"] }] }
+];
+
 const state = {
   route: "collections",
   filters: { collectionStatus: "on" },
@@ -305,6 +324,7 @@ const routeMeta = {
   "aigc-analysis": { title: "数据分析", crumb: "AIGC量产管理 / 数据分析", description: "从产线、博主和作品多个维度分析审核通过率，定位生产质量问题。" },
   "aigc-videos": { title: "视频管理", crumb: "AIGC量产管理 / 视频管理", description: "查看 AIGC 量产视频的审核状态、归属项目和责任人。" },
   "micro-course": { title: "微课 Tab 运营", crumb: "产品运营 / 微课 Tab 运营", description: "用好每一个精选资源位，让好内容被更多用户看见。" },
+  "knowledge-graph": { title: "知识图谱运营", crumb: "产品运营 / 知识图谱运营", description: "配置知识图谱中的合集资源和知识点标签路径。" },
   "creator-income": { title: "创作者跟进", crumb: "创作者运营 / 创作者跟进", description: "按创作者和周期查看收入分成、账号状态与企业合作进展。" },
   "creator-incentives": { title: "分成与激励", crumb: "创作者运营 / 分成与激励", description: "配置作者分成比例、临时加成和可叠加的激励任务。" },
   "creator-workboard": { title: "作者作品看板", crumb: "创作者运营 / 作者作品看板", description: "追踪作者与作品的潜力状态、内容表现和投入产出。" },
@@ -384,6 +404,7 @@ function parseHashRoute() {
 function defaultFilters(route) {
   if (route === "collections") return { collectionStatus: "on", collectionPeriod: "30" };
   if (route === "micro-course") return { microView: "resources", microKeyword: "", microAuthor: "", microCategory: "", microGrade: "", microStatus: "on", microSlotType: "" };
+  if (route === "knowledge-graph") return { knowledgeGraphTitleKeyword: "", knowledgeGraphTagKeyword: "" };
   if (route === "aigc-analysis") return { aigcView: "pipeline", aigcPeriod: "30", aigcKeyword: "", aigcResult: "", aigcLines: aigcLineOptions.map((line) => line.id) };
   if (route === "aigc-videos") return { aigcVideoKeyword: "", aigcVideoResult: "" };
   if (route === "creator-income") return { incomeView: "authors", incomeMonth: "2026-10", incomeContract: "", incomeBank: "", incomeCreatorType: "", incomeBdOwner: "", incomeTrendRange: "30", incomeDashboardExpanded: false };
@@ -402,6 +423,7 @@ function render() {
     "aigc-analysis": renderAigcAnalysis,
     "aigc-videos": renderAigcVideos,
     "micro-course": renderMicroCourse,
+    "knowledge-graph": renderKnowledgeGraph,
     "creator-income": renderCreatorIncome,
     "creator-incentives": renderCreatorIncentives,
     "creator-workboard": renderCreatorWorkboard,
@@ -462,6 +484,7 @@ function publicSettlementsForSupplier(supplierId) {
 }
 
 function publicSettlementTotal(row) {
+  if (Number.isFinite(Number(row.manualAmount))) return Number(row.manualAmount);
   return row.authors.reduce((sum, author) => sum + Number(author.total || 0), 0);
 }
 
@@ -713,6 +736,106 @@ function renderMicroCategories() {
 function renderMicroAutomation() {
   const rows = microAutomationRules.map((row) => `<div class="micro-rule-card"><div class="micro-rule-main"><div class="micro-rule-title"><span class="micro-rule-icon">⚙</span><div><strong>${escapeHtml(row.name)}</strong><span>${escapeHtml(row.id)} · 更新于 ${escapeHtml(row.updatedAt)}</span></div></div><span class="micro-switch ${row.enabled ? "is-on" : ""}" data-action="toggle-micro-automation" data-id="${row.id}"><i></i>${row.enabled ? "启用" : "停用"}</span></div><div class="micro-rule-grid"><div><span>触发条件</span><strong>${escapeHtml(row.conditions.status)} · ${escapeHtml(row.conditions.paidType)} · ${escapeHtml(row.conditions.category)} · 完播率 ≥ ${row.conditions.minCompletion}%</strong></div><div><span>资源位上限</span><strong>前 ${row.limit} 个</strong></div><div><span>排序方式</span><strong>${escapeHtml(row.sortBy)} ${row.sortDirection === "desc" ? "↓" : "↑"}</strong></div><div><span>最近执行</span><strong>${escapeHtml(row.lastRunAt || "尚未执行")}</strong></div></div><div class="micro-rule-actions"><button class="btn btn-small btn-primary" data-action="execute-micro-automation" data-id="${row.id}" ${row.enabled ? "" : "disabled"}>立即执行</button><button class="btn btn-small" data-action="edit-micro-automation" data-id="${row.id}">编辑</button><button class="btn-text" data-action="toggle-micro-automation" data-id="${row.id}">${row.enabled ? "停用规则" : "启用规则"}</button></div></div>`).join("");
   return `<div class="card micro-config-note"><strong>自动化上架 / 排序</strong><span>按条件从合集池筛选内容，自动补充到微课资源位并重新编号；立即执行仅为 Demo Mock，不调用真实后端。</span></div><div class="micro-rule-list">${rows || emptyState("暂无自动化规则", "新建一条规则开始自动运营")}</div>`;
+}
+
+function knowledgeGraphRow(collectionId) {
+  return knowledgeGraphRows.find((row) => row.collectionId === collectionId);
+}
+
+function knowledgeGraphCollection(collectionId) {
+  return collectionById(collectionId) || knowledgeGraphMockCollections.find((item) => item.id === collectionId) || { id: collectionId, title: "未找到合集" };
+}
+
+function knowledgeGraphAutoTags(collection) {
+  const title = collection.title.toLowerCase();
+  if (collection.id === "COL-202610-044") return [{ level1: "人文故事", level2: "传统文化", level3: "成语典故" }, { level1: "人文故事", level2: "阅读理解", level3: "故事阅读" }, { level1: "成长素养", level2: "成长心理", level3: "自我认知" }, { level1: "英语表达", level2: "词汇积累", level3: "主题词汇" }, { level1: "艺术美育", level2: "视觉艺术", level3: "色彩认知" }];
+  if (title.includes("情绪")) return [{ level1: "成长素养", level2: "成长心理", level3: "情绪管理" }];
+  if (title.includes("绘本") || title.includes("故事")) return [{ level1: "人文故事", level2: "阅读理解", level3: "故事阅读" }, { level1: "人文故事", level2: "传统文化", level3: "文化认知" }];
+  if (title.includes("英语")) return [{ level1: "英语表达", level2: "日常表达", level3: "口语启蒙" }];
+  if (title.includes("写作") || title.includes("ai")) return [{ level1: "AI科技", level2: "创意表达", level3: "AI写作" }];
+  if (title.includes("音乐")) return [{ level1: "艺术美育", level2: "音乐启蒙", level3: "节奏感知" }];
+  return [{ level1: "科学启蒙", level2: "科学探究", level3: "实验观察" }, { level1: "科学启蒙", level2: "科学探究", level3: "动手实践" }];
+}
+
+function knowledgeGraphTagPath(tag) {
+  return [tag.level1, tag.level2, tag.level3].filter(Boolean).join(" > ");
+}
+
+function knowledgeGraphTagsHtml(tags) {
+  return tags.length ? `<div class="knowledge-graph-tags">${tags.map((tag) => `<span>${escapeHtml(knowledgeGraphTagPath(tag))}</span>`).join("")}</div>` : `<span class="muted">暂无知识点标签</span>`;
+}
+
+function renderKnowledgeGraph() {
+  const titleKeyword = String(state.filters.knowledgeGraphTitleKeyword || "").trim().toLowerCase();
+  const tagKeyword = String(state.filters.knowledgeGraphTagKeyword || "").trim().toLowerCase();
+  const filtered = knowledgeGraphRows.filter((row) => {
+    const collection = knowledgeGraphCollection(row.collectionId);
+    const titleMatched = !titleKeyword || [collection.title, collection.id].some((value) => String(value).toLowerCase().includes(titleKeyword));
+    const tagMatched = !tagKeyword || row.tags.some((tag) => knowledgeGraphTagPath(tag).toLowerCase().includes(tagKeyword));
+    return titleMatched && tagMatched;
+  });
+  const rows = filtered.map((row) => {
+    const collection = knowledgeGraphCollection(row.collectionId);
+    return `<tr><td><div class="title-cell"><div class="cover cover-2">${escapeHtml(collection.title.slice(0, 1))}</div><div><strong>${escapeHtml(collection.title)}</strong><span>${escapeHtml(collection.author || "—")}</span></div></div></td><td class="mono">${escapeHtml(collection.id)}</td><td>${knowledgeGraphTagsHtml(row.tags)}</td><td class="action-col"><div class="row-actions action-stack"><button class="btn-text" data-action="edit-knowledge-graph-tags" data-collection-id="${escapeHtml(collection.id)}">编辑标签</button><button class="btn-text danger" data-action="remove-knowledge-graph" data-collection-id="${escapeHtml(collection.id)}">移出图谱</button></div></td></tr>`;
+  }).join("");
+  return `${pageHead("产品运营", "知识图谱运营", "配置知识图谱下展示的合集资源位和知识点标签路径。", `<button class="btn btn-primary" data-action="open-knowledge-graph-add">＋ 新增图谱合集</button>`)}<div class="card filter-card"><div class="filter-row"><span class="filter-label">图谱筛选</span><div class="field-wrap"><span class="search-icon">⌕</span><input class="field search" data-filter="knowledgeGraphTitleKeyword" value="${escapeHtml(state.filters.knowledgeGraphTitleKeyword || "")}" placeholder="搜索合集标题 / ID" /></div><div class="field-wrap"><span class="search-icon">⌕</span><input class="field search" data-filter="knowledgeGraphTagKeyword" value="${escapeHtml(state.filters.knowledgeGraphTagKeyword || "")}" placeholder="搜索知识点名称" /></div><span class="filter-spacer"></span><button class="btn btn-small" data-action="clear-filters">清空筛选</button></div></div><div class="card table-card knowledge-graph-table-card"><div class="table-head"><div><span class="table-title">已配置图谱合集</span><span class="table-caption">共 ${filtered.length} 个结果</span></div><span class="sortable-hint">标签按完整路径展示，多个知识点分行显示</span></div><div class="table-wrap">${filtered.length ? `<table><thead><tr><th>合集标题</th><th>合集 ID</th><th>知识点标签路径</th><th class="action-col">操作</th></tr></thead><tbody>${rows}</tbody></table>` : emptyState("暂无匹配合集", "可搜索合集标题、ID或知识点名称")}</div></div>`;
+}
+
+function knowledgeGraphLevel1Options(selected = "") {
+  return `<option value="">请选择一级标签</option>${knowledgeGraphTaxonomy.map((item) => `<option value="${escapeHtml(item.name)}" ${item.name === selected ? "selected" : ""}>${escapeHtml(item.name)}</option>`).join("")}`;
+}
+
+function knowledgeGraphLevel2Options(level1 = "", selected = "") {
+  const parent = knowledgeGraphTaxonomy.find((item) => item.name === level1);
+  return `<option value="">请选择二级标签</option>${(parent?.children || []).map((item) => `<option value="${escapeHtml(item.name)}" ${item.name === selected ? "selected" : ""}>${escapeHtml(item.name)}</option>`).join("")}`;
+}
+
+function knowledgeGraphLevel3Options(level1 = "", level2 = "", selected = "") {
+  const parent = knowledgeGraphTaxonomy.find((item) => item.name === level1)?.children.find((item) => item.name === level2);
+  return `<option value="">请选择三级标签</option>${(parent?.children || []).map((item) => `<option value="${escapeHtml(item)}" ${item === selected ? "selected" : ""}>${escapeHtml(item)}</option>`).join("")}`;
+}
+
+function knowledgeGraphTagRowHtml(tag = {}) {
+  return `<div class="knowledge-tag-edit-row" data-knowledge-tag-row><select class="field" name="tagLevel1" data-knowledge-tag-level="1" required>${knowledgeGraphLevel1Options(tag.level1)}</select><span>›</span><select class="field" name="tagLevel2" data-knowledge-tag-level="2" required>${knowledgeGraphLevel2Options(tag.level1, tag.level2)}</select><span>›</span><select class="field" name="tagLevel3" data-knowledge-tag-level="3" required>${knowledgeGraphLevel3Options(tag.level1, tag.level2, tag.level3)}</select><button type="button" class="btn-text danger" data-action="remove-knowledge-graph-tag-row">移除</button></div>`;
+}
+
+function updateKnowledgeGraphCascadeRow(row) {
+  if (!row) return;
+  const level1 = row.querySelector('[data-knowledge-tag-level="1"]');
+  const level2 = row.querySelector('[data-knowledge-tag-level="2"]');
+  const level3 = row.querySelector('[data-knowledge-tag-level="3"]');
+  if (!level1 || !level2 || !level3) return;
+  if (document.activeElement === level1) {
+    level2.innerHTML = knowledgeGraphLevel2Options(level1.value);
+    level3.innerHTML = knowledgeGraphLevel3Options(level1.value, "");
+  } else if (document.activeElement === level2) {
+    level3.innerHTML = knowledgeGraphLevel3Options(level1.value, level2.value);
+  }
+}
+
+function knowledgeGraphPreviewHtml(value) {
+  const ids = [...new Set(String(value || "").split(/[、,，\s]+/).map((id) => id.trim()).filter(Boolean))];
+  if (!ids.length) return `<div class="knowledge-graph-preview-empty">输入合集 ID 后，确认前会在这里回显自动打标结果。</div>`;
+  return `<div class="knowledge-graph-preview-list">${ids.map((id) => { const collection = knowledgeGraphCollection(id); if (collection.title === "未找到合集") return `<div class="knowledge-graph-preview-row knowledge-graph-preview-card is-invalid"><strong>${escapeHtml(id)}</strong><span>未找到对应合集</span></div>`; const existing = knowledgeGraphRow(id); const tags = existing?.tags || knowledgeGraphAutoTags(collection); return `<div class="knowledge-graph-preview-row knowledge-graph-preview-card" data-knowledge-graph-preview-item data-collection-id="${escapeHtml(id)}"><div class="knowledge-graph-preview-card-head"><div><strong>${escapeHtml(collection.title)}</strong><span class="mono">${escapeHtml(collection.id)}</span></div>${existing ? `<b class="knowledge-graph-added">已加入图谱</b>` : `<span class="knowledge-graph-auto-label">自动打标结果</span>`}</div><div class="knowledge-graph-preview-tag-editor" data-knowledge-graph-preview-tags="${escapeHtml(id)}">${tags.map((tag) => knowledgeGraphTagRowHtml(tag)).join("")}</div><button type="button" class="btn btn-small knowledge-graph-preview-add" data-action="add-knowledge-graph-preview-tag-row" data-collection-id="${escapeHtml(id)}">＋ 添加知识点标签</button></div>`; }).join("")}</div>`;
+}
+
+function updateKnowledgeGraphPreview(value) {
+  const node = $("[data-knowledge-graph-preview]");
+  if (node) node.innerHTML = knowledgeGraphPreviewHtml(value);
+}
+
+function openKnowledgeGraphAddModal() {
+  $("#modal-wrap").innerHTML = `<div class="modal knowledge-graph-add-modal"><div class="modal-head"><div><h2>新增图谱合集</h2><p>输入合集 ID 后，系统会自动回显合集和知识点标签。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="knowledge-graph-add"><div class="modal-body"><div class="form-field"><label>合集 ID<em>*</em></label><div class="knowledge-graph-id-entry"><input class="field" name="collectionIds" data-knowledge-graph-ids placeholder="例如：COL-202610-018, COL-202610-021" autocomplete="off" required /><button class="btn btn-small" type="button" data-action="fill-knowledge-graph-mock-ids">填充 10 个 Mock ID</button></div><span class="form-hint">支持输入多个合集 ID，使用逗号分隔。</span></div><div class="knowledge-graph-preview" data-knowledge-graph-preview>${knowledgeGraphPreviewHtml("")}</div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" type="submit">确认加入图谱</button></div></form></div>`;
+  $("#modal-wrap").classList.remove("hidden");
+}
+
+function openKnowledgeGraphTagModal(collectionId) {
+  const collection = knowledgeGraphCollection(collectionId);
+  const row = knowledgeGraphRow(collectionId);
+  if (!collection || !row) return;
+  const tagRows = row.tags.map((tag) => knowledgeGraphTagRowHtml(tag)).join("");
+  $("#modal-wrap").innerHTML = `<div class="modal knowledge-graph-edit-modal"><div class="modal-head"><div><h2>编辑知识点标签</h2><p>${escapeHtml(collection.title)} · ${escapeHtml(collection.id)}</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="knowledge-graph-edit" data-collection-id="${escapeHtml(collectionId)}"><div class="modal-body"><div class="public-info-note">一级、二级、三级标签均可调整；一个合集可配置多个知识点路径。</div><div class="knowledge-tag-edit-list" data-knowledge-tag-list>${tagRows}</div><button type="button" class="btn btn-small" data-action="add-knowledge-graph-tag-row">＋ 添加三级标签</button></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" type="submit">保存标签</button></div></form></div>`;
+  $("#modal-wrap").classList.remove("hidden");
 }
 
 function renderCreatorIncomeLegacy() {
@@ -1118,6 +1241,7 @@ function handleInput(event) {
     }
     return;
   }
+  if (target.matches("[data-knowledge-graph-ids]")) { updateKnowledgeGraphPreview(target.value); return; }
   if (target.matches("[data-grade-order]")) {
     const preview = target.closest("tr")?.querySelector("[data-grade-preview]");
     if (preview) preview.textContent = target.value ? `C 端第 ${target.value} 位` : "未配置";
@@ -1132,6 +1256,7 @@ function handleInput(event) {
 
 function handleChange(event) {
   const target = event.target;
+  if (target.matches("[data-knowledge-tag-level]")) { updateKnowledgeGraphCascadeRow(target.closest("[data-knowledge-tag-row]")); return; }
   if (target.matches("[data-micro-select-all]")) {
     const visible = [...document.querySelectorAll("[data-micro-select]")].map((node) => node.dataset.microSelect);
     const current = new Set(state.microSelectedIds || []);
@@ -1204,6 +1329,42 @@ function handleSubmit(event) {
       if (state.route === "settlements") render();
       toast(`结算单 ${settlementNo} 状态查询完成`);
     }, 1200);
+    return;
+  }
+  if (form.dataset.form === "public-settlement-entry") {
+    event.preventDefault();
+    const data = new FormData(form);
+    const supplierId = String(data.get("supplierId") || "");
+    const settlementPeriod = String(data.get("period") || "人工离线录入");
+    const settlementNo = String(data.get("settlementNo") || "").trim().toUpperCase();
+    const settlementAmount = Number(data.get("settlementAmount") || 0);
+    const supplier = publicCreatorSuppliers.find((item) => item.id === supplierId);
+    if (!supplier) { toast("未找到对应企业", "error"); return; }
+    if (!settlementNo) { toast("请输入人工离线结算单号", "error"); return; }
+    if (!/^[-A-Z0-9_]+$/.test(settlementNo)) { toast("结算单号仅支持字母、数字、短横线和下划线", "error"); return; }
+    if (publicSettlementRows.some((row) => row.no === settlementNo)) { toast("该结算单号已存在，不能重复录入", "error"); return; }
+    if (!Number.isFinite(settlementAmount) || settlementAmount <= 0) { toast("请输入大于 0 的结算金额", "error"); return; }
+    publicSettlementRows.unshift({
+      supplierId,
+      no: settlementNo,
+      period: settlementPeriod,
+      status: "pending",
+      statusText: "人工录入 · 待打款",
+      initiatedAt: "2026-12-28 15:20",
+      beneficiary: { companyName: supplier.companyName, enterpriseCode: supplier.enterpriseCode },
+      contractNumber: "—",
+      conversionRate: "—",
+      watchRate: "—",
+      initiatedBy: { name: `${currentOperator.name}（${currentOperator.employeeId}）`, phone: "010-6888-1201", time: "2026-12-28 15:20" },
+      confirmedBy: null,
+      invoice: { title: supplier.companyName, taxNo: supplier.enterpriseCode, amount: settlementAmount, code: `INV-OFFLINE-${settlementNo}` },
+      authors: [],
+      manualAmount: settlementAmount,
+      manualEntry: true
+    });
+    closeAllOverlays();
+    openPublicSettlementList(supplierId);
+    toast(`人工离线结算单 ${settlementNo} 已录入`);
     return;
   }
   if (form.dataset.form === "public-bank-account") {
@@ -1383,6 +1544,45 @@ function handleSubmit(event) {
     closeAllOverlays(); render(); toast(existing ? "激励任务已更新" : "激励任务已创建");
     return;
   }
+  if (form.dataset.form === "knowledge-graph-add") {
+    event.preventDefault();
+    const data = new FormData(form);
+    const ids = [...new Set(String(data.get("collectionIds") || "").split(/[、,，\s]+/).map((id) => id.trim()).filter(Boolean))];
+    const validCollections = ids.map((id) => knowledgeGraphCollection(id)).filter((collection) => collection.title !== "未找到合集");
+    const existingIds = validCollections.filter((collection) => knowledgeGraphRow(collection.id)).map((collection) => collection.id);
+    const newCollections = validCollections.filter((collection) => !knowledgeGraphRow(collection.id));
+    const previewItems = [...form.querySelectorAll("[data-knowledge-graph-preview-item]")].map((item) => ({ collectionId: item.dataset.collectionId, tags: [...item.querySelectorAll("[data-knowledge-tag-row]")].map((tagRow) => ({ level1: tagRow.querySelector('[data-knowledge-tag-level="1"]')?.value || "", level2: tagRow.querySelector('[data-knowledge-tag-level="2"]')?.value || "", level3: tagRow.querySelector('[data-knowledge-tag-level="3"]')?.value || "" })).filter((tag) => tag.level1 && tag.level2 && tag.level3) }));
+    if (!ids.length) { toast("请输入至少一个合集 ID", "error"); return; }
+    if (!validCollections.length) { toast("未找到可加入图谱的合集 ID", "error"); return; }
+    if (previewItems.some((item) => !item.tags.length)) { toast("请为每个合集至少保留一条完整的三级知识点路径", "error"); return; }
+    validCollections.forEach((collection) => {
+      const preview = previewItems.find((item) => item.collectionId === collection.id);
+      const tags = preview?.tags || knowledgeGraphAutoTags(collection);
+      const existing = knowledgeGraphRow(collection.id);
+      if (existing) existing.tags = tags;
+      else knowledgeGraphRows.push({ collectionId: collection.id, tags });
+    });
+    closeAllOverlays();
+    render();
+    toast(existingIds.length ? `${existingIds.length} 个合集已加入图谱，其余合集已完成新增` : `已新增 ${newCollections.length} 个图谱合集`);
+    return;
+  }
+  if (form.dataset.form === "knowledge-graph-edit") {
+    event.preventDefault();
+    const data = new FormData(form);
+    const collectionId = String(form.dataset.collectionId || "");
+    const row = knowledgeGraphRow(collectionId);
+    const level1 = data.getAll("tagLevel1").map((value) => String(value).trim());
+    const level2 = data.getAll("tagLevel2").map((value) => String(value).trim());
+    const level3 = data.getAll("tagLevel3").map((value) => String(value).trim());
+    const tags = level1.map((value, index) => ({ level1: value, level2: level2[index] || "", level3: level3[index] || "" })).filter((tag) => tag.level1 && tag.level2 && tag.level3);
+    if (!row || !tags.length) { toast("至少保留一条完整的三级知识点路径", "error"); return; }
+    row.tags = tags;
+    closeAllOverlays();
+    render();
+    toast("知识点标签已更新");
+    return;
+  }
   if (form.dataset.form === "micro-grade-placement") {
     event.preventDefault();
     const data = new FormData(form);
@@ -1496,6 +1696,19 @@ function handleClick(event) {
   if (action === "edit-micro-automation") { openMicroAutomationModal(target.dataset.id); return; }
   if (action === "toggle-micro-automation") { const row = microAutomationRules.find((item) => item.id === target.dataset.id); if (row) { row.enabled = !row.enabled; render(); toast(`规则已${row.enabled ? "启用" : "停用"}`); } return; }
   if (action === "execute-micro-automation") { executeMicroAutomation(target.dataset.id); return; }
+  if (action === "open-knowledge-graph-add") { openKnowledgeGraphAddModal(); return; }
+  if (action === "fill-knowledge-graph-mock-ids") { const input = $("[data-knowledge-graph-ids]"); if (input) { input.value = knowledgeGraphMockIds.join(", "); updateKnowledgeGraphPreview(input.value); } return; }
+  if (action === "add-knowledge-graph-preview-tag-row") { const list = [...document.querySelectorAll("[data-knowledge-graph-preview-tags]")].find((node) => node.dataset.knowledgeGraphPreviewTags === target.dataset.collectionId); if (list) list.insertAdjacentHTML("beforeend", knowledgeGraphTagRowHtml()); return; }
+  if (action === "edit-knowledge-graph-tags") { openKnowledgeGraphTagModal(target.dataset.collectionId); return; }
+  if (action === "add-knowledge-graph-tag-row") { const list = $("[data-knowledge-tag-list]"); if (list) list.insertAdjacentHTML("beforeend", knowledgeGraphTagRowHtml()); return; }
+  if (action === "remove-knowledge-graph-tag-row") { const row = target.closest("[data-knowledge-tag-row]"); if (row) row.remove(); return; }
+  if (action === "remove-knowledge-graph") {
+    const collectionId = target.dataset.collectionId;
+    const collection = knowledgeGraphCollection(collectionId);
+    if (!collection) return;
+    confirmAction("确认移出知识图谱？", `移出「${collection.title}」后，C 端将不再展示其图谱标签和资源入口。`, () => { const index = knowledgeGraphRows.findIndex((row) => row.collectionId === collectionId); if (index >= 0) knowledgeGraphRows.splice(index, 1); render(); toast("合集已移出知识图谱"); });
+    return;
+  }
   if (action === "open-public-creator") { openPublicCreatorModalV2(); return; }
   if (action === "select-public-contract") { selectPublicContract(target.dataset.contractId); return; }
   if (action === "edit-public-association") { openPublicAssociationModal(target.dataset.authorId); return; }
@@ -1503,7 +1716,9 @@ function handleClick(event) {
   if (action === "open-public-authors-modal") { openPublicAuthorsModal(target.dataset.supplierId); return; }
   if (action === "open-public-contract-modal") { openPublicContractModal(target.dataset.supplierId); return; }
   if (action === "open-public-settlements") { openPublicSettlementList(target.dataset.supplierId); return; }
+  if (action === "open-public-settlement-entry") { openPublicSettlementEntryModal(target.dataset.supplierId, target.dataset.period); return; }
   if (action === "view-public-settlement") { openPublicSettlementDetail(target.dataset.supplierId, target.dataset.settlementNo); return; }
+  if (action === "download-public-settlement-package") { downloadPublicSettlementPackage(target.dataset.supplierId, target.dataset.settlementNo); return; }
   if (action === "back-public-settlements") { openPublicSettlementList(target.dataset.supplierId); return; }
   if (action === "view-public-settlement-attachment") { openPublicSettlementAttachment(target.dataset.supplierId, target.dataset.settlementNo, target.dataset.attachment); return; }
   if (action === "set-public-primary") {
@@ -1816,13 +2031,20 @@ function openCollectionDrawer(id) {
   $("#drawer").classList.remove("hidden"); $("#overlay").classList.remove("hidden");
 }
 
+function openPublicSettlementEntryModal(supplierId, period = "") {
+  const supplier = publicCreatorSuppliers.find((item) => item.id === supplierId);
+  if (!supplier) return;
+  $("#modal-wrap").innerHTML = `<div class="modal public-settlement-entry-modal"><div class="modal-head"><div><h2>录入结算</h2><p>${escapeHtml(supplier.companyName)} · 人工离线结算</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="public-settlement-entry"><input type="hidden" name="supplierId" value="${escapeHtml(supplier.id)}" /><input type="hidden" name="period" value="${escapeHtml(period)}" /><div class="modal-body"><div class="public-info-note">用于补录已在线下创建完成的结算单，仅记录结算单号和结算金额，不生成账号明细。</div><div class="form-field"><label>对应账期</label><input class="field" value="${escapeHtml(period || "未指定账期")}" disabled /></div><div class="form-field"><label>人工离线结算单号<em>*</em></label><input class="field" name="settlementNo" placeholder="例如：OFFLINE-202612-001" autocomplete="off" required /><span class="form-hint">结算单号录入后不可重复。</span></div><div class="form-field"><label>结算金额（元）<em>*</em></label><input class="field" type="number" name="settlementAmount" min="0.01" step="0.01" placeholder="请输入结算金额" required /></div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" type="submit">确认录入</button></div></form></div>`;
+  $("#modal-wrap").classList.remove("hidden");
+}
+
 function openPublicSettlementList(supplierId) {
   const supplier = publicCreatorSuppliers.find((item) => item.id === supplierId);
   if (!supplier) return;
   const rows = publicSettlementsForSupplier(supplierId);
   const primary = primaryAccountForSupplier(supplier);
-  const rowsHtml = rows.map((row) => `<tr><td><strong class="mono">${escapeHtml(row.no)}</strong></td><td>${escapeHtml(row.period)}</td><td class="mono strong">${formatMoney(publicSettlementTotal(row))}</td><td>${statusTag(row.status === "confirmed" ? "done" : row.status === "pending" ? "pending" : "processing", row.statusText)}</td><td class="muted">${escapeHtml(row.initiatedAt)}</td><td class="action-col"><button class="btn-text" data-action="view-public-settlement" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}">查看结算单</button></td></tr>`).join("");
-  $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>企业结算单</h2><p>${escapeHtml(supplier.companyName)} · ${escapeHtml(supplier.enterpriseCode)}</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body public-settlement-list-drawer"><div class="public-settlement-summary"><div><span>乙方收款主体</span><strong>${escapeHtml(supplier.companyName)}</strong></div><div><span>当前收款账号</span><strong>${escapeHtml((publicSupplierBankAccounts(supplier).find((item) => item.id === supplier.selectedBankAccountId) || publicSupplierBankAccounts(supplier)[0]).label)}</strong></div><div><span>主账号</span><strong>${escapeHtml(publicPrimaryAccountLabel(primary))}</strong></div></div><div class="detail-section"><div class="detail-section-head"><h4>电子结算单</h4><span class="muted">共 ${rows.length} 份 · 直接查看</span></div><div class="table-wrap public-settlement-list-table"><table><thead><tr><th>结算单号</th><th>账期月份</th><th>结算金额</th><th>打款状态</th><th>发起时间</th><th class="action-col">操作</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="6">${emptyState("暂无结算单", "该企业还没有生成电子结算单")}</td></tr>`}</tbody></table></div></div></div>`;
+  const rowsHtml = rows.map((row) => `<tr><td><strong class="mono">${escapeHtml(row.no)}</strong></td><td>${escapeHtml(row.period)}</td><td class="mono strong">${formatMoney(publicSettlementTotal(row))}</td><td>${statusTag(row.status === "confirmed" ? "done" : row.status === "pending" ? "pending" : "processing", row.statusText)}</td><td class="muted">${escapeHtml(row.initiatedAt)}</td><td class="action-col"><div class="row-actions action-stack"><button class="btn-text" data-action="view-public-settlement" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}">查看结算单</button><button class="btn-text public-settlement-action" data-action="open-public-settlement-entry" data-supplier-id="${escapeHtml(supplier.id)}" data-period="${escapeHtml(row.period)}">录入结算</button></div></td></tr>`).join("");
+  $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>企业结算单</h2><p>${escapeHtml(supplier.companyName)} · ${escapeHtml(supplier.enterpriseCode)}</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body public-settlement-list-drawer"><div class="public-settlement-summary"><div><span>乙方收款主体</span><strong>${escapeHtml(supplier.companyName)}</strong></div><div><span>当前收款账号</span><strong>${escapeHtml((publicSupplierBankAccounts(supplier).find((item) => item.id === supplier.selectedBankAccountId) || publicSupplierBankAccounts(supplier)[0]).label)}</strong></div><div><span>主账号</span><strong>${escapeHtml(publicPrimaryAccountLabel(primary))}</strong></div></div><div class="detail-section"><div class="detail-section-head"><div><h4>电子结算单</h4><span class="muted">共 ${rows.length} 份 · 直接查看</span></div></div><div class="table-wrap public-settlement-list-table"><table><thead><tr><th>结算单号</th><th>账期月份</th><th>结算金额</th><th>打款状态</th><th>发起时间</th><th class="action-col">操作</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="6">${emptyState("暂无结算单", "该企业还没有生成电子结算单")}</td></tr>`}</tbody></table></div></div></div>`;
   $("#drawer").classList.remove("hidden"); $("#overlay").classList.remove("hidden");
 }
 
@@ -1833,11 +2055,15 @@ function openPublicSettlementDetail(supplierId, settlementNo) {
   const primary = primaryAccountForSupplier(supplier);
   const bankAccount = publicSupplierBankAccounts(supplier).find((item) => item.id === supplier.selectedBankAccountId) || publicSupplierBankAccounts(supplier)[0];
   const total = publicSettlementTotal(row);
-  const amountRows = row.authors.map((author) => `<tr><td><strong>${escapeHtml(author.author)}</strong><span class="table-subtext mono">${escapeHtml(author.authorId)}</span></td><td class="mono">${formatMoney(author.validGmv)}</td><td class="mono">${formatMoney(author.conversionShare)}</td><td class="mono">${formatMoney(author.watchShare)}</td><td class="mono text-warning">-${formatMoney(author.refund)}</td><td class="mono strong">${formatMoney(author.total)}</td></tr>`).join("");
+  const amountValidGmv = row.manualEntry ? "—" : formatMoney(row.authors.reduce((sum, item) => sum + item.validGmv, 0));
+  const amountConversionShare = row.manualEntry ? "—" : formatMoney(row.authors.reduce((sum, item) => sum + item.conversionShare, 0));
+  const amountWatchShare = row.manualEntry ? "—" : formatMoney(row.authors.reduce((sum, item) => sum + item.watchShare, 0));
+  const amountRefund = row.manualEntry ? "—" : `-${formatMoney(row.authors.reduce((sum, item) => sum + item.refund, 0))}`;
+  const amountRows = row.manualEntry ? `<tr><td><strong>人工离线结算</strong><span class="table-subtext mono">${escapeHtml(row.no)}</span></td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td><td class="mono strong">${formatMoney(row.manualAmount)}</td></tr>` : row.authors.map((author) => `<tr><td><strong>${escapeHtml(author.author)}</strong><span class="table-subtext mono">${escapeHtml(author.authorId)}</span></td><td class="mono">${formatMoney(author.validGmv)}</td><td class="mono">${formatMoney(author.conversionShare)}</td><td class="mono">${formatMoney(author.watchShare)}</td><td class="mono text-warning">-${formatMoney(author.refund)}</td><td class="mono strong">${formatMoney(author.total)}</td></tr>`).join("");
   const confirmationAccount = publicPrimaryAccountLabel(primary);
   const confirmationHtml = `<div class="public-confirmation-grid"><div><span>甲方发起结算</span><strong>${escapeHtml(row.initiatedBy.name)}</strong><small>${escapeHtml(row.initiatedBy.time)} · ${escapeHtml(row.initiatedBy.phone)}</small></div><div><span>乙方主账号确认</span><strong>${row.confirmedBy ? escapeHtml(confirmationAccount) : "待主账号确认"}</strong><small>${row.confirmedBy ? `${escapeHtml(row.confirmedBy.time)} · 联系电话：${escapeHtml(primary?.phone || row.confirmedBy.phone)}` : primary ? `主账号：${escapeHtml(confirmationAccount)}` : "请先设置企业主账号"}</small></div></div>`;
   const pendingField = (label, value) => `<div><span>${label}</span><strong class="pending-confirm">${escapeHtml(value)}</strong></div>`;
-  $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>电子结算单</h2><p>${escapeHtml(row.no)} · ${escapeHtml(row.period)}</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body public-settlement-detail-drawer"><div class="public-settlement-detail-head"><div><span class="eyebrow">结算单号</span><strong class="mono">${escapeHtml(row.no)}</strong><p>${escapeHtml(row.period)} · 发起于 ${escapeHtml(row.initiatedAt)}</p></div><span>${statusTag(row.status === "confirmed" ? "done" : row.status === "pending" ? "pending" : "processing", row.statusText)}</span></div><div class="detail-section"><div class="detail-section-head"><h4>乙方收款主体信息</h4><span class="muted">以当前企业收款资料为准</span></div><div class="aigc-detail-grid"><div><span>企业名称</span><strong>${escapeHtml(row.beneficiary.companyName)}</strong></div><div><span>企业代码</span><strong class="mono">${escapeHtml(row.beneficiary.enterpriseCode)}</strong></div><div><span>收款账号</span><strong class="mono">${escapeHtml(bankAccount.label)}</strong></div><div><span>主账号</span><strong>${escapeHtml(publicPrimaryAccountLabel(primary))}</strong></div></div></div><div class="detail-section"><div class="detail-section-head"><h4>结算金额清单</h4><span class="muted">账期：${escapeHtml(row.period)}</span></div><div class="table-wrap public-settlement-amount-table"><table><thead><tr><th>作品 / 账号</th><th>有效 GMV</th><th>转化分成</th><th>时长分成</th><th>退款扣减</th><th>账号总结算</th></tr></thead><tbody>${amountRows}</tbody><tfoot><tr><td>多个账号合计</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.validGmv, 0))}</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.conversionShare, 0))}</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.watchShare, 0))}</td><td class="mono text-warning">-${formatMoney(row.authors.reduce((sum, item) => sum + item.refund, 0))}</td><td class="mono strong">${formatMoney(total)}</td></tr></tfoot></table></div></div><div class="detail-section"><div class="detail-section-head"><h4>待确认合同字段</h4><span class="muted">结算前需要补充确认</span></div><div class="aigc-detail-grid settlement-pending-grid">${pendingField("合同编号", row.contractNumber)}${pendingField("转化分成比例", row.conversionRate)}${pendingField("时长分成比例", row.watchRate)}</div></div><div class="detail-section"><div class="detail-section-head"><h4>双方确认操作记录</h4><span class="muted">主账号接收企业结算确认单</span></div>${confirmationHtml}</div><div class="detail-section"><div class="detail-section-head"><h4>附件</h4><span class="muted">页面内直接查看，不执行下载</span></div><div class="public-settlement-attachments"><button class="attachment-preview-card" data-action="view-public-settlement-attachment" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}" data-attachment="amount"><span class="attachment-icon">▤</span><span><strong>金额明细</strong><small>查看每个账号每日有效订单与转化分成</small></span><b>查看</b></button><button class="attachment-preview-card" data-action="view-public-settlement-attachment" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}" data-attachment="invoice"><span class="attachment-icon pdf">PDF</span><span><strong>乙方电子发票 PDF</strong><small>${escapeHtml(row.invoice.code)} · 页面预览</small></span><b>查看</b></button></div></div><div class="detail-section public-settlement-back"><button class="btn" data-action="back-public-settlements" data-supplier-id="${escapeHtml(supplier.id)}">← 返回结算单列表</button></div></div>`;
+  $("#drawer").innerHTML = `<div class="drawer-head"><div><h2>电子结算单</h2><p>${escapeHtml(row.no)} · ${escapeHtml(row.period)}</p></div><button class="close-btn" data-action="close-drawer">×</button></div><div class="drawer-body public-settlement-detail-drawer"><div class="public-settlement-detail-head"><div><span class="eyebrow">结算单号</span><strong class="mono">${escapeHtml(row.no)}</strong><p>${escapeHtml(row.period)} · 发起于 ${escapeHtml(row.initiatedAt)}</p></div><span>${statusTag(row.status === "confirmed" ? "done" : row.status === "pending" ? "pending" : "processing", row.statusText)}</span></div><div class="detail-section"><div class="detail-section-head"><h4>乙方收款主体信息</h4><span class="muted">以当前企业收款资料为准</span></div><div class="aigc-detail-grid"><div><span>企业名称</span><strong>${escapeHtml(row.beneficiary.companyName)}</strong></div><div><span>企业代码</span><strong class="mono">${escapeHtml(row.beneficiary.enterpriseCode)}</strong></div><div><span>收款账号</span><strong class="mono">${escapeHtml(bankAccount.label)}</strong></div><div><span>主账号</span><strong>${escapeHtml(publicPrimaryAccountLabel(primary))}</strong></div></div></div><div class="detail-section"><div class="detail-section-head"><h4>结算金额清单</h4><span class="muted">账期：${escapeHtml(row.period)}</span></div><div class="table-wrap public-settlement-amount-table"><table><thead><tr><th>作品 / 账号</th><th>有效 GMV</th><th>转化分成</th><th>时长分成</th><th>退款扣减</th><th>账号总结算</th></tr></thead><tbody>${amountRows}</tbody><tfoot><tr><td>多个账号合计</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.validGmv, 0))}</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.conversionShare, 0))}</td><td class="mono">${formatMoney(row.authors.reduce((sum, item) => sum + item.watchShare, 0))}</td><td class="mono text-warning">-${formatMoney(row.authors.reduce((sum, item) => sum + item.refund, 0))}</td><td class="mono strong">${formatMoney(total)}</td></tr></tfoot></table></div></div><div class="detail-section"><div class="detail-section-head"><h4>待确认合同字段</h4><span class="muted">结算前需要补充确认</span></div><div class="aigc-detail-grid settlement-pending-grid">${pendingField("合同编号", row.contractNumber)}${pendingField("转化分成比例", row.conversionRate)}${pendingField("时长分成比例", row.watchRate)}</div></div><div class="detail-section"><div class="detail-section-head"><h4>双方确认操作记录</h4><span class="muted">主账号接收企业结算确认单</span></div>${confirmationHtml}</div><div class="detail-section"><div class="detail-section-head"><h4>附件</h4><span class="muted">页面内查看，或通过底部按钮下载全部文件</span></div><div class="public-settlement-attachments"><button class="attachment-preview-card" data-action="view-public-settlement-attachment" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}" data-attachment="amount"><span class="attachment-icon">▤</span><span><strong>金额明细</strong><small>查看每个账号每日有效订单与转化分成</small></span><b>查看</b></button><button class="attachment-preview-card" data-action="view-public-settlement-attachment" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}" data-attachment="invoice"><span class="attachment-icon pdf">PDF</span><span><strong>乙方电子发票 PDF</strong><small>${escapeHtml(row.invoice.code)} · 页面预览</small></span><b>查看</b></button></div></div><div class="detail-section public-settlement-back"><button class="btn" data-action="back-public-settlements" data-supplier-id="${escapeHtml(supplier.id)}">← 返回结算单列表</button><button class="btn btn-primary" data-action="download-public-settlement-package" data-supplier-id="${escapeHtml(supplier.id)}" data-settlement-no="${escapeHtml(row.no)}">↓ 下载结算单及附件</button></div></div>`;
   $("#drawer").classList.remove("hidden"); $("#overlay").classList.remove("hidden");
 }
 
@@ -2294,10 +2520,157 @@ function toast(message, type = "success") {
   const node = document.createElement("div"); node.className = `toast ${type === "error" ? "error" : ""}`; node.textContent = message; $("#toast-stack").appendChild(node); setTimeout(() => node.remove(), 2800);
 }
 
-function downloadCsv(filename, rows, headers) {
+function downloadBlob(filename, blob) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.style.display = "none";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function createCsvBlob(rows, headers) {
   const keys = Object.keys(rows[0] || {});
   const lines = [headers.join(","), ...rows.map((row) => keys.map((key) => `"${String(row[key] ?? "").replace(/"/g, '""')}"`).join(","))];
-  const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  return new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+}
+
+function wrapPdfLine(value, maxLength = 38) {
+  const text = String(value ?? "");
+  if (!text) return [""];
+  const chars = Array.from(text);
+  const lines = [];
+  for (let index = 0; index < chars.length; index += maxLength) lines.push(chars.slice(index, index + maxLength).join(""));
+  return lines;
+}
+
+function createImagePdfBlob(lines) {
+  const canvas = document.createElement("canvas");
+  const width = 1500;
+  const lineHeight = 48;
+  const padding = 82;
+  const wrappedLines = lines.flatMap((line) => wrapPdfLine(line));
+  canvas.width = width;
+  canvas.height = Math.max(900, padding * 2 + wrappedLines.length * lineHeight);
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "#26324d";
+  context.font = "700 42px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+  context.fillText(wrappedLines.shift() || "电子结算单", padding, padding + 10);
+  context.strokeStyle = "#d9deeb";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(padding, padding + 38);
+  context.lineTo(width - padding, padding + 38);
+  context.stroke();
+  context.fillStyle = "#3c465f";
+  context.font = "26px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+  wrappedLines.forEach((line, index) => context.fillText(line, padding, padding + 94 + index * lineHeight));
+
+  const data = canvas.toDataURL("image/jpeg", 0.94).split(",")[1];
+  const jpegBytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
+  const encoder = new TextEncoder();
+  const chunks = [];
+  const offsets = [0];
+  let byteLength = 0;
+  const append = (value) => {
+    const chunk = value instanceof Uint8Array ? value : encoder.encode(value);
+    chunks.push(chunk);
+    byteLength += chunk.length;
+  };
+  const appendObject = (number, body) => {
+    offsets[number] = byteLength;
+    append(`${number} 0 obj\n${body}\nendobj\n`);
+  };
+  append("%PDF-1.4\n%\n");
+  appendObject(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  appendObject(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  appendObject(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
+  offsets[4] = byteLength;
+  append(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+  append(jpegBytes);
+  append("\nendstream\nendobj\n");
+  const pageWidth = 595;
+  const pageHeight = 842;
+  const scale = Math.min(pageWidth / canvas.width, pageHeight / canvas.height);
+  const imageWidth = Math.round(canvas.width * scale);
+  const imageHeight = Math.round(canvas.height * scale);
+  const imageX = Math.round((pageWidth - imageWidth) / 2);
+  const imageY = Math.round((pageHeight - imageHeight) / 2);
+  const content = `q ${imageWidth} 0 0 ${imageHeight} ${imageX} ${imageY} cm /Im0 Do Q`;
+  appendObject(5, `<< /Length ${encoder.encode(content).length} >>\nstream\n${content}\nendstream`);
+  const xrefOffset = byteLength;
+  append(`xref\n0 6\n0000000000 65535 f \n${[1, 2, 3, 4, 5].map((number) => `${String(offsets[number]).padStart(10, "0")} 00000 n `).join("\n")}\ntrailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+function publicSettlementPdfLines(row, bankAccount, primary) {
+  const total = publicSettlementTotal(row);
+  const lines = [
+    "电子结算单",
+    `结算单号：${row.no}`,
+    `账期：${row.period}`,
+    `打款状态：${row.statusText}`,
+    "",
+    "乙方收款主体信息",
+    `企业名称：${row.beneficiary.companyName}`,
+    `企业代码：${row.beneficiary.enterpriseCode}`,
+    `收款账号：${bankAccount?.label || "—"}`,
+    `乙方主账号：${publicPrimaryAccountLabel(primary)}`,
+    "",
+    "结算金额清单",
+    "作品 / 账号 | 有效 GMV | 转化分成 | 时长分成 | 退款扣减 | 账号总结算"
+  ];
+  row.authors.forEach((author) => lines.push(`${author.author} ${author.authorId} | ${formatMoney(author.validGmv)} | ${formatMoney(author.conversionShare)} | ${formatMoney(author.watchShare)} | -${formatMoney(author.refund)} | ${formatMoney(author.total)}`));
+  lines.push(`多个账号合计：${formatMoney(total)}`, "", "合同字段", `合同编号：${row.contractNumber}`, `转化分成比例：${row.conversionRate}`, `时长分成比例：${row.watchRate}`, "", "双方确认操作记录", `甲方发起：${row.initiatedBy.name} · ${row.initiatedBy.time} · ${row.initiatedBy.phone}`);
+  lines.push(row.confirmedBy ? `乙方确认：${publicPrimaryAccountLabel(primary)} · ${row.confirmedBy.time} · ${primary?.phone || row.confirmedBy.phone}` : "乙方确认：待主账号确认");
+  return lines;
+}
+
+function publicInvoicePdfLines(row) {
+  const invoice = row.invoice;
+  return [
+    "电子发票（普通发票）",
+    `发票号码：${invoice.code}`,
+    "",
+    `销售方：天天学教育科技有限公司`,
+    `购买方：${invoice.title}`,
+    `企业代码：${invoice.taxNo}`,
+    `价税合计：${formatMoney(invoice.amount)}`,
+    "",
+    "本文件为 Demo 电子发票示例，仅用于产品流程演示。"
+  ];
+}
+
+function downloadPublicSettlementPackage(supplierId, settlementNo) {
+  const supplier = publicCreatorSuppliers.find((item) => item.id === supplierId);
+  const row = publicSettlementRows.find((item) => item.supplierId === supplierId && item.no === settlementNo);
+  if (!supplier || !row) return;
+  const primary = primaryAccountForSupplier(supplier);
+  const bankAccount = publicSupplierBankAccounts(supplier).find((item) => item.id === supplier.selectedBankAccountId) || publicSupplierBankAccounts(supplier)[0];
+  const dailyRows = row.authors.flatMap((author) => author.daily.map((item) => ({
+    date: item.date,
+    author: author.author,
+    authorId: author.authorId,
+    orders: item.orders,
+    gmv: item.gmv,
+    conversionShare: item.share
+  })));
+  const downloads = [
+    { filename: `${row.no}-电子结算单.pdf`, blob: createImagePdfBlob(publicSettlementPdfLines(row, bankAccount, primary)) },
+    { filename: `${row.no}-金额明细.csv`, blob: createCsvBlob(dailyRows, ["日期", "作品账号", "账号 ID", "累计有效订单数", "订单 GMV", "转化分成金额"]) },
+    { filename: `${row.no}-乙方电子发票.pdf`, blob: createImagePdfBlob(publicInvoicePdfLines(row)) }
+  ];
+  downloads.forEach((item, index) => setTimeout(() => downloadBlob(item.filename, item.blob), index * 180));
+  toast("已开始下载电子结算单、金额明细和乙方电子发票");
+}
+
+function downloadCsv(filename, rows, headers) {
+  const blob = createCsvBlob(rows, headers);
   const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = filename; link.click(); URL.revokeObjectURL(url);
 }
 
