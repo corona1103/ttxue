@@ -862,7 +862,7 @@ function renderSettingsV2Base() {
 }
 
 function renderSettingsV2() {
-  const html = renderSettingsV2Base();
+  const html = renderSettingsV2Base().replace(/<button class="setting-row" data-action="logout">/, '<button class="setting-row" data-action="open-contact"><span class="row-left"><span class="row-icon">✉</span><span class="row-title">联系我们</span></span><span class="chevron">›</span></button><button class="setting-row" data-action="logout">');
   if (state.creator.accountType === 'enterprise') {
     const enterpriseIdentityValue = state.creator.verified && state.creator.identity ? `${maskIdentityName(state.creator.identity.name)} ${maskIdentityNumber(state.creator.identity.idNumber)} · 点击查看` : idStatusLabel();
     const enterpriseSection = `<section class="settings-group"><div class="settings-label">身份模块</div><div class="h5-list"><button class="setting-row" data-action="open-identity"><span class="row-left"><span class="row-icon">✓</span><span class="row-title">实名认证</span></span><span class="row-value"><span class="inline-status ${idStatusTone()}">${esc(enterpriseIdentityValue)}</span><span class="chevron">›</span></span></button><button class="setting-row" data-action="open-enterprise"><span class="row-left"><span class="row-icon">▦</span><span class="row-title">企业认证</span></span><span class="row-value">${esc(state.creator.enterprise?.name || '企业账号')} <span class="chevron">›</span></span></button></div></section>`;
@@ -1256,6 +1256,7 @@ function renderSheet() {
   const sheetBody = {
     agreement: renderAgreementSheet,
     privacy: renderPrivacySheet,
+    contact: renderContactSheet,
     earningsRules: renderEarningsRulesSheet,
     earningsHistory: renderEarningsHistorySheet,
     enterpriseSettlement: renderEnterpriseSettlementSheet,
@@ -1319,6 +1320,7 @@ function renderDeleteContentSheet() {
 }
 function renderAgreementSheet() { return `${sheetHead('创作者版权协议')}<div class="sheet-note" style="background:#fff">一、创作者保证上传、发布及参与激励的内容拥有合法、完整、有效的著作权或已取得必要授权。<br/><br/>二、创作者不得上传侵犯他人知识产权、肖像权、隐私权或其他合法权益的内容。<br/><br/>三、平台有权对内容进行审核，并对违规内容采取下架、限流、取消激励或终止合作等措施。<br/><br/>四、创作者应配合平台进行实名、未成年人保护和收益结算相关的合规核验。</div><div class="sheet-actions"><button class="primary-btn" data-action="close-sheet">返回登录</button></div>`; }
 function renderPrivacySheet() { return `${sheetHead('用户隐私声明xxx')}<div class="sheet-note" style="background:#fff">平台将基于手机号验证码关联天天学 App 账号，并在获得授权后读取 App 名称。实名认证、银行卡和收益结算信息仅用于作品分发、收益结算及合规校验。</div><div class="sheet-actions"><button class="primary-btn" data-action="close-sheet">返回登录</button></div>`; }
+function renderContactSheet() { return `${sheetHead('联系我们')}<div class="sheet-note" style="background:#fff">感谢您使用天天学创作者中心，如有疑问请邮件联系我们，邮箱：xxxx</div><div class="sheet-actions"><button class="primary-btn blue" data-action="close-sheet">我知道了</button></div>`; }
 function renderEarningsRulesSheet() { return `${sheetHead('收益核算规则', '创作者激励收益的计算与结算说明')}<div class="detail-lines"><div class="detail-line"><span>收益来源</span><span>会员拉新分成、付费视频播放分成等</span></div><div class="detail-line"><span>统计周期</span><span>上月 25 日至本月 24 日</span></div><div class="detail-line"><span>数据更新时间</span><span>次日 10:00 更新前一日收益</span></div><div class="detail-line"><span>收益回退</span><span>订单退费、视频下架等情况，收益自动回退</span></div><div class="detail-line"><span>结算打款</span><span>公民需合法纳税，系统将在次月 15 日前将税后收入打款至绑定银行卡。</span></div></div><div class="sheet-note" style="margin-top:15px">分成收益以平台最终结算账单为准，税前收益和税后实际打款金额会在历史收益中分别展示。</div><div class="sheet-actions"><button class="primary-btn blue" data-action="close-sheet">我知道了</button></div>`; }
 function renderEarningsHistorySheet() {
   const records = [
@@ -1414,7 +1416,7 @@ function renderBankSheet() {
 }
 function renderEnterpriseSheet() {
   const linked = state.creator.enterprise;
-  if (linked) return `${sheetHead('企业认证', '个人账号收益将汇总到企业主体统一打款')}<div class="sheet-note">当前账号已关联企业主体，后续收益无需绑定个人银行卡，将由企业统一完成结算和打款。</div><div class="detail-lines"><div class="detail-line"><span>企业名称</span><span>${esc(linked.name)}</span></div><div class="detail-line"><span>关联状态</span><span class="inline-status success">已关联</span></div></div><div class="sheet-actions"><button class="primary-btn blue" data-action="close-sheet">完成</button></div>`;
+  if (linked) return `${sheetHead('企业认证')}<div class="sheet-note">当前账号已关联企业，收益将汇总至企业主体进行对公结算。</div><div class="detail-lines"><div class="detail-line"><span>企业名称</span><span>${esc(linked.name)}</span></div></div><div class="sheet-actions"><button class="primary-btn blue" data-action="close-sheet">完成</button></div>`;
   return `${sheetHead('企业认证', '将个人账号关联到企业账号')}<div class="sheet-note">关联后，个人银行卡将无法绑定，个人账号产生的收益将直接汇总到企业主体进行结算和打款。</div><div class="field"><label class="field-label">企业账号</label><input class="field-control" placeholder="请输入企业账号或统一社会信用代码" value="${esc(state.form.enterpriseAccount || '')}" data-sheet-field="enterpriseAccount" /></div><div class="field"><label class="field-label">企业名称</label><input class="field-control" placeholder="请输入企业名称" value="${esc(state.form.enterpriseName || '')}" data-sheet-field="enterpriseName" /></div><div class="sheet-actions"><button class="secondary-btn" data-action="close-sheet">取消</button><button class="primary-btn blue" data-action="link-enterprise">确认关联</button></div><div class="demo-actions"><span>Demo 模拟：</span><button data-action="demo-link-enterprise">关联示例企业</button></div>`;
 }
 function renderWithdrawSheetBase() { const amount = Number(state.form.amount || 0); const error = state.form.amount ? validateWithdraw(amount) : ''; return `${sheetHead('提交提现', '提现前请确认实名认证和收款银行卡')}<div class="earnings-card"><div class="earnings-top"><span>可提现余额</span><span>${money(state.earnings.available)}</span></div><div class="earnings-value" data-withdraw-preview="amount">${money(amount)}</div><div class="earnings-foot"><span>预计到账</span><span data-withdraw-preview="net">${money(amount)}</span></div></div><div class="field" style="margin-top:16px"><label class="field-label">提现金额</label><input class="field-control" inputmode="decimal" placeholder="最低 ¥10" value="${esc(state.form.amount || '')}" data-sheet-field="amount" /><div class="error-text">${error}</div></div><div class="detail-lines"><div class="detail-line"><span>收款银行卡</span><span>${state.creator.bank ? `${esc(state.creator.bank.bankName)} · 尾号 ${state.creator.bank.last4}` : '未绑定'}</span></div><div class="detail-line"><span>平台服务费</span><span style="color:var(--green)">暂不收取</span></div><div class="detail-line"><span>预计到账时间</span><span>1 个工作日</span></div></div><div class="sheet-actions"><button class="primary-btn blue" data-action="submit-withdraw" ${error || !state.form.amount ? 'disabled' : ''}>确认提现</button></div>`; }
@@ -1556,6 +1558,7 @@ function handleAction(action, target) {
     case 'auth-submit': submitAuth(); break;
     case 'open-agreement': if (state.authenticated) openSheet('agreement'); else { state.sheet = 'agreement'; render(); } break;
     case 'open-privacy': if (state.authenticated) openSheet('privacy'); else { state.sheet = 'privacy'; render(); } break;
+    case 'open-contact': if (state.authenticated) openSheet('contact'); else { state.sheet = 'contact'; render(); } break;
     case 'open-identity': openSheet('identity', { name: state.creator.identity?.name || '', idNumber: '', contractPhone: state.creator.contractPhone || state.creator.phone || '', contractCode: '', contractCodeSent: false, identityEditing: !state.creator.identity, identityConsent: false }); break;
     case 'open-onboarding': startOnboarding(); break;
     case 'edit-identity': state.form = { name: state.creator.identity?.name || '', idNumber: '', contractPhone: state.creator.contractPhone || state.creator.phone || '', contractCode: '', contractCodeSent: false, identityEditing: true, identityConsent: false }; render(); break;
