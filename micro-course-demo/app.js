@@ -107,6 +107,19 @@ function makePack(category, grade) {
     }
   ];
 
+  if (category.id === 'hot' && grade === '三年级') {
+    heroes[0] = {
+      ...heroes[0],
+      eyebrow: '凯叔讲故事 · 神奇图书馆',
+      title: '神奇图书馆 · 新品首发',
+      subtitle: '打开神奇图书馆，跟着凯叔一起发现更大的世界。',
+      tag: '新品首发',
+      duration: '首集试看 · 共 30 集',
+      palette: ['#172c46', '#315f8a', '#d59661'],
+      theme: 'kaishu'
+    };
+  }
+
   const episodes = Array.from({ length: 8 }, (_, index) => {
     const palette = palettes[(categoryIndex * 2 + gradeIndex + index) % palettes.length];
     const premium = index === 0 || index === 3 || index === 6;
@@ -120,6 +133,7 @@ function makePack(category, grade) {
       grade,
       palette,
       plays: 16800 + categoryIndex * 1830 + gradeIndex * 920 + index * 1370,
+      comments: 260 + categoryIndex * 42 + gradeIndex * 24 + index * 31,
       favorites: 860 + categoryIndex * 112 + index * 74,
       description: `围绕“${makeTitle(index)}”展开的轻量微课，用故事、动画和小实验帮助孩子把知识记得更牢。`
     };
@@ -188,8 +202,12 @@ function renderSubnav() {
 
 function renderHero(hero, heroCount, tile = false) {
   const playing = state.playingEpisodeId === hero.id;
+  const isKaishuLanding = hero.id === 'hero-hot-三年级-1';
+  const heroArt = hero.theme === 'kaishu'
+    ? '<div class="kaishu-orbit orbit-one"></div><div class="kaishu-orbit orbit-two"></div><div class="kaishu-moon"></div><div class="kaishu-book"><span>凯叔</span><strong>神奇<br>图书馆</strong><i>STORY TIME</i></div><span class="kaishu-star star-one">✦</span><span class="kaishu-star star-two">✦</span><div class="kaishu-shelf shelf-one"></div><div class="kaishu-shelf shelf-two"></div>'
+    : `<span class="sun"></span><span class="planet planet-one"></span><span class="planet planet-two"></span><span class="spark spark-one">✦</span><span class="spark spark-two">✦</span><div class="illustration-card">${esc(hero.tag)}</div>`;
   return `
-    <article class="hero-card ${tile ? 'hero-tile' : ''} cover-art ${playing ? 'is-playing' : ''}" style="${coverStyle(hero.palette)}">
+    <article class="hero-card ${tile ? 'hero-tile' : ''} ${hero.theme === 'kaishu' ? 'hero-kaishu' : ''} cover-art ${playing ? 'is-playing' : ''}" ${isKaishuLanding ? 'data-landing-page="kaishu-column.html"' : ''} style="${coverStyle(hero.palette)}">
       <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
       <div class="hero-copy">
         <span class="hero-eyebrow">${esc(hero.eyebrow)}</span>
@@ -198,7 +216,7 @@ function renderHero(hero, heroCount, tile = false) {
         <div class="hero-meta"><span class="hero-tag">${esc(hero.tag)}</span><span>${esc(hero.duration)}</span></div>
         <button class="play-button" type="button" data-play-id="${hero.id}"><span>▶</span>${playing ? '正在播放' : '立即观看'}</button>
       </div>
-      <div class="hero-illustration"><span class="sun"></span><span class="planet planet-one"></span><span class="planet planet-two"></span><span class="spark spark-one">✦</span><span class="spark spark-two">✦</span><div class="illustration-card">${esc(hero.tag)}</div></div>
+      <div class="hero-illustration ${hero.theme === 'kaishu' ? 'kaishu-hero-art' : ''}">${heroArt}</div>
       <div class="hero-controls">
         <button type="button" class="hero-arrow" data-hero-prev aria-label="上一张">‹</button>
         <div class="hero-dots">${Array.from({ length: heroCount }, (_, index) => `<button class="hero-dot ${index === state.heroIndex ? 'active' : ''}" type="button" data-hero-index="${index}" aria-label="第 ${index + 1} 张"></button>`).join('')}</div>
@@ -215,7 +233,7 @@ function renderEpisodeCard(episode) {
       <div class="episode-cover cover-art" style="${coverStyle(episode.palette)}">
         <div class="cover-pattern"><span>${esc(episode.label)}</span><strong>${esc(episode.title.split(' · ')[0])}</strong></div>
         <span class="episode-badge ${episode.isNew ? 'new' : episode.badge === 'VIP' ? 'vip' : 'free'}">${episode.isNew ? '上新' : esc(episode.badge)}</span>
-        <div class="cover-stats"><span>▷ ${formatPlayCount(episode.plays)}</span><span>♡ ${formatPlayCount(episode.favorites)}</span></div>
+        <div class="cover-stats"><span>▷ ${formatPlayCount(episode.plays)}</span><span>评论 ${formatPlayCount(episode.comments)}</span><span>♡ ${formatPlayCount(episode.favorites)}</span></div>
       </div>
       <div class="episode-info"><h3>${esc(episode.title)}</h3>${showTags ? `<div class="episode-tags">${episode.tags.slice(0, 2).map((tag) => `<span>${esc(tag)}</span>`).join('')}</div>` : ''}</div>
     </article>
@@ -286,6 +304,12 @@ function startPlayback(id) {
 }
 
 function handleClick(event) {
+  const landing = event.target.closest('[data-landing-page]');
+  if (landing && !event.target.closest('[data-play-id], [data-hero-prev], [data-hero-next], [data-hero-index]')) {
+    window.location.href = landing.dataset.landingPage;
+    return;
+  }
+
   const category = event.target.closest('[data-category]');
   if (category) {
     state.activeCategory = category.dataset.category;
