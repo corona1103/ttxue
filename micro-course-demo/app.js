@@ -125,7 +125,7 @@ function makePack(category, grade) {
     const premium = index === 0 || index === 3 || index === 6;
     return {
       id: `${category.id}-${grade}-${index + 1}`,
-      title: `${makeTitle(index)} · 第${index + 1}集`,
+      title: makeTitle(index),
       badge: premium ? 'VIP' : '免费',
       isNew: index === 1 || index === 5 || index === 7,
       label: category.name,
@@ -228,8 +228,9 @@ function renderHero(hero, heroCount, tile = false) {
 
 function renderEpisodeCard(episode) {
   const showTags = state.activeCategory === 'hot';
+  const playbackTitle = `${episode.title} · 第1集`;
   return `
-    <article class="episode-card">
+    <article class="episode-card" data-card-playback data-series="${esc(episode.title)}" data-playback-title="${esc(playbackTitle)}" tabindex="0" role="link" aria-label="播放${esc(episode.title)}">
       <div class="episode-cover cover-art" style="${coverStyle(episode.palette)}">
         <div class="cover-pattern"><span>${esc(episode.label)}</span><strong>${esc(episode.title.split(' · ')[0])}</strong></div>
         <span class="episode-badge ${episode.isNew ? 'new' : episode.badge === 'VIP' ? 'vip' : 'free'}">${episode.isNew ? '上新' : esc(episode.badge)}</span>
@@ -304,6 +305,13 @@ function startPlayback(id) {
 }
 
 function handleClick(event) {
+  const card = event.target.closest('[data-card-playback]');
+  if (card) {
+    const params = new URLSearchParams({ series: card.dataset.series, title: card.dataset.playbackTitle });
+    window.location.href = `playback.html?${params.toString()}`;
+    return;
+  }
+
   const landing = event.target.closest('[data-landing-page]');
   if (landing && !event.target.closest('[data-play-id], [data-hero-prev], [data-hero-next], [data-hero-index]')) {
     window.location.href = landing.dataset.landingPage;
@@ -353,6 +361,14 @@ function handleClick(event) {
   }
 
 }
+
+document.addEventListener('keydown', (event) => {
+  const card = event.target.closest('[data-card-playback]');
+  if (card && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault();
+    card.click();
+  }
+});
 
 document.addEventListener('click', handleClick);
 document.addEventListener('change', (event) => {
