@@ -139,6 +139,15 @@ function makePack(category, grade) {
     };
   });
 
+  if (category.id === 'hot' && grade === '三年级') {
+    episodes[0].title = '大唐诗课';
+    episodes[1].title = '薛兆丰经济学';
+    episodes[0].coverImage = 'assets/tang-poetry-course.jpg';
+    episodes[1].coverImage = 'assets/xue-zhaofeng-economics.jpg';
+    episodes[0].description = '跟着诗人的脚步走进大唐，在经典诗篇里遇见山河、风物与人生。';
+    episodes[1].description = '用孩子听得懂的方式认识经济学，把生活里的选择变成有趣的思考。';
+  }
+
   return { heroes, episodes };
 }
 
@@ -229,10 +238,13 @@ function renderHero(hero, heroCount, tile = false) {
 function renderEpisodeCard(episode) {
   const showTags = state.activeCategory === 'hot';
   const playbackTitle = `${episode.title} · 第1集`;
+  const coverVisual = episode.coverImage
+    ? `<img class="cover-image" src="${esc(episode.coverImage)}" alt="${esc(episode.title)}封面" />`
+    : `<div class="cover-pattern"><span>${esc(episode.label)}</span><strong>${esc(episode.title.split(' · ')[0])}</strong></div>`;
   return `
     <article class="episode-card" data-card-playback data-series="${esc(episode.title)}" data-playback-title="${esc(playbackTitle)}" tabindex="0" role="link" aria-label="播放${esc(episode.title)}">
-      <div class="episode-cover cover-art" style="${coverStyle(episode.palette)}">
-        <div class="cover-pattern"><span>${esc(episode.label)}</span><strong>${esc(episode.title.split(' · ')[0])}</strong></div>
+      <div class="episode-cover cover-art ${episode.coverImage ? 'has-image' : ''}" style="${coverStyle(episode.palette)}">
+        ${coverVisual}
         <span class="episode-badge ${episode.isNew ? 'new' : episode.badge === 'VIP' ? 'vip' : 'free'}">${episode.isNew ? '上新' : esc(episode.badge)}</span>
         <div class="cover-stats"><span>▷ ${formatPlayCount(episode.plays)}</span><span>评论 ${formatPlayCount(episode.comments)}</span><span>♡ ${formatPlayCount(episode.favorites)}</span></div>
       </div>
