@@ -9,23 +9,26 @@ const collections = [
   { id: "COL-202610-043", title: "英语小剧场：日常表达", author: "麦麦英语屋", authorId: "AUTH-10043", source: "UGC", paid: true, episodes: 14, plays: 58320, completion: 71, revenue: 12400, status: "on", updated: "2026-10-29 09:36", cover: "英", coverClass: "cover-4", summary: "用连续小剧场练习高频生活表达。", episodesData: ["Hello, new friend", "At the breakfast table", "Let's go outside", "My little weekend"] }
 ];
 
-const MICRO_GRADES = ["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"];
+const MICRO_GRADES = ["学龄前", "一年级", "二年级", "三年级", "四年级", "五年级", "六年级", "七年级", "八年级", "九年级", "高一", "高二", "高三"];
+const MICRO_CATEGORY_GRADES = ["通用", "学龄前", "一年级", "二年级", "三年级", "四年级", "五年级", "六年级", "七年级", "八年级", "九年级", "高一", "高二", "高三"];
 
 const microCategoryRows = [
   { id: "MICRO-CAT-001", name: "热门", type: "系统分类", enabled: true, order: 1 },
-  { id: "MICRO-CAT-002", name: "语文阅读", type: "运营分类", enabled: true, order: 2 },
+  { id: "MICRO-CAT-002", name: "语文阅读", type: "运营分类", enabled: true, order: 2, titleImage: "语文阅读" },
   { id: "MICRO-CAT-003", name: "数理逻辑", type: "运营分类", enabled: true, order: 3 },
   { id: "MICRO-CAT-004", name: "英语表达", type: "运营分类", enabled: true, order: 4 },
-  { id: "MICRO-CAT-005", name: "科学探究", type: "运营分类", enabled: true, order: 5 },
+  { id: "MICRO-CAT-005", name: "科学探究", type: "运营分类", enabled: true, order: 5, titleImage: "科学探究" },
   { id: "MICRO-CAT-006", name: "人文历史", type: "运营分类", enabled: true, order: 6 },
-  { id: "MICRO-CAT-007", name: "AI科技", type: "运营分类", enabled: true, order: 7 },
+  { id: "MICRO-CAT-007", name: "AI科技", type: "运营分类", enabled: true, order: 7, titleImage: "AI科技" },
   { id: "MICRO-CAT-008", name: "成长素养", type: "运营分类", enabled: true, order: 8 },
   { id: "MICRO-CAT-009", name: "艺术美育", type: "运营分类", enabled: true, order: 9 },
-  { id: "MICRO-CAT-010", name: "科学启蒙", type: "运营分类", enabled: true, order: 10 },
-  { id: "MICRO-CAT-011", name: "成长心理", type: "运营分类", enabled: true, order: 11 },
-  { id: "MICRO-CAT-012", name: "人文故事", type: "运营分类", enabled: true, order: 12 },
-  { id: "MICRO-CAT-013", name: "创意表达", type: "运营分类", enabled: true, order: 13 }
+  { id: "MICRO-CAT-010", name: "科学启蒙", type: "运营分类", enabled: true, order: 10, gradeScopes: ["学龄前", "一年级", "二年级"], titleImage: "科学启蒙" },
+  { id: "MICRO-CAT-011", name: "成长心理", type: "运营分类", enabled: true, order: 11, gradeScopes: ["三年级", "四年级", "五年级"], titleImage: "成长心理" },
+  { id: "MICRO-CAT-012", name: "人文故事", type: "运营分类", enabled: true, order: 12, gradeScopes: ["六年级", "七年级", "八年级"] },
+  { id: "MICRO-CAT-013", name: "创意表达", type: "运营分类", enabled: true, order: 13, gradeScopes: ["九年级", "高一", "高二", "高三"] }
 ];
+
+microCategoryRows.forEach((row) => { row.gradeScopes = row.gradeScopes?.length ? row.gradeScopes : ["通用"]; });
 
 const microAutomationRules = [
   { id: "MICRO-RULE-001", name: "高完播率内容自动补位", enabled: true, conditions: { status: "在架", paidType: "不限", category: "全部分类", minCompletion: 70 }, limit: 6, sortBy: "近7日播放量", sortDirection: "desc", updatedAt: "2026-10-28 10:20", lastRunAt: "2026-10-28 10:30" },
@@ -33,17 +36,35 @@ const microAutomationRules = [
 ];
 
 const microImportPreviewRows = [
-  { collectionId: "COL-202610-042", subject: "科学", category: "科学探究", grade: "三年级、四年级", order: 5, positionType: "card", badge: "上新" },
-  { collectionId: "COL-202610-043", subject: "英语", category: "英语表达", grade: "四年级、五年级", order: 6, positionType: "card", badge: "精选" }
+  { collectionId: "COL-202610-042", category: "科学探究、科学启蒙", customTags: "自然观察、植物认知", grade: "三年级", order: 5, effective: "2026-11-01" },
+  { collectionId: "COL-202610-042", category: "科学探究、科学启蒙", customTags: "自然观察、植物认知", grade: "四年级", order: 2, effective: "2026-11-01" },
+  { collectionId: "COL-202610-043", category: "英语表达", customTags: "日常口语、情景对话", grade: "四年级", order: 6, effective: "2026-11-03" },
+  { collectionId: "COL-202610-043", category: "英语表达", customTags: "日常口语、情景对话", grade: "五年级", order: 3, effective: "2026-11-03" }
 ];
 
 const microCourseItems = [
   { collectionId: "COL-202610-018", subject: "科学", category: "科学启蒙", order: 1, gradePlacements: { "三年级": 1, "四年级": 4 }, effective: "2026-10-01", exposure: 248600, clicks: 17240, status: "on" },
   { collectionId: "COL-202610-021", subject: "心理", category: "成长心理", order: 2, gradePlacements: { "三年级": 3, "四年级": 1, "五年级": 2 }, effective: "2026-10-06", exposure: 201450, clicks: 12870, status: "on" },
-  { collectionId: "COL-202610-024", subject: "语文", category: "人文故事", order: 3, gradePlacements: { "二年级": 2, "三年级": 5 }, effective: "2026-10-13", exposure: 185390, clicks: 11940, status: "on" },
-  { collectionId: "COL-202610-031", subject: "艺术", category: "创意表达", order: 4, gradePlacements: { "四年级": 3, "五年级": 1, "六年级": 2 }, effective: "2026-10-20", exposure: 130220, clicks: 7480, status: "on" },
+  { collectionId: "COL-202610-024", subject: "语文", category: "人文故事", order: 3, gradePlacements: { 通用: 2 }, effective: "2026-10-13", exposure: 185390, clicks: 11940, status: "on" },
+  { collectionId: "COL-202610-031", subject: "艺术", category: "创意表达", order: 4, gradePlacements: { 通用: 3 }, effective: "2026-10-20", exposure: 130220, clicks: 7480, status: "on" },
   { collectionId: "COL-202610-041", subject: "艺术", category: "艺术美育", order: 5, gradePlacements: {}, effective: "2026-10-28", exposure: 0, clicks: 0, status: "off" }
 ];
+
+const microResourceConfigSeeds = {
+  "COL-202610-018": { categories: ["科学启蒙", "科学探究"], customTags: ["VIP", "实验观察"] },
+  "COL-202610-021": { categories: ["成长心理", "成长素养"], customTags: ["精选", "情绪管理"] },
+  "COL-202610-024": { categories: ["人文故事", "语文阅读"], customTags: ["精选", "传统文化"] },
+  "COL-202610-031": { categories: ["创意表达", "AI科技"], customTags: ["精选", "AI写作"] }
+};
+microCourseItems.forEach((item) => {
+  const seed = microResourceConfigSeeds[item.collectionId];
+  const knowledgeSystems = seed?.categories || item.knowledgeSystems || item.categories || [item.category].filter(Boolean);
+  item.knowledgeSystems = [...new Set(knowledgeSystems)];
+  item.categories = [...new Set(["热门", ...item.knowledgeSystems.filter((name) => microCategoryRows.some((row) => row.name === name))])];
+  item.customTags = seed?.customTags || item.customTags || [item.badge].filter(Boolean);
+  item.category = item.categories[0] || item.category;
+  item.badge = item.customTags[0] || item.badge;
+});
 
 const incomeRows = [
   { date: "10-28", author: "周老师的奇妙课", collection: "小小发明家：科学实验课", orders: 86, gross: 5160, share: 2846, fee: 2314, status: "待结算" },
@@ -300,7 +321,9 @@ const knowledgeGraphTaxonomy = [
   { name: "人文故事", children: [{ name: "阅读理解", children: ["故事阅读", "中国故事", "信息提取"] }, { name: "传统文化", children: ["节日习俗", "成语典故", "历史人物", "文化认知"] }] },
   { name: "英语表达", children: [{ name: "日常表达", children: ["口语启蒙", "情景对话"] }, { name: "词汇积累", children: ["生活词汇", "主题词汇"] }] },
   { name: "AI科技", children: [{ name: "创意表达", children: ["AI写作", "创意构思"] }, { name: "数字素养", children: ["人工智能", "信息安全"] }] },
-  { name: "艺术美育", children: [{ name: "音乐启蒙", children: ["节奏感知", "旋律欣赏"] }, { name: "视觉艺术", children: ["色彩认知", "艺术创作"] }] }
+  { name: "艺术美育", children: [{ name: "音乐启蒙", children: ["节奏感知", "旋律欣赏"] }, { name: "视觉艺术", children: ["色彩认知", "艺术创作"] }] },
+  { name: "语文阅读", children: [{ name: "基础知识", children: ["拼音", "词汇", "句式表达"] }, { name: "阅读理解", children: ["信息提取", "主旨概括"] }] },
+  { name: "数理逻辑", children: [{ name: "数学思维", children: ["数感启蒙", "图形空间"] }, { name: "逻辑推理", children: ["规律发现", "问题解决"] }] }
 ];
 
 const state = {
@@ -388,6 +411,10 @@ function init() {
   document.addEventListener("input", handleInput);
   document.addEventListener("change", handleChange);
   document.addEventListener("submit", handleSubmit);
+  document.addEventListener("dragstart", handleMicroDragStart);
+  document.addEventListener("dragover", handleMicroDragOver);
+  document.addEventListener("drop", handleMicroDrop);
+  document.addEventListener("dragend", handleMicroDragEnd);
   document.addEventListener("focusin", handleFocusIn);
   document.addEventListener("mouseover", handleTrendMouseOver);
   document.addEventListener("mouseout", handleTrendMouseOut);
@@ -403,7 +430,7 @@ function parseHashRoute() {
 
 function defaultFilters(route) {
   if (route === "collections") return { collectionStatus: "on", collectionPeriod: "30" };
-  if (route === "micro-course") return { microView: "resources", microKeyword: "", microAuthor: "", microCategory: "", microGrade: "", microStatus: "on", microSlotType: "" };
+  if (route === "micro-course") return { microView: "resources", microKeyword: "", microAuthor: "", microCategory: "", microGrade: "" };
   if (route === "knowledge-graph") return { knowledgeGraphTitleKeyword: "", knowledgeGraphTagKeyword: "" };
   if (route === "aigc-analysis") return { aigcView: "pipeline", aigcPeriod: "30", aigcKeyword: "", aigcResult: "", aigcLines: aigcLineOptions.map((line) => line.id) };
   if (route === "aigc-videos") return { aigcVideoKeyword: "", aigcVideoResult: "" };
@@ -685,15 +712,76 @@ function renderAigcVideos() {
 
 function microCategoryOptions(selected = "", includeAll = false) {
   const rows = microCategoryRows.filter((row) => row.enabled || row.name === selected).sort((a, b) => a.order - b.order);
-  return `${includeAll ? '<option value="">全部分类</option>' : ''}${rows.map((row) => `<option value="${escapeHtml(row.name)}" ${row.name === selected ? "selected" : ""}>${escapeHtml(row.name)}</option>`).join("")}`;
+  return `${includeAll ? '<option value="">全部分类 Tab</option>' : ''}${rows.map((row) => `<option value="${escapeHtml(row.name)}" ${row.name === selected ? "selected" : ""}>${escapeHtml(row.name)}</option>`).join("")}`;
 }
 
 function normalizeMicroOrders() {
   microCourseItems.filter((item) => item.status === "on").sort((a, b) => a.order - b.order).forEach((item, index) => { item.order = index + 1; });
 }
 
+function microItemCategories(item) {
+  return [...new Set((item.categories?.length ? item.categories : ["热门"]).map((value) => String(value || "").trim()).filter(Boolean))];
+}
+
+function microItemKnowledgeSystems(item) {
+  return [...new Set((item.knowledgeSystems?.length ? item.knowledgeSystems : item.legacyKnowledgeSystems?.length ? item.legacyKnowledgeSystems : [item.category]).map((value) => String(value || "").trim()).filter(Boolean))];
+}
+
+function defaultMicroCategories(knowledgeSystems = []) {
+  return [...new Set(["热门", ...knowledgeSystems.filter((name) => microCategoryRows.some((row) => row.name === name))])];
+}
+
+function microItemCustomTags(item) {
+  return [...new Set((item.customTags?.length ? item.customTags : [item.badge]).map((value) => String(value || "").trim()).filter(Boolean))];
+}
+
+function microPlacementMap(item) {
+  const categories = microItemCategories(item);
+  const legacy = item.gradePlacements || {};
+  const map = item.categoryGradePlacements || {};
+  categories.forEach((category) => {
+    if (!map[category] || !Object.keys(map[category]).length) map[category] = { ...legacy };
+  });
+  item.categoryGradePlacements = map;
+  return map;
+}
+
+function microPlacement(item, category, grade) {
+  return Number(microPlacementMap(item)[category]?.[grade] || 0);
+}
+
+function microPlacementSummary(item) {
+  const groups = Object.entries(microPlacementMap(item)).flatMap(([category, placements]) => {
+    const values = Object.entries(placements || {}).sort((a, b) => a[1] - b[1]);
+    return values.length ? `${category}：${values.map(([grade, order]) => `${grade}第${order}位`).join("、")}` : "";
+  }).filter(Boolean);
+  return groups.length ? groups.join("；") : "未配置知识体系×年级";
+}
+
+function microMultiValueHtml(values, className = "") {
+  return values.length ? `<div class="micro-multi-values ${className}">${values.map((value) => `<span>${escapeHtml(value)}</span>`).join("")}</div>` : `<span class="muted">未配置</span>`;
+}
+
 function microItemPosition(item) { return item.positionType || (item.order === 1 ? "hero" : "card"); }
 function microItemBadge(item) { return item.badge || (item.category === "科学启蒙" ? "VIP" : item.status === "on" ? "精选" : "待上架"); }
+function microKnowledgeSystemOptions(selected = "") {
+  return `<option value="">请选择知识体系</option>${knowledgeGraphTaxonomy.map((item) => `<option value="${escapeHtml(item.name)}" ${item.name === selected ? "selected" : ""}>${escapeHtml(item.name)}</option>`).join("")}`;
+}
+function microKnowledgeSystemForCollection(collection) {
+  const title = String(collection?.title || "").toLowerCase();
+  if (title.includes("英语")) return "英语表达";
+  if (title.includes("写作") || title.includes("ai")) return "AI科技";
+  if (title.includes("音乐")) return "艺术美育";
+  if (title.includes("故事") || title.includes("绘本")) return "人文故事";
+  if (title.includes("情绪") || title.includes("心理")) return "成长素养";
+  if (title.includes("数学") || title.includes("逻辑")) return "数理逻辑";
+  if (title.includes("语文") || title.includes("阅读")) return "语文阅读";
+  return "科学启蒙";
+}
+function microGradeCheckboxes(selectedGrades = ["通用"]) {
+  const selected = selectedGrades.includes("通用") ? MICRO_GRADES : selectedGrades;
+  return ["通用", ...MICRO_GRADES].map((grade) => `<label class="micro-category-grade-option"><input type="checkbox" name="gradeScope" value="${escapeHtml(grade)}" ${selected.includes(grade) ? "checked" : ""} /><span>${escapeHtml(grade)}</span></label>`).join("");
+}
 
 function renderMicroCourse() {
   const view = state.filters.microView || "resources";
@@ -701,36 +789,44 @@ function renderMicroCourse() {
   const exposure = active.reduce((sum, item) => sum + item.exposure, 0);
   const clicks = active.reduce((sum, item) => sum + item.clicks, 0);
   const clickRate = exposure ? (clicks / exposure * 100).toFixed(1) : "0.0";
-  const tabs = `<div class="micro-config-tabs"><button class="micro-config-tab ${view === "resources" ? "is-active" : ""}" data-action="set-micro-view" data-view="resources">资源位管理<span>${active.length}</span></button><button class="micro-config-tab ${view === "categories" ? "is-active" : ""}" data-action="set-micro-view" data-view="categories">分类配置<span>${microCategoryRows.filter((row) => row.enabled).length}</span></button><button class="micro-config-tab ${view === "automation" ? "is-active" : ""}" data-action="set-micro-view" data-view="automation">自动化规则<span>${microAutomationRules.filter((row) => row.enabled).length}</span></button></div>`;
+  const tabs = `<div class="micro-config-tabs"><button class="micro-config-tab ${view === "resources" ? "is-active" : ""}" data-action="set-micro-view" data-view="resources">资源位管理</button><button class="micro-config-tab ${view === "categories" ? "is-active" : ""}" data-action="set-micro-view" data-view="categories">分类tab配置</button><button class="micro-config-tab ${view === "automation" ? "is-active" : ""}" data-action="set-micro-view" data-view="automation">自动化规则（feature）</button></div>`;
   const body = view === "categories" ? renderMicroCategories() : view === "automation" ? renderMicroAutomation() : renderMicroResources();
-  const headAction = view === "resources" ? `<button class="btn" data-action="open-add-micro">＋ 单条新增</button><button class="btn btn-primary" data-action="open-micro-import">↑ 导入 Excel 批量上架</button>` : `<button class="btn btn-primary" data-action="${view === "categories" ? "open-micro-category" : "open-micro-automation"}">${view === "categories" ? "＋ 新建分类" : "＋ 新建规则"}</button>`;
-  return `${pageHead("产品运营", "微课 Tab 运营", "从后台配置资源位、动态分类和自动化规则；本 Demo 仅展示运营后台，不包含 C 端预览。", headAction)}<div class="metric-grid">${metricCard("在架合集", active.length, "同一剧集可配置多个年级", "◈")}${metricCard("累计曝光", formatNumber(exposure), "较上周 +12.4%", "◎")}${metricCard("累计点击", formatNumber(clicks), "较上周 +8.6%", "↗")}${metricCard("平均点击率", `${clickRate}<small>%</small>`, "目标 12%", "%")}</div>${tabs}${body}`;
+  const headAction = view === "resources" ? `<button class="btn" data-action="open-add-micro">＋ 单条新增</button><button class="btn btn-primary" data-action="open-micro-import">↑ 导入批量管理</button>` : view === "automation" ? `<button class="btn btn-primary" data-action="open-micro-automation">＋ 新建规则</button>` : "";
+  return `${pageHead("产品运营", "微课 Tab 运营", "从后台配置资源位、动态分类和自动化规则；本 Demo 仅展示运营后台，不包含 C 端预览。", headAction)}${tabs}${body}`;
 }
 
 function renderMicroResources() {
   const keyword = (state.filters.microKeyword || "").toLowerCase();
   const author = (state.filters.microAuthor || "").toLowerCase();
   const grade = state.filters.microGrade || "";
-  const status = state.filters.microStatus || "on";
-  const slotType = state.filters.microSlotType || "";
+  const category = state.filters.microCategory || "";
+  const showGradeSort = Boolean(category && grade);
   const filtered = microCourseItems.filter((item) => {
     const collection = collectionById(item.collectionId);
-    return (!keyword || [item.collectionId, collection?.title || ""].some((v) => v.toLowerCase().includes(keyword))) && (!author || (collection?.author || "").toLowerCase().includes(author)) && (!state.filters.microCategory || item.category === state.filters.microCategory) && (!grade || Number(item.gradePlacements?.[grade]) > 0) && (!status || item.status === status) && (!slotType || microItemPosition(item) === slotType);
-  }).sort((a, b) => a.order - b.order);
+    const placement = category && grade ? microPlacement(item, category, grade) : 0;
+    return item.status === "on" && (!keyword || [item.collectionId, collection?.title || ""].some((v) => v.toLowerCase().includes(keyword))) && (!author || (collection?.author || "").toLowerCase().includes(author)) && (!category || microItemCategories(item).includes(category)) && (!grade || (category ? placement > 0 : Object.values(microPlacementMap(item)).some((placements) => Number(placements?.[grade]) > 0)));
+  }).sort((a, b) => showGradeSort ? microPlacement(a, category, grade) - microPlacement(b, category, grade) : a.order - b.order);
   const active = microCourseItems.filter((item) => item.status === "on");
   const exposure = active.reduce((sum, item) => sum + item.exposure, 0);
   const clicks = active.reduce((sum, item) => sum + item.clicks, 0);
   const clickRate = exposure ? (clicks / exposure * 100).toFixed(1) : "0.0";
-  const filter = `<div class="card filter-card"><div class="filter-row"><span class="filter-label">资源位筛选</span><div class="field-wrap"><span class="search-icon">⌕</span><input class="field search" data-filter="microKeyword" value="${escapeHtml(state.filters.microKeyword || "")}" placeholder="搜索合集 ID / 标题" /></div><input class="field" data-filter="microAuthor" value="${escapeHtml(state.filters.microAuthor || "")}" placeholder="归属作者" style="width:130px" /><select class="field select-field" data-filter="microCategory">${microCategoryOptions(state.filters.microCategory || "", true)}</select><select class="field select-field" data-filter="microGrade"><option value="">全部年级</option>${MICRO_GRADES.map((x) => `<option value="${x}" ${grade === x ? "selected" : ""}>${x}</option>`).join("")}</select><select class="field select-field" data-filter="microSlotType"><option value="">全部资源位</option><option value="hero" ${slotType === "hero" ? "selected" : ""}>焦点大卡</option><option value="card" ${slotType === "card" ? "selected" : ""}>普通卡片</option></select><select class="field select-field" data-filter="microStatus"><option value="on" ${status === "on" ? "selected" : ""}>在架</option><option value="off" ${status === "off" ? "selected" : ""}>已移出</option><option value="" ${status === "" ? "selected" : ""}>全部状态</option></select><span class="filter-spacer"></span><button class="btn btn-small" data-action="clear-filters">清空筛选</button></div></div>`;
-  const rows = filtered.map((item) => { const collection = collectionById(item.collectionId); return `<tr><td><div class="sort-cell"><span class="sort-no">${item.order}</span><div class="sort-buttons"><button title="上移" data-action="micro-move" data-id="${item.collectionId}" data-direction="up">▲</button><button title="下移" data-action="micro-move" data-id="${item.collectionId}" data-direction="down">▼</button></div></div></td><td><div class="title-cell"><div class="cover ${collection.coverClass}">${escapeHtml(collection.cover)}</div><div><strong>${escapeHtml(collection.title)}</strong><span>${escapeHtml(collection.id)} · ${escapeHtml(collection.author)} · ${escapeHtml(collection.authorId)}</span></div></div></td><td><div class="micro-taxonomy"><strong>${escapeHtml(item.subject || "未设置")} / ${escapeHtml(item.category || "未设置")}</strong><span><i class="micro-badge">${escapeHtml(microItemBadge(item))}</i> ${microItemPosition(item) === "hero" ? "焦点大卡" : "普通卡片"}</span></div></td><td><div class="micro-grade-placement"><strong>${Object.keys(item.gradePlacements || {}).length} 个年级</strong><span>${escapeHtml(gradePlacementSummary(item))}</span><button class="btn-text" data-action="configure-micro-grades" data-id="${item.collectionId}">配置年级排序</button></div></td><td class="mono">${item.effective}</td><td class="mono">${formatNumber(item.exposure)}</td><td class="mono">${formatNumber(item.clicks)} <span class="muted">(${item.exposure ? (item.clicks / item.exposure * 100).toFixed(1) : "0.0"}%)</span></td><td>${statusTag(item.status, item.status === "on" ? "在架" : "已移出")}</td><td class="action-col"><div class="row-actions"><button class="btn-text" data-action="view-collection" data-id="${item.collectionId}">查看详情</button>${item.status === "on" ? `<button class="btn-text danger" data-action="remove-micro" data-id="${item.collectionId}">移出微课</button>` : `<button class="btn-text" data-action="republish-micro" data-id="${item.collectionId}">重新上架</button>`}</div></td></tr>`; }).join("");
-  return `<div class="micro-grid"><div class="card insight-card"><div class="insight-head"><div><div class="insight-title">近 7 日曝光趋势</div><div class="insight-sub">单位：千次</div></div><span class="status-tag status-on">持续增长</span></div><div class="bars">${[44, 55, 49, 70, 64, 88, 77].map((v, i) => `<div class="bar-col"><div class="bar" style="height:${v}%"></div><small>${["10/22", "10/23", "10/24", "10/25", "10/26", "10/27", "今天"][i]}</small></div>`).join("")}</div><div class="legend-row"><span><i class="legend-dot"></i>微课 Tab 曝光</span><span><i class="legend-dot cyan"></i>点击率 ${clickRate}%</span></div></div><div class="card pulse-card"><div class="insight-title">资源位健康度</div><div class="insight-sub">基于近 7 日点击与收入</div><div class="pulse-number">良好</div><div class="pulse-progress"><span style="width:84%; background:linear-gradient(90deg,#28b5a7,#73d7bd)"></span></div><div class="pulse-foot"><span>点击率目标 12%</span><strong style="color:var(--green)">当前 ${clickRate}%</strong></div><div class="quick-list"><div class="quick-item"><div class="quick-rank">01</div><div><strong>小小发明家</strong><span>轮换 8 秒 · 科学启蒙</span></div><div class="quick-value">6.9%</div></div><div class="quick-item"><div class="quick-rank">02</div><div><strong>情绪小课</strong><span>轮换 10 秒 · 成长心理</span></div><div class="quick-value">6.4%</div></div></div></div></div>${filter}<div class="card table-card"><div class="table-head"><div><span class="table-title">已上架资源位</span><span class="table-caption">共 ${filtered.length} 条；当前列表内容均已上架</span></div><span class="sortable-hint">仅保留单条移出 / 调整顺序，批量上架请使用 Excel 导入</span></div><div class="table-wrap">${filtered.length ? `<table><thead><tr><th>排序</th><th>合集信息</th><th>学科 / 分类 / 位置</th><th>适用年级 / C 端排序</th><th>生效时间</th><th>曝光</th><th>点击</th><th>状态</th><th class="action-col">操作</th></tr></thead><tbody>${rows}</tbody></table>` : emptyState("暂无符合条件的已上架资源位", "可通过 Excel 导入批量上架新内容")}</div></div>`;
+  const filter = `<div class="card filter-card"><div class="filter-row"><span class="filter-label">资源位筛选</span><div class="field-wrap"><span class="search-icon">⌕</span><input class="field search" data-filter="microKeyword" value="${escapeHtml(state.filters.microKeyword || "")}" placeholder="搜索合集 ID / 标题" /></div><input class="field" data-filter="microAuthor" value="${escapeHtml(state.filters.microAuthor || "")}" placeholder="归属作者" style="width:130px" /><select class="field select-field" data-filter="microCategory">${microCategoryOptions(state.filters.microCategory || "", true)}</select><select class="field select-field" data-filter="microGrade"><option value="">全部年级</option>${MICRO_GRADES.map((x) => `<option value="${x}" ${grade === x ? "selected" : ""}>${x}</option>`).join("")}</select><span class="filter-spacer"></span><button class="btn btn-small" data-action="clear-filters">清空筛选</button></div></div>`;
+  const rows = filtered.map((item) => { const collection = collectionById(item.collectionId); const knowledgeSystems = microItemKnowledgeSystems(item); const categories = microItemCategories(item); const customTags = microItemCustomTags(item); const grades = [...new Set(Object.values(microPlacementMap(item)).flatMap((placements) => Object.keys(placements || {})))]; const placement = showGradeSort ? microPlacement(item, category, grade) : 0; const dragAttrs = showGradeSort ? `draggable="true" data-micro-drag-row data-id="${escapeHtml(item.collectionId)}" data-category="${escapeHtml(category)}" data-grade="${escapeHtml(grade)}"` : ""; const sortCell = showGradeSort ? `<span class="micro-drag-handle" title="拖动调整排序" aria-label="拖动调整排序">⠿</span><span class="micro-sort-number">${placement}</span>` : ""; return `<tr ${dragAttrs}><td><div class="title-cell ${showGradeSort ? "micro-sort-title" : ""}">${sortCell}<div class="cover ${collection.coverClass}">${escapeHtml(collection.cover)}</div><div><strong>${escapeHtml(collection.title)}</strong><span>${escapeHtml(collection.id)} · ${escapeHtml(collection.author)} · ${escapeHtml(collection.authorId)}</span></div></div></td><td><div class="micro-grade-placement"><strong>使用年级：${escapeHtml(grades.join("、") || "未配置")}</strong></div></td><td>${microMultiValueHtml(customTags, "micro-custom-tag-values")}</td><td>${microMultiValueHtml(knowledgeSystems, "micro-category-values")}</td><td><div class="micro-resource-config-cell">${microMultiValueHtml(categories, "micro-category-values")}<button class="btn-text" data-action="edit-micro-resource" data-id="${item.collectionId}">编辑分类/标签</button></div></td><td class="mono">${item.effective}</td><td class="mono">${formatNumber(item.exposure)}</td><td class="mono">${formatNumber(item.clicks)} <span class="muted">(${item.exposure ? (item.clicks / item.exposure * 100).toFixed(1) : "0.0"}%)</span></td><td>${statusTag(item.status, "在架")}</td><td class="action-col"><div class="row-actions"><button class="btn-text" data-action="view-collection" data-id="${item.collectionId}">查看详情</button><button class="btn-text danger" data-action="remove-micro" data-id="${item.collectionId}">移出微课</button></div></td></tr>`; }).join("");
+  const sortHint = showGradeSort ? `已选「${category} · ${grade}」，拖动资源行可调整排序` : "选定分类 Tab + 年级后，可拖动资源行调整排序";
+  return `<div class="micro-grid"><div class="card insight-card"><div class="insight-head"><div><div class="insight-title">近 7 日曝光趋势</div><div class="insight-sub">单位：千次</div></div><span class="status-tag status-on">持续增长</span></div><div class="bars">${[44, 55, 49, 70, 64, 88, 77].map((v, i) => `<div class="bar-col"><div class="bar" style="height:${v}%"></div><small>${["10/22", "10/23", "10/24", "10/25", "10/26", "10/27", "今天"][i]}</small></div>`).join("")}</div><div class="legend-row"><span><i class="legend-dot"></i>微课 Tab 曝光</span><span><i class="legend-dot cyan"></i>点击率 ${clickRate}%</span></div></div><div class="card pulse-card"><div class="insight-title">资源位健康度</div><div class="insight-sub">基于近 7 日点击与收入</div><div class="pulse-number">良好</div><div class="pulse-progress"><span style="width:84%; background:linear-gradient(90deg,#28b5a7,#73d7bd)"></span></div><div class="pulse-foot"><span>点击率目标 12%</span><strong style="color:var(--green)">当前 ${clickRate}%</strong></div><div class="quick-list"><div class="quick-item"><div class="quick-rank">01</div><div><strong>小小发明家</strong><span>轮换 8 秒 · 科学启蒙</span></div><div class="quick-value">6.9%</div></div><div class="quick-item"><div class="quick-rank">02</div><div><strong>情绪小课</strong><span>轮换 10 秒 · 成长心理</span></div><div class="quick-value">6.4%</div></div></div></div></div>${filter}<div class="card table-card"><div class="table-head"><div><span class="table-title">已上架资源位</span><span class="table-caption">共 ${filtered.length} 条；当前列表内容均已上架</span></div><span class="sortable-hint">${sortHint}</span></div><div class="table-wrap">${filtered.length ? `<table><thead><tr><th>合集信息</th><th>使用年级</th><th>自定义标签</th><th>知识体系</th><th>分类tab投放</th><th>生效时间</th><th>曝光</th><th>点击</th><th>状态</th><th class="action-col">操作</th></tr></thead><tbody>${rows}</tbody></table>` : emptyState("暂无符合条件的已上架资源位", "可通过 Excel 批量覆盖导入全量数据")}</div></div>`;
 }
 
 function renderMicroCategories() {
   const keyword = (state.filters.microCategoryKeyword || "").toLowerCase();
   const rows = [...microCategoryRows].filter((row) => !keyword || row.name.toLowerCase().includes(keyword)).sort((a, b) => a.order - b.order);
-  const body = rows.map((row) => { const count = microCourseItems.filter((item) => item.category === row.name).length; return `<tr><td class="mono">${row.order}</td><td><strong>${escapeHtml(row.name)}</strong></td><td><span class="micro-type-tag ${row.type === "系统分类" ? "system" : ""}">${escapeHtml(row.type)}</span></td><td>${statusTag(row.enabled ? "on" : "off", row.enabled ? "启用" : "停用")}</td><td class="mono">${count} 个资源位</td><td class="action-col"><div class="row-actions"><button class="btn-text" data-action="edit-micro-category" data-id="${row.id}">编辑</button><button class="btn-text" data-action="toggle-micro-category" data-id="${row.id}">${row.enabled ? "停用" : "启用"}</button><button class="btn-text" data-action="move-micro-category" data-id="${row.id}" data-direction="up">上移</button><button class="btn-text" data-action="move-micro-category" data-id="${row.id}" data-direction="down">下移</button>${row.type === "运营分类" ? `<button class="btn-text danger" data-action="delete-micro-category" data-id="${row.id}">删除</button>` : ""}</div></td></tr>`; }).join("");
-  return `<div class="card micro-config-note"><strong>动态分类配置</strong><span>分类名称、顺序和启停状态会同步到 C 端微课 Tab；同一资源可在不同年级独立配置排序。</span></div><div class="card filter-card"><div class="filter-row"><span class="filter-label">分类筛选</span><div class="field-wrap"><span class="search-icon">⌕</span><input class="field search" data-filter="microCategoryKeyword" value="${escapeHtml(state.filters.microCategoryKeyword || "")}" placeholder="搜索分类名称" /></div><span class="filter-spacer"></span><button class="btn btn-small" data-action="clear-filters">清空筛选</button></div></div><div class="card table-card micro-category-list"><div class="table-head"><div><span class="table-title">分类列表</span><span class="table-caption">共 ${rows.length} 个分类</span></div><span class="sortable-hint">系统分类“热门”不可删除</span></div><div class="table-wrap"><table><thead><tr><th>排序</th><th>分类名称</th><th>类型</th><th>状态</th><th>关联资源位</th><th class="action-col">操作</th></tr></thead><tbody>${body || `<tr><td colspan="6">${emptyState("暂无分类", "新建一个运营分类试试")}</td></tr>`}</tbody></table></div></div>`;
+  const body = rows.map((row) => {
+    const count = microCourseItems.filter((item) => item.status === "on" && microItemCategories(item).includes(row.name)).length;
+    const protectedCategory = row.id === "MICRO-CAT-001";
+    const actions = `<button class="btn-text" data-action="edit-micro-category" data-id="${row.id}">编辑</button>${protectedCategory ? "" : `<button class="btn-text" data-action="toggle-micro-category" data-id="${row.id}">${row.enabled ? "停用" : "启用"}</button>`}<button class="btn-text" data-action="move-micro-category" data-id="${row.id}" data-direction="up">上移</button><button class="btn-text" data-action="move-micro-category" data-id="${row.id}" data-direction="down">下移</button>${protectedCategory ? "" : `<button class="btn-text danger" data-action="delete-micro-category" data-id="${row.id}">删除</button>`}`;
+    const titleImage = row.titleImage ? `<div class="micro-title-image"><div class="micro-title-image-preview">${escapeHtml(row.titleImage.slice(0, 2))}</div><span>${escapeHtml(row.titleImage)}</span></div>` : `<span class="muted">未配置</span>`;
+    return `<tr><td class="mono">${row.order}</td><td><strong>${escapeHtml(row.name)}</strong></td><td class="mono">${escapeHtml(row.id)}</td><td>${microMultiValueHtml(row.gradeScopes || ["通用"], "micro-category-values")}</td><td>${statusTag(row.enabled ? "on" : "off", row.enabled ? "启用" : "停用")}</td><td>${titleImage}</td><td class="action-col"><div class="row-actions">${actions}</div></td></tr>`;
+  }).join("");
+  return `<div class="card filter-card"><div class="filter-row"><span class="filter-label">分类 Tab 筛选</span><div class="field-wrap"><span class="search-icon">⌕</span><input class="field search" data-filter="microCategoryKeyword" value="${escapeHtml(state.filters.microCategoryKeyword || "")}" placeholder="搜索分类 Tab 名称" /></div><span class="filter-spacer"></span><button class="btn btn-small" data-action="clear-filters">清空筛选</button></div></div><div class="card table-card micro-category-list"><div class="table-head"><div><span class="table-title">分类 Tab 列表</span><span class="table-caption">共 ${rows.length} 个分类 Tab</span></div><button class="btn btn-primary btn-small" data-action="open-micro-category">＋ 新建分类 Tab</button></div><div class="table-wrap"><table><thead><tr><th>排序</th><th>分类 Tab 名称</th><th>分类 ID</th><th>应用年级</th><th>状态</th><th>标题图</th><th class="action-col">操作</th></tr></thead><tbody>${body || `<tr><td colspan="7">${emptyState("暂无分类 Tab", "新建一个分类 Tab 试试")}</td></tr>`}</tbody></table></div></div>`;
 }
 
 function renderMicroAutomation() {
@@ -1126,7 +1222,7 @@ function renderCreatorIncentives() {
   const view = state.filters.incentiveView || "rules";
   const tab = `<div class="incentive-tabs" role="tablist"><button class="incentive-tab${view === "rules" ? " is-active" : ""}" data-action="set-incentive-view" data-view="rules" role="tab" aria-selected="${view === "rules"}">分成规则 <span>${incentiveRuleRows.length}</span></button><button class="incentive-tab${view === "tasks" ? " is-active" : ""}" data-action="set-incentive-view" data-view="tasks" role="tab" aria-selected="${view === "tasks"}">激励任务 <span>${incentiveTaskRows.length}</span></button></div>`;
   const body = view === "rules" ? renderIncentiveRulesPanel() : renderIncentiveTasksPanel();
-  return `${pageHead("创作者运营", "分成与激励", "维护作者专属分成、阶段性加成和可叠加的激励任务。")}<div class="metric-grid incentive-summary"><div class="metric-card"><div class="metric-label">当前生效规则</div><div class="metric-value">${activeRules}</div></div><div class="metric-card"><div class="metric-label">进行中任务</div><div class="metric-value">${runningTasks}</div></div></div><div class="card incentive-formula-card"><div class="table-head"><div><span class="table-title">1230 结算口径</span><span class="table-caption">每笔收入保留规则版本和计算依据</span></div><span class="incentive-status blue">可叠加</span></div><div class="incentive-formula"><span>退款后可归因转化订单 GMV × 转化分成比例</span><b>＋</b><span>退款后单日 GMV × 观看时长占比 × 观看时长分成比例</span><b>＋</b><span>已完成任务奖励</span></div></div><div class="card incentive-amount-chart-card">${renderIncentiveAmountChart()}</div>${tab}${body}`;
+  return `${pageHead("创作者运营", "分成与激励", "维护作者专属分成、阶段性加成和可叠加的激励任务。")}<div class="metric-grid incentive-summary"><div class="metric-card"><div class="metric-label">当前生效规则</div><div class="metric-value">${activeRules}</div></div><div class="metric-card"><div class="metric-label">进行中任务</div><div class="metric-value">${runningTasks}</div></div></div><div class="card incentive-formula-card"><div class="table-head"><div><span class="table-title">0121 结算口径</span><span class="table-caption">每笔收入保留规则版本和计算依据</span></div><span class="incentive-status blue">可叠加</span></div><div class="incentive-formula"><span>退款后可归因转化订单 GMV × 转化分成比例</span><b>＋</b><span>退款后单日 GMV × 观看时长占比 × 观看时长分成比例</span><b>＋</b><span>已完成任务奖励</span></div></div><div class="card incentive-amount-chart-card">${renderIncentiveAmountChart()}</div>${tab}${body}`;
 }
 
 function renderIncentiveRulesPanel() {
@@ -1257,6 +1353,35 @@ function handleInput(event) {
 function handleChange(event) {
   const target = event.target;
   if (target.matches("[data-knowledge-tag-level]")) { updateKnowledgeGraphCascadeRow(target.closest("[data-knowledge-tag-row]")); return; }
+  if (target.matches('select[name="collectionId"]') && target.form?.dataset.form === "micro-add") {
+    const systemSelect = target.form.querySelector("[data-micro-knowledge-system]");
+    if (systemSelect && target.value) systemSelect.value = microKnowledgeSystemForCollection(collectionById(target.value));
+    const categoryList = target.form.querySelector("[data-micro-category-list]");
+    if (categoryList && target.value) categoryList.innerHTML = defaultMicroCategories([microKnowledgeSystemForCollection(collectionById(target.value))]).map((category) => microCategoryEditorRowHtml(category)).join("");
+    return;
+  }
+  if (target.matches('select[name="knowledgeSystem"]') && target.form?.dataset.form === "micro-add") {
+    const categoryList = target.form.querySelector("[data-micro-category-list]");
+    if (categoryList) {
+      const selectedSystems = [...target.form.querySelectorAll('select[name="knowledgeSystem"]')].map((select) => select.value).filter(Boolean);
+      const currentCategories = [...categoryList.querySelectorAll('select[name="microCategory"]')].map((select) => select.value).filter(Boolean);
+      defaultMicroCategories(selectedSystems).filter((category) => !currentCategories.includes(category)).forEach((category) => categoryList.insertAdjacentHTML("beforeend", microCategoryEditorRowHtml(category)));
+    }
+    return;
+  }
+  if (target.matches('input[name="gradeScope"]')) {
+    const form = target.closest("form");
+    const allGrade = form?.querySelector('input[name="gradeScope"][value="通用"]');
+    const specificGrades = [...(form?.querySelectorAll('input[name="gradeScope"]') || [])].filter((input) => input.value !== "通用");
+    if (target.value === "通用") {
+      specificGrades.forEach((input) => { input.checked = target.checked; });
+    } else if (!target.checked) {
+      if (allGrade) allGrade.checked = false;
+    } else if (specificGrades.length && specificGrades.every((input) => input.checked)) {
+      if (allGrade) allGrade.checked = true;
+    }
+    return;
+  }
   if (target.matches("[data-micro-select-all]")) {
     const visible = [...document.querySelectorAll("[data-micro-select]")].map((node) => node.dataset.microSelect);
     const current = new Set(state.microSelectedIds || []);
@@ -1305,6 +1430,46 @@ function handleChange(event) {
 
 function handleFocusIn(event) {
   if (event.target.matches("[data-contract-search]")) showPublicContractOptions(event.target.value);
+}
+
+function handleMicroDragStart(event) {
+  const row = event.target.closest("tr[data-micro-drag-row]");
+  if (!row) return;
+  state.microDrag = { id: row.dataset.id, category: row.dataset.category, grade: row.dataset.grade };
+  row.classList.add("is-dragging");
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", row.dataset.id);
+  }
+}
+
+function handleMicroDragOver(event) {
+  if (!state.microDrag) return;
+  const row = event.target.closest("tr[data-micro-drag-row]");
+  if (!row || row.dataset.id === state.microDrag.id || row.dataset.category !== state.microDrag.category || row.dataset.grade !== state.microDrag.grade) return;
+  event.preventDefault();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+  document.querySelectorAll("tr[data-micro-drag-row].is-drag-over").forEach((node) => node.classList.remove("is-drag-over"));
+  row.classList.add("is-drag-over");
+}
+
+function handleMicroDrop(event) {
+  if (!state.microDrag) return;
+  const row = event.target.closest("tr[data-micro-drag-row]");
+  if (!row || row.dataset.id === state.microDrag.id || row.dataset.category !== state.microDrag.category || row.dataset.grade !== state.microDrag.grade) return;
+  event.preventDefault();
+  const { id, category, grade } = state.microDrag;
+  reorderMicroPlacement(id, row.dataset.id, category, grade);
+  clearMicroDragState();
+}
+
+function handleMicroDragEnd() {
+  if (state.microDrag) clearMicroDragState();
+}
+
+function clearMicroDragState() {
+  state.microDrag = null;
+  document.querySelectorAll("tr[data-micro-drag-row].is-dragging, tr[data-micro-drag-row].is-drag-over").forEach((row) => row.classList.remove("is-dragging", "is-drag-over"));
 }
 
 function handleSubmit(event) {
@@ -1587,16 +1752,42 @@ function handleSubmit(event) {
     event.preventDefault();
     const data = new FormData(form);
     const item = microCourseItems.find((entry) => entry.collectionId === String(form.dataset.collectionId || ""));
-    const grades = data.getAll("grade").map((grade) => String(grade));
-    if (!item || !grades.length) { toast("至少选择一个适用年级", "error"); return; }
+    const selectedPlacements = data.getAll("placement").map((value) => String(value));
+    if (!item || !selectedPlacements.length) { toast("至少选择一个知识体系×年级组合", "error"); return; }
+    const categoryGradePlacements = {};
     const gradePlacements = {};
-    for (const grade of grades) {
-      const order = Number(data.get(`order_${grade}`) || 0);
+    for (const placement of selectedPlacements) {
+      const [category, grade] = placement.split("::");
+      const inputKey = encodeURIComponent(placement);
+      const order = Number(data.get(`order_${inputKey}`) || 0);
       if (!Number.isInteger(order) || order < 1) { toast(`请填写${grade}的有效排序值`, "error"); return; }
-      gradePlacements[grade] = order;
+      if (!categoryGradePlacements[category]) categoryGradePlacements[category] = {};
+      categoryGradePlacements[category][grade] = order;
+      gradePlacements[grade] = gradePlacements[grade] ? Math.min(gradePlacements[grade], order) : order;
     }
+    item.categoryGradePlacements = categoryGradePlacements;
     item.gradePlacements = gradePlacements;
-    closeAllOverlays(); render(); toast("已保存各年级的独立排序");
+    closeAllOverlays(); render(); toast("已保存知识体系×年级独立排序");
+    return;
+  }
+  if (form.dataset.form === "micro-resource-config") {
+    event.preventDefault();
+    const data = new FormData(form);
+    const item = microCourseItems.find((entry) => entry.collectionId === String(form.dataset.collectionId || ""));
+    const knowledgeSystems = [...new Set(data.getAll("knowledgeSystem").map((value) => String(value).trim()).filter(Boolean))];
+    const categories = [...new Set(data.getAll("microCategory").map((value) => String(value).trim()).filter(Boolean))];
+    const customTags = [...new Set(data.getAll("customTag").map((value) => String(value).trim()).filter(Boolean))];
+    if (!item || !knowledgeSystems.length || !categories.length) { toast("至少配置一个知识体系和一个分类", "error"); return; }
+    const currentPlacementMap = microPlacementMap(item);
+    const previousCategories = microItemCategories(item);
+    const fallbackPlacement = currentPlacementMap[previousCategories[0]] || { ...(item.gradePlacements || {}) };
+    item.knowledgeSystems = knowledgeSystems;
+    item.categories = categories;
+    item.category = categories[0];
+    item.categoryGradePlacements = Object.fromEntries(categories.map((category) => [category, currentPlacementMap[category] || { ...fallbackPlacement }]));
+    item.customTags = customTags;
+    item.badge = customTags[0] || "";
+    closeAllOverlays(); render(); toast("知识体系和自定义标签已更新");
     return;
   }
   if (form.dataset.form === "micro-batch") {
@@ -1607,7 +1798,7 @@ function handleSubmit(event) {
     if (!selected.length) { toast("请先选择资源位", "error"); return; }
     if (action === "publish") selected.forEach((item) => { if (collectionById(item.collectionId)?.status === "on") item.status = "on"; });
     if (action === "remove") selected.forEach((item) => { item.status = "off"; });
-    if (action === "category") selected.forEach((item) => { item.category = String(data.get("category") || ""); });
+    if (action === "category") selected.forEach((item) => { const category = String(data.get("category") || ""); const currentMap = microPlacementMap(item); item.categories = [category]; item.category = category; item.categoryGradePlacements = { [category]: currentMap[category] || { ...(item.gradePlacements || {}) } }; });
     if (action === "sort") { const start = Number(data.get("startOrder") || 0); if (!Number.isInteger(start) || start < 1) { toast("请输入有效的起始排序值", "error"); return; } selected.forEach((item, index) => { item.order = start + index; }); }
     normalizeMicroOrders();
     state.microSelectedIds = [];
@@ -1622,7 +1813,13 @@ function handleSubmit(event) {
     if (!name) { toast("请输入分类名称", "error"); return; }
     if (microCategoryRows.some((row) => row.name === name && row.id !== id)) { toast("分类名称不能重复", "error"); return; }
     const existing = microCategoryRows.find((row) => row.id === id);
-    const item = { id, name, type: existing?.type === "系统分类" ? "系统分类" : String(data.get("type") || "运营分类"), enabled: data.get("enabled") === "on", order: Number(data.get("order") || microCategoryRows.length + 1) };
+    const selectedGrades = [...new Set(data.getAll("gradeScope").map((value) => String(value).trim()).filter(Boolean))];
+    const gradeScopes = selectedGrades.length ? selectedGrades : ["通用"];
+    const normalizedGrades = gradeScopes.includes("通用") ? ["通用"] : gradeScopes;
+    const order = existing?.order || Math.max(0, ...microCategoryRows.map((row) => row.order)) + 1;
+    const titleImageFile = data.get("titleImageFile");
+    const titleImage = titleImageFile?.name || existing?.titleImage || "";
+    const item = { id, name, type: existing?.type || "运营分类", enabled: data.get("enabled") === "on", order, gradeScopes: normalizedGrades, titleImage };
     if (existing) Object.assign(existing, item); else microCategoryRows.push(item);
     microCategoryRows.sort((a, b) => a.order - b.order).forEach((row, index) => { row.order = index + 1; });
     closeAllOverlays(); render(); toast(existing ? "分类已更新" : "分类已创建");
@@ -1642,34 +1839,46 @@ function handleSubmit(event) {
   }
   if (form.dataset.form === "micro-import") {
     event.preventDefault();
-    let imported = 0;
+    const importedItems = new Map();
+    let placementCount = 0;
     microImportPreviewRows.forEach((row) => {
       const collection = collectionById(row.collectionId);
       if (!collection) return;
-      const existing = microCourseItems.find((item) => item.collectionId === row.collectionId);
-      const gradePlacements = {};
-      String(row.grade || "").split(/[、,，]/).filter(Boolean).forEach((grade) => { gradePlacements[grade.trim()] = row.order; });
-      const item = { collectionId: row.collectionId, subject: row.subject, category: row.category, order: Number(row.order), positionType: row.positionType, badge: row.badge, gradePlacements, effective: "2026-12-25", exposure: existing?.exposure || 0, clicks: existing?.clicks || 0, status: "on" };
-      if (existing) Object.assign(existing, item); else microCourseItems.push(item);
-      imported += 1;
+      const item = importedItems.get(row.collectionId) || { collectionId: row.collectionId, subject: "待配置", category: "", categories: ["热门"], knowledgeSystems: [], customTags: [], order: Number(row.order), gradePlacements: {}, categoryGradePlacements: {}, effective: row.effective || "2026-12-30", exposure: 0, clicks: 0, status: "on" };
+      const knowledgeSystems = String(row.category || "").split(/[、,，]/).map((value) => value.trim()).filter(Boolean);
+      const customTags = String(row.customTags || "").split(/[、,，]/).map((value) => value.trim()).filter(Boolean);
+      item.knowledgeSystems = [...new Set([...item.knowledgeSystems, ...knowledgeSystems])];
+      item.categories = defaultMicroCategories(item.knowledgeSystems);
+      item.customTags = [...new Set([...item.customTags, ...customTags])];
+      item.category = item.categories[0] || "待配置";
+      item.badge = item.customTags[0] || "";
+      item.order = Math.min(item.order, Number(row.order) || item.order);
+      String(row.grade || "").split(/[、,，]/).filter(Boolean).forEach((gradeValue) => { const grade = gradeValue.trim(); item.gradePlacements[grade] = Number(row.order); item.categories.forEach((category) => { if (!item.categoryGradePlacements[category]) item.categoryGradePlacements[category] = {}; item.categoryGradePlacements[category][grade] = Number(row.order); }); placementCount += item.categories.length; });
+      importedItems.set(row.collectionId, item);
     });
-    normalizeMicroOrders();
-    closeAllOverlays(); render(); toast(`已从 Excel 导入 ${imported} 条内容，并完成批量上架与排序`);
+    microCourseItems.splice(0, microCourseItems.length, ...importedItems.values());
+    closeAllOverlays(); render(); toast(`已覆盖导入 ${importedItems.size} 个合集，写入 ${placementCount} 条年级排序`);
     return;
   }
   if (form.dataset.form !== "micro-add") return;
   event.preventDefault();
   const data = new FormData(form);
   const collectionId = data.get("collectionId");
-  const subject = String(data.get("subject") || "").trim();
-  const category = String(data.get("category") || "").trim();
+  const knowledgeSystems = [...new Set(data.getAll("knowledgeSystem").map((value) => String(value).trim()).filter(Boolean))];
+  const categories = [...new Set(data.getAll("microCategory").map((value) => String(value).trim()).filter(Boolean))];
+  const category = categories[0] || "";
   const order = Number(data.get("order"));
-  const positionType = String(data.get("positionType") || "card");
-  const badge = String(data.get("badge") || "精选").trim();
-  if (!collectionId || !subject || !category || !order) { toast("请完整填写必填项", "error"); return; }
+  const customTags = [...new Set(data.getAll("customTag").map((value) => String(value).trim()).filter(Boolean))];
+  const selectedGrades = [...new Set(data.getAll("gradeScope").map((value) => String(value).trim()).filter(Boolean))];
+  const gradeScopes = selectedGrades.includes("通用") || !selectedGrades.length ? ["通用"] : selectedGrades;
+  const appliedGrades = gradeScopes.includes("通用") ? MICRO_GRADES : gradeScopes;
+  if (!collectionId || !knowledgeSystems.length || !categories.length || !order) { toast("请完整填写必填项", "error"); return; }
+  if (customTags.some((tag) => tag.length > 6 || !/^[A-Za-z0-9\u4e00-\u9fff]+$/.test(tag))) { toast("自定义标签仅支持中英文和数字，单个最多 6 个字", "error"); return; }
   const existing = microCourseItems.find((item) => item.collectionId === collectionId);
   if (existing && existing.status === "on") { toast("该合集已在微课 Tab 中", "error"); return; }
-  const item = { collectionId, subject, category, order, positionType, badge, gradePlacements: existing?.gradePlacements || {}, effective: data.get("effective") || "2026-10-28", exposure: existing?.exposure || 0, clicks: existing?.clicks || 0, status: "on" };
+  const gradePlacements = Object.fromEntries(appliedGrades.map((grade) => [grade, order]));
+  const categoryGradePlacements = Object.fromEntries(categories.map((categoryName) => [categoryName, { ...gradePlacements }]));
+  const item = { collectionId, subject: knowledgeSystems[0], category, knowledgeSystems, categories, customTags, badge: customTags[0] || "", order, gradeScopes, gradePlacements, categoryGradePlacements, effective: data.get("effective") || "2026-10-28", exposure: existing?.exposure || 0, clicks: existing?.clicks || 0, status: "on" };
   if (existing) Object.assign(existing, item); else microCourseItems.push(item);
   microCourseItems.sort((a, b) => a.order - b.order).forEach((entry, index) => { entry.order = index + 1; });
   closeAllOverlays(); render(); toast("精选内容已加入微课 Tab");
@@ -1686,6 +1895,14 @@ function handleClick(event) {
   if (action === "set-aigc-view") { state.filters.aigcView = target.dataset.view || "pipeline"; render(); return; }
   if (action === "set-micro-view") { state.filters.microView = target.dataset.view || "resources"; state.microSelectedIds = []; render(); return; }
   if (action === "open-micro-import") { openMicroImportModal(); return; }
+  if (action === "download-micro-template") { const rows = microImportPreviewRows.map((row) => ({ title: collectionById(row.collectionId)?.title || row.collectionId, collectionId: row.collectionId, category: row.category, customTags: row.customTags, grade: row.grade, order: row.order, effective: row.effective })); downloadCsv("微课Tab批量管理模板.csv", rows, ["合集标题", "合集 ID", "知识体系", "自定义标签", "年级", "排序", "生效时间"]); toast("模板已下载"); return; }
+  if (action === "edit-micro-resource") { openMicroResourceConfigModal(target.dataset.id); return; }
+  if (action === "add-micro-category-row") { const list = $("[data-micro-category-list]"); if (list) list.insertAdjacentHTML("beforeend", microCategoryEditorRowHtml()); return; }
+  if (action === "remove-micro-category-row") { const row = target.closest("[data-micro-category-row]"); const list = row?.parentElement; if (row && list && list.querySelectorAll("[data-micro-category-row]").length > 1) row.remove(); else toast("至少保留一个分类", "error"); return; }
+  if (action === "add-micro-knowledge-row") { const list = $("[data-micro-knowledge-list]"); if (list) list.insertAdjacentHTML("beforeend", microKnowledgeSystemEditorRowHtml()); return; }
+  if (action === "remove-micro-knowledge-row") { const row = target.closest("[data-micro-knowledge-row]"); const list = row?.parentElement; if (row && list && list.querySelectorAll("[data-micro-knowledge-row]").length > 1) row.remove(); else toast("至少保留一个知识体系", "error"); return; }
+  if (action === "add-micro-custom-tag-row") { const list = $("[data-micro-custom-tag-list]"); if (list) list.insertAdjacentHTML("beforeend", microCustomTagEditorRowHtml()); return; }
+  if (action === "remove-micro-custom-tag-row") { const row = target.closest("[data-micro-custom-tag-row]"); if (row) row.remove(); return; }
   if (action === "micro-batch") { openMicroBatchModal(target.dataset.batchAction); return; }
   if (action === "open-micro-category") { openMicroCategoryModal(); return; }
   if (action === "edit-micro-category") { openMicroCategoryModal(target.dataset.id); return; }
@@ -1875,6 +2092,13 @@ function handleClick(event) {
     return;
   }
   if (action === "configure-micro-grades") { openMicroGradePlacementModal(target.dataset.id); return; }
+  if (action === "select-micro-grade-category") {
+    const modal = target.closest(".micro-grade-modal");
+    if (!modal) return;
+    modal.querySelectorAll("[data-micro-grade-category-tab]").forEach((tab) => tab.classList.toggle("is-active", tab === target));
+    modal.querySelectorAll("[data-micro-grade-category-panel]").forEach((panel) => panel.classList.toggle("is-active", panel.dataset.microGradeCategoryPanel === target.dataset.category));
+    return;
+  }
   if (action === "add-micro" || action === "open-add-micro") { openMicroModal(action === "add-micro" ? target.dataset.id : ""); return; }
   if (action === "view-episode") { openVideoModal(target.dataset.collectionId, Number(target.dataset.episodeIndex)); return; }
   if (action === "off-episode") { offEpisode(target.dataset.collectionId, Number(target.dataset.episodeIndex)); return; }
@@ -1900,7 +2124,7 @@ function handleClick(event) {
   if (action === "republish-collection") { const item = collectionById(target.dataset.id); confirmAction("确认重新上架合集？", `上架后「${item.title}」会恢复对用户展示。`, () => { item.status = "on"; render(); toast("合集已重新上架"); }); return; }
   if (action === "remove-micro") { const micro = microCourseItems.find((entry) => entry.collectionId === target.dataset.id); const item = collectionById(target.dataset.id); confirmAction("确认移出微课？", `移出后「${item.title}」会从微课 Tab 资源位移除，但合集本身仍保持当前状态。`, () => { micro.status = "off"; render(); toast("已移出微课"); }); return; }
   if (action === "republish-micro") { const micro = microCourseItems.find((entry) => entry.collectionId === target.dataset.id); const item = collectionById(target.dataset.id); if (!micro || item?.status !== "on") { toast("仅可重新上架合集本身仍在架的内容", "error"); return; } micro.status = "on"; micro.order = microCourseItems.filter((entry) => entry.status === "on").length; normalizeMicroOrders(); render(); toast("已重新上架微课"); return; }
-  if (action === "micro-move") { moveMicro(target.dataset.id, target.dataset.direction); return; }
+  if (action === "micro-move") { moveMicro(target.dataset.id, target.dataset.direction, target.dataset.grade || "", target.dataset.category || ""); return; }
   if (action === "view-settlement") { openSettlementDrawer(target.dataset.id); return; }
   if (action === "open-import-settlement") { openSettlementImportModal(); return; }
   if (action === "export-income") { const incomeMonth = state.filters.incomeMonth || "2026-10"; const exportRows = incomeRows.filter((row) => !incomeMonth || row.month === incomeMonth); downloadCsv("creator-income.csv", exportRows, ["日期", "创作者", "合集", "订单数", "流水", "创作者分成", "平台服务费", "状态"]); toast("当前账期收入明细已导出"); return; }
@@ -1931,13 +2155,42 @@ function toggleMicroAssociation(collectionId) {
   toast(`已将「${collection.title}」加入微课 Tab`);
 }
 
-function moveMicro(id, direction) {
+function moveMicro(id, direction, grade = "", category = "") {
   const active = microCourseItems.filter((item) => item.status === "on").sort((a, b) => a.order - b.order);
+  if (grade && category) {
+    const placementActive = active.filter((item) => microPlacement(item, category, grade) > 0).sort((a, b) => microPlacement(a, category, grade) - microPlacement(b, category, grade));
+    const index = placementActive.findIndex((item) => item.collectionId === id);
+    const next = direction === "up" ? index - 1 : index + 1;
+    if (index < 0 || next < 0 || next >= placementActive.length) { toast(direction === "up" ? "已经是该知识体系×年级第一位" : "已经是该知识体系×年级最后一位", "error"); return; }
+    const currentMap = microPlacementMap(placementActive[index]);
+    const nextMap = microPlacementMap(placementActive[next]);
+    [currentMap[category][grade], nextMap[category][grade]] = [nextMap[category][grade], currentMap[category][grade]];
+    render(); toast(`${category} × ${grade} 排序已更新`);
+    return;
+  }
   const index = active.findIndex((item) => item.collectionId === id);
   const next = direction === "up" ? index - 1 : index + 1;
   if (index < 0 || next < 0 || next >= active.length) { toast(direction === "up" ? "已经是第一位" : "已经是最后一位", "error"); return; }
   [active[index].order, active[next].order] = [active[next].order, active[index].order];
   render(); toast("展示顺序已更新");
+}
+
+function reorderMicroPlacement(id, targetId, category, grade) {
+  const placementActive = microCourseItems
+    .filter((item) => item.status === "on" && microPlacement(item, category, grade) > 0)
+    .sort((a, b) => microPlacement(a, category, grade) - microPlacement(b, category, grade));
+  const fromIndex = placementActive.findIndex((item) => item.collectionId === id);
+  const targetIndex = placementActive.findIndex((item) => item.collectionId === targetId);
+  if (fromIndex < 0 || targetIndex < 0 || fromIndex === targetIndex) return;
+  const [dragged] = placementActive.splice(fromIndex, 1);
+  placementActive.splice(placementActive.findIndex((item) => item.collectionId === targetId), 0, dragged);
+  placementActive.forEach((item, index) => {
+    const placements = microPlacementMap(item);
+    if (!placements[category]) placements[category] = {};
+    placements[category][grade] = index + 1;
+  });
+  render();
+  toast(`${category} × ${grade} 排序已更新`);
 }
 
 function moveMicroCategory(id, direction) {
@@ -2100,13 +2353,18 @@ function openSettlementImportModal() {
 function openMicroModal(preselected = "") {
   const candidates = collections.filter((item) => item.status === "on" && !microCourseItems.some((entry) => entry.collectionId === item.id && entry.status === "on"));
   const defaultOrder = microCourseItems.filter((item) => item.status === "on").length + 1;
-  $("#modal-wrap").innerHTML = `<div class="modal"><div class="modal-head"><div><h2>新增微课精选</h2><p>从在架合集里选择内容加入微课 Tab。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-add"><div class="modal-body"><div class="form-grid"><div class="form-field full"><label>选择合集<em>*</em></label><select class="field" name="collectionId" required><option value="">请选择候选合集</option>${candidates.map((item) => `<option value="${item.id}" ${preselected === item.id ? "selected" : ""}>${item.title} · ${item.author}</option>`).join("")}</select><span class="form-hint">仅展示已上架且尚未加入微课 Tab 的合集</span></div><div class="form-field"><label>学科<em>*</em></label><select class="field" name="subject" required><option value="">请选择学科</option><option>语文</option><option>数学</option><option>英语</option><option>科学</option><option>心理</option><option>艺术</option></select></div><div class="form-field"><label>分类<em>*</em></label><select class="field" name="category" required><option value="">请选择分类</option>${microCategoryOptions("", false)}</select></div><div class="form-field"><label>资源位类型</label><select class="field" name="positionType"><option value="hero">焦点大卡</option><option value="card" selected>普通卡片</option></select></div><div class="form-field"><label>展示标签</label><input class="field" name="badge" value="精选" placeholder="例如：VIP / 上新" /></div><div class="form-field"><label>展示排序<em>*</em></label><input class="field" type="number" min="1" max="99" name="order" value="${defaultOrder}" required /></div><div class="form-field"><label>生效时间<em>*</em></label><input class="field" type="date" name="effective" value="2026-10-28" required /></div></div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" type="submit">确认加入</button></div></form></div>`;
+  const preselectedCollection = collectionById(preselected);
+  const detectedSystem = preselectedCollection ? microKnowledgeSystemForCollection(preselectedCollection) : "";
+  const knowledgeRows = microKnowledgeSystemEditorRowHtml(detectedSystem);
+  const categoryRows = defaultMicroCategories(detectedSystem ? [detectedSystem] : []).map((category) => microCategoryEditorRowHtml(category)).join("");
+  const customTagRows = microCustomTagEditorRowHtml("精选");
+  $("#modal-wrap").innerHTML = `<div class="modal micro-add-modal"><div class="modal-head"><div><h2>新增微课精选</h2><p>从在架合集里选择内容加入微课 Tab。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-add"><div class="modal-body"><div class="form-grid"><div class="form-field full"><label>选择合集<em>*</em></label><select class="field" name="collectionId" required><option value="">请选择候选合集</option>${candidates.map((item) => `<option value="${item.id}" ${preselected === item.id ? "selected" : ""}>${item.title} · ${item.author}</option>`).join("")}</select><span class="form-hint">仅展示已上架且尚未加入微课 Tab 的合集，选择后自动识别第一条知识体系。</span></div><div class="form-field full"><div class="micro-resource-config-title"><div><strong>知识体系<em>*</em></strong><span>候选项来自知识图谱一级知识点，共 8 大体系，支持添加多个。</span></div><button type="button" class="btn btn-small" data-action="add-micro-knowledge-row">＋ 添加知识体系</button></div><div class="micro-editor-list" data-micro-knowledge-list>${knowledgeRows}</div></div><div class="form-field full"><div class="micro-resource-config-title"><div><strong>自定义标签</strong><span>支持添加多个标签。</span></div><button type="button" class="btn btn-small" data-action="add-micro-custom-tag-row">＋ 添加标签</button></div><div class="micro-editor-list" data-micro-custom-tag-list>${customTagRows}</div><span class="form-hint">仅支持中英文和数字；单个标签最多 6 个字。</span></div><div class="form-field full"><div class="micro-resource-config-title"><div><strong>分类 Tab 投放<em>*</em></strong><span>候选项来自分类配置，默认选中热门及知识体系对应分类，支持添加多个。</span></div><button type="button" class="btn btn-small" data-action="add-micro-category-row">＋ 添加分类 Tab</button></div><div class="micro-editor-list" data-micro-category-list>${categoryRows}</div></div><div class="form-field full"><label>适用年级<em>*</em></label><div class="micro-category-grade-options">${microGradeCheckboxes(["通用"])}</div><span class="form-hint">支持多选；勾选“通用”代表全选 13 个年级。</span></div><div class="form-field"><label>展示排序<em>*</em></label><input class="field" type="number" min="1" max="99" name="order" value="${defaultOrder}" required /></div><div class="form-field"><label>生效时间<em>*</em></label><input class="field" type="date" name="effective" value="2026-10-28" required /></div></div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" type="submit">确认加入</button></div></form></div>`;
   $("#modal-wrap").classList.remove("hidden");
 }
 
 function openMicroImportModal() {
-  const preview = microImportPreviewRows.map((row) => { const collection = collectionById(row.collectionId); return `<tr><td><strong>${escapeHtml(collection?.title || row.collectionId)}</strong><span class="table-subtext mono">${escapeHtml(row.collectionId)}</span></td><td>${escapeHtml(collection?.author || "—")}</td><td>${escapeHtml(row.category)}</td><td>${escapeHtml(row.grade)}</td><td class="mono">${row.order}</td><td>${escapeHtml(row.positionType === "hero" ? "焦点大卡" : "普通卡片")}</td></tr>`; }).join("");
-  $("#modal-wrap").innerHTML = `<div class="modal micro-import-modal"><div class="modal-head"><div><h2>导入 Excel 批量上架</h2><p>上传资源位模板，一次完成新内容上架、分类、年级和排序配置。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-import"><div class="modal-body"><div class="micro-import-upload"><div><strong>上传 Excel 文件</strong><span>支持 .xlsx / .xls / .csv；Demo 会按模板字段展示解析结果。</span></div><label class="btn btn-small">选择文件<input type="file" name="importFile" data-micro-import-file accept=".xlsx,.xls,.csv" hidden /></label><b data-micro-import-name>尚未选择文件，当前展示模板预览</b></div><div class="micro-import-fields"><span>模板字段：合集 ID、学科、分类、适用年级、排序值、资源位类型、展示标签</span><span>排序策略：使用 Excel 中的排序值，导入后自动并入当前已上架列表</span></div><div class="table-wrap micro-import-preview"><table><thead><tr><th>合集信息</th><th>作者</th><th>分类</th><th>适用年级</th><th>排序值</th><th>资源位类型</th></tr></thead><tbody>${preview}</tbody></table></div><div class="form-hint">本次将模拟导入 ${microImportPreviewRows.length} 条新内容；已存在于资源位的内容会更新配置，不会重复创建。</div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button type="submit" class="btn btn-primary">确认导入并上架</button></div></form></div>`;
+  const preview = microImportPreviewRows.map((row) => { const collection = collectionById(row.collectionId); return `<tr><td><strong>${escapeHtml(collection?.title || row.collectionId)}</strong></td><td class="mono">${escapeHtml(row.collectionId)}</td><td>${escapeHtml(row.category)}</td><td>${escapeHtml(row.customTags)}</td><td>${escapeHtml(row.grade)}</td><td class="mono">${row.order}</td><td class="mono">${escapeHtml(row.effective || "2026-12-30")}</td></tr>`; }).join("");
+  $("#modal-wrap").innerHTML = `<div class="modal micro-import-modal"><div class="modal-head"><div><h2>导入批量管理</h2><p class="micro-import-warning">批量导入数据将覆盖所有线上数据，请上传全量数据</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-import"><div class="modal-body"><div class="micro-import-upload"><div><strong>上传 Excel 文件</strong><span>支持 .xlsx / .xls / .csv；Demo 会按模板字段展示解析结果。</span></div><div class="micro-import-upload-actions"><button type="button" class="btn btn-small" data-action="download-micro-template">↓ 下载模板</button><label class="btn btn-small">选择文件<input type="file" name="importFile" data-micro-import-file accept=".xlsx,.xls,.csv" hidden /></label><b data-micro-import-name>尚未选择文件，当前展示模板预览</b></div></div><div class="micro-import-fields"><span>模板字段：合集标题、合集 ID、知识体系、自定义标签、年级、排序、生效时间</span><span>排序规则：同一合集可按不同年级重复配置，每个年级使用独立排序值；生效时间控制配置何时上线。</span></div><div class="table-wrap micro-import-preview"><table><thead><tr><th>合集标题</th><th>合集 ID</th><th>知识体系</th><th>自定义标签</th><th>年级</th><th>排序</th><th>生效时间</th></tr></thead><tbody>${preview}</tbody></table></div><div class="form-hint micro-import-cover-note">当前模板包含 ${microImportPreviewRows.length} 行年级配置、${new Set(microImportPreviewRows.map((row) => row.collectionId)).size} 个合集；确认后将覆盖当前线上资源位数据。</div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button type="submit" class="btn btn-primary">确认覆盖导入</button></div></form></div>`;
   $("#modal-wrap").classList.remove("hidden");
 }
 
@@ -2114,11 +2372,44 @@ function openMicroGradePlacementModal(collectionId) {
   const item = microCourseItems.find((entry) => entry.collectionId === collectionId);
   const collection = collectionById(collectionId);
   if (!item || !collection) return;
-  const rows = MICRO_GRADES.map((grade) => {
-    const order = Number(item.gradePlacements?.[grade] || 0);
-    return `<tr><td><label class="micro-grade-check"><input type="checkbox" name="grade" value="${escapeHtml(grade)}" data-grade-toggle="${escapeHtml(grade)}" ${order ? "checked" : ""} />${escapeHtml(grade)}</label></td><td><input class="field micro-grade-order" type="number" min="1" max="99" name="order_${escapeHtml(grade)}" data-grade-order="${escapeHtml(grade)}" value="${order || ""}" placeholder="排序" ${order ? "" : "disabled"} /></td><td><span class="micro-grade-preview" data-grade-preview="${escapeHtml(grade)}">${order ? `C 端第 ${order} 位` : "未配置"}</span></td></tr>`;
+  const categories = microItemCategories(item);
+  const categoryTabs = categories.map((category, index) => `<button type="button" class="micro-grade-category-tab ${index === 0 ? "is-active" : ""}" data-action="select-micro-grade-category" data-category="${escapeHtml(category)}">${escapeHtml(category)}</button>`).join("");
+  const categoryPanels = categories.map((category, index) => {
+    const rows = MICRO_GRADES.map((grade) => {
+      const placement = `${category}::${grade}`;
+      const fieldKey = encodeURIComponent(placement);
+      const order = microPlacement(item, category, grade);
+      return `<tr><td><label class="micro-grade-check"><input type="checkbox" name="placement" value="${escapeHtml(placement)}" data-grade-toggle="${escapeHtml(placement)}" ${order ? "checked" : ""} />${escapeHtml(grade)}</label></td><td><input class="field micro-grade-order" type="number" min="1" max="99" name="order_${escapeHtml(fieldKey)}" data-grade-order="${escapeHtml(fieldKey)}" value="${order || ""}" placeholder="排序" ${order ? "" : "disabled"} /></td><td><span class="micro-grade-preview" data-grade-preview="${escapeHtml(fieldKey)}">${order ? `C 端第 ${order} 位` : "未配置"}</span></td></tr>`;
+    }).join("");
+    return `<div class="micro-grade-category-panel ${index === 0 ? "is-active" : ""}" data-micro-grade-category-panel="${escapeHtml(category)}"><div class="micro-grade-table-wrap"><table class="micro-grade-table"><thead><tr><th>适用年级</th><th>排序值</th><th>效果回显</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
   }).join("");
-  $("#modal-wrap").innerHTML = `<div class="modal micro-grade-modal"><div class="modal-head"><div><h2>配置年级排序</h2><p>${escapeHtml(collection.title)} · ${escapeHtml(collection.id)}</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-grade-placement" data-collection-id="${escapeHtml(collectionId)}"><div class="modal-body"><div class="micro-grade-intro"><strong>同一剧集只维护一份内容</strong><span>勾选适用年级，并分别填写该剧集在各年级 C 端列表中的排序位置。</span></div><div class="micro-grade-table-wrap"><table class="micro-grade-table"><thead><tr><th>适用年级</th><th>排序值</th><th>效果回显</th></tr></thead><tbody>${rows}</tbody></table></div><div class="form-hint">例如：三年级填 1、四年级填 5，保存后同一剧集会在两个年级展示在不同位置。</div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" type="submit">保存年级排序</button></div></form></div>`;
+  $("#modal-wrap").innerHTML = `<div class="modal micro-grade-modal"><div class="modal-head"><div><h2>配置分类 × 年级排序</h2><p>${escapeHtml(collection.title)} · ${escapeHtml(collection.id)}</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-grade-placement" data-collection-id="${escapeHtml(collectionId)}"><div class="modal-body"><div class="micro-grade-intro"><strong>按分类 × 年级组合维护排序</strong><span>切换分类 Tab 后，分别配置该分类在各年级 C 端列表中的排序位置。</span></div><div class="micro-grade-category-tabs">${categoryTabs}</div>${categoryPanels}<div class="form-hint">例如：热门 × 三年级填 1、科学启蒙 × 三年级填 5，保存后同一剧集会在两个分类 Tab 的三年级列表中展示在不同位置。</div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" type="submit">保存组合排序</button></div></form></div>`;
+  $("#modal-wrap").classList.remove("hidden");
+}
+
+function microCategoryEditorRowHtml(category = "") {
+  return `<div class="micro-editor-row" data-micro-category-row><select class="field" name="microCategory" required>${microCategoryOptions(category, false)}</select><button type="button" class="btn-text danger" data-action="remove-micro-category-row">移除</button></div>`;
+}
+
+function microKnowledgeSystemEditorRowHtml(system = "") {
+  return `<div class="micro-editor-row" data-micro-knowledge-row><select class="field" name="knowledgeSystem" data-micro-knowledge-system required>${microKnowledgeSystemOptions(system)}</select><button type="button" class="btn-text danger" data-action="remove-micro-knowledge-row">移除</button></div>`;
+}
+
+function microCustomTagEditorRowHtml(tag = "") {
+  return `<div class="micro-editor-row" data-micro-custom-tag-row><input class="field" name="customTag" value="${escapeHtml(tag)}" placeholder="例如：重点推荐" maxlength="6" pattern="[A-Za-z0-9\u4e00-\u9fff]{1,6}" /><button type="button" class="btn-text danger" data-action="remove-micro-custom-tag-row">移除</button></div>`;
+}
+
+function openMicroResourceConfigModal(collectionId) {
+  const item = microCourseItems.find((entry) => entry.collectionId === collectionId);
+  const collection = collectionById(collectionId);
+  if (!item || !collection) return;
+  const knowledgeSystems = microItemKnowledgeSystems(item);
+  const categories = microItemCategories(item);
+  const customTags = microItemCustomTags(item);
+  const knowledgeRows = (knowledgeSystems.length ? knowledgeSystems : [""]).map((system) => microKnowledgeSystemEditorRowHtml(system)).join("");
+  const categoryRows = (categories.length ? categories : [""]).map((category) => microCategoryEditorRowHtml(category)).join("");
+  const customTagRows = (customTags.length ? customTags : [""]).map((tag) => microCustomTagEditorRowHtml(tag)).join("");
+  $("#modal-wrap").innerHTML = `<div class="modal micro-resource-config-modal"><div class="modal-head"><div><h2>编辑微课展示配置</h2><p>${escapeHtml(collection.title)} · ${escapeHtml(collection.id)}</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-resource-config" data-collection-id="${escapeHtml(collectionId)}"><div class="modal-body"><div class="micro-resource-config-section"><div class="micro-resource-config-title"><div><strong>知识体系</strong><span>支持配置多个知识体系，保存后在资源位列表换行展示。</span></div><button type="button" class="btn btn-small" data-action="add-micro-knowledge-row">＋ 添加知识体系</button></div><div class="micro-editor-list" data-micro-knowledge-list>${knowledgeRows}</div></div><div class="micro-resource-config-section"><div class="micro-resource-config-title"><div><strong>自定义标签</strong><span>支持配置多个标签，保存后在列表中逐行展示。</span></div><button type="button" class="btn btn-small" data-action="add-micro-custom-tag-row">＋ 添加标签</button></div><div class="micro-editor-list" data-micro-custom-tag-list>${customTagRows}</div></div><div class="micro-resource-config-section"><div class="micro-resource-config-title"><div><strong>分类 Tab 投放</strong><span>候选项来自分类配置，支持配置多个分类 Tab。</span></div><button type="button" class="btn btn-small" data-action="add-micro-category-row">＋ 添加分类 Tab</button></div><div class="micro-editor-list" data-micro-category-list>${categoryRows}</div></div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button type="submit" class="btn btn-primary">保存配置</button></div></form></div>`;
   $("#modal-wrap").classList.remove("hidden");
 }
 
@@ -2132,8 +2423,11 @@ function openMicroBatchModal(batchAction) {
 }
 
 function openMicroCategoryModal(id = "") {
-  const row = microCategoryRows.find((item) => item.id === id) || { id: "", name: "", type: "运营分类", enabled: true, order: microCategoryRows.length + 1 };
-  $("#modal-wrap").innerHTML = `<div class="modal micro-config-modal"><div class="modal-head"><div><h2>${id ? "编辑分类" : "新建分类"}</h2><p>分类用于配置微课 Tab 顶部的动态内容分组。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-category"><div class="modal-body"><input type="hidden" name="id" value="${escapeHtml(row.id)}" /><div class="form-grid"><div class="form-field full"><label>分类名称<em>*</em></label><input class="field" name="name" value="${escapeHtml(row.name)}" placeholder="例如：寒假专题" required /></div><div class="form-field"><label>分类类型</label><select class="field" name="type" ${row.type === "系统分类" ? "disabled" : ""}><option ${row.type === "运营分类" ? "selected" : ""}>运营分类</option><option ${row.type === "系统分类" ? "selected" : ""}>系统分类</option></select></div><div class="form-field"><label>排序值<em>*</em></label><input class="field" type="number" name="order" min="1" value="${row.order}" required /></div></div><label class="micro-form-check"><input type="checkbox" name="enabled" ${row.enabled ? "checked" : ""} /> 发布到 C 端分类导航</label></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button type="submit" class="btn btn-primary">保存分类</button></div></form></div>`;
+  const row = microCategoryRows.find((item) => item.id === id) || { id: "", name: "", enabled: true, gradeScopes: ["通用"] };
+  const selectedGrades = row.gradeScopes?.length ? row.gradeScopes : ["通用"];
+  const selectedGradeOptions = selectedGrades.includes("通用") ? MICRO_CATEGORY_GRADES : selectedGrades;
+  const gradeOptions = MICRO_CATEGORY_GRADES.map((grade) => `<label class="micro-category-grade-option"><input type="checkbox" name="gradeScope" value="${escapeHtml(grade)}" ${selectedGradeOptions.includes(grade) ? "checked" : ""} /><span>${escapeHtml(grade)}</span></label>`).join("");
+  $("#modal-wrap").innerHTML = `<div class="modal micro-config-modal"><div class="modal-head"><div><h2>${id ? "编辑分类" : "新建分类"}</h2><p>分类用于配置微课 Tab 顶部的动态内容分组。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-category"><div class="modal-body"><input type="hidden" name="id" value="${escapeHtml(row.id)}" /><div class="form-grid"><div class="form-field full"><label>分类名称<em>*</em></label><input class="field" name="name" value="${escapeHtml(row.name)}" placeholder="例如：寒假专题" required /></div><div class="form-field full"><label>应用年级<em>*</em></label><div class="micro-category-grade-options">${gradeOptions}</div><span class="form-hint">支持多选；默认通用。选择具体年级后，该分类仅在对应年级展示。</span></div><div class="form-field full"><label>标题图</label><input class="field" type="file" name="titleImageFile" accept="image/*" /><span class="form-hint">可选；配置后 C 端优先展示标题图，未配置时展示分类名称。${row.titleImage ? `当前已配置：${escapeHtml(row.titleImage)}` : ""}</span></div></div><label class="micro-form-check"><input type="checkbox" name="enabled" ${row.enabled ? "checked" : ""} /> 发布到 C 端分类导航</label></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button type="submit" class="btn btn-primary">保存分类</button></div></form></div>`;
   $("#modal-wrap").classList.remove("hidden");
 }
 
