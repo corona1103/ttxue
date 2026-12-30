@@ -3,25 +3,47 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#071b1d" />
+  <meta name="theme-color" content="#08080d" />
   <title>天天学｜剧集播放</title>
   <link rel="stylesheet" href="playback.css" />
   <script defer src="playback.js"></script>
 </head>
 <body>
-  <main class="player-shell">
-    <header class="player-topbar"><a id="back-link" href="kaishu-column.html">‹ <span>返回专栏</span></a><div class="player-brand"><span>天</span> 天天学 <i>·</i> 正在播放</div><button id="more-button" type="button" aria-label="更多" data-feedback="更多操作 Demo 暂未接入">•••</button></header>
-    <section class="player-layout">
-      <div class="video-stage" id="video-stage" role="button" tabindex="0" aria-label="点击播放">
-        <div class="stage-glow"></div><div class="stage-orbit orbit-one"></div><div class="stage-orbit orbit-two"></div><div class="stage-cover-symbol"><span id="stage-series">凯叔讲故事</span><strong id="stage-title">神奇图书馆</strong><i>STORY TIME</i></div>
-        <button class="big-play" id="play-button" type="button" aria-label="播放"><span>▶</span></button>
-        <div class="playing-label" id="playing-label">点击播放 Mock 视频</div>
-        <div class="video-controls"><button id="control-button" type="button">▶</button><div class="progress-track"><span id="progress-bar"></span></div><span id="time-label">00:00 / 06:00</span><button type="button" data-feedback="全屏 Demo 暂未接入">⛶</button></div>
+  <main class="watch-shell">
+    <section class="watch-stage" id="watch-stage">
+      <div class="watch-backdrop"></div>
+      <header class="watch-header">
+        <a id="back-link" class="watch-back" href="kaishu-column.html"><span>←</span><b>返回</b></a>
+        <button class="graph-chip" id="graph-chip" type="button"><span class="graph-icon">✣</span><span><b>英语/阅读文本类型/</b><small id="graph-label">神奇图书馆 · 故事知识点</small></span><strong>›</strong></button>
+      </header>
+
+      <div class="vertical-video" id="vertical-video" role="button" tabindex="0" aria-label="点击播放">
+        <div class="video-scene">
+          <div class="scene-cloud cloud-one"></div><div class="scene-cloud cloud-two"></div><div class="scene-moon"></div><div class="scene-spark spark-one">✦</div><div class="scene-spark spark-two">✦</div>
+          <div class="scene-library"><span>凯叔讲故事</span><strong id="stage-title">神奇<br />图书馆</strong><i>STORY TIME</i><div class="scene-door">✦</div></div>
+          <div class="scene-caption" id="stage-series">神奇图书馆</div>
+        </div>
+        <button class="watch-play" id="play-button" type="button" aria-label="播放"><span>▶</span></button>
+        <div class="watch-playing-label" id="playing-label">点击播放 · Mock 视频</div>
+        <div class="watch-progress"><span id="progress-bar"></span></div>
       </div>
-      <aside class="episode-panel"><span class="player-eyebrow" id="kind-label">正在播放 · 剧集</span><h1 id="episode-title">神奇图书馆 · 第1集</h1><p id="episode-series">凯叔讲故事</p><div class="panel-divider"></div><p class="panel-description">这是一个静态播放页面 Mock。点击播放按钮后，模拟视频开始播放，可用于验证从专栏卡片进入原始剧集播放页的链路。</p><div class="panel-meta"><span>高清</span><span>第 1 集</span><span>6 分钟</span></div><button class="next-button" id="next-button" type="button">下一集 <span>→</span></button></aside>
+
+      <button class="adventure-button" id="adventure-button" type="button"><span>✦</span>开启故事吧</button>
+
+      <aside class="watch-actions" aria-label="播放操作">
+        <button type="button" data-feedback="已关注该合集">✚<small>关注</small></button>
+        <button type="button" data-feedback="点赞 Demo 已记录">♥<small>4</small></button>
+        <button type="button" data-feedback="评论区 Demo 暂未接入">•••<small>2</small></button>
+        <button type="button" data-feedback="收藏 Demo 已记录">★<small>5</small></button>
+        <button type="button" data-feedback="分享 Demo 暂未接入">↗<small>分享</small></button>
+      </aside>
+
+      <button class="series-switcher" id="series-switcher" type="button"><span class="series-thumb"><i>✦</i></span><span><b id="series-title">神奇图书馆</b><small id="episode-label">第1集　| 更新至第30集</small></span><strong>›</strong></button>
+      <div class="ai-label"><span>TV</span><b>含人工智能合成内容</b></div>
+
+      <div class="watch-controls"><button id="control-button" type="button">▶</button><div class="control-line"><span id="control-progress"></span></div><span id="time-label">00:00</span><button type="button" data-feedback="全屏 Demo 暂未接入">⛶</button></div>
+      <div class="watch-toast" id="player-toast" aria-live="polite"></div>
     </section>
-    <section class="player-bottom"><div><span class="player-eyebrow">PLAYLIST</span><h2>接着看</h2></div><div class="mini-list"><a href="kaishu-column.html"><span class="mini-cover mini-library">✦</span><span><b>神奇图书馆</b><small>返回专栏查看完整合集</small></span><i>→</i></a><a href="playback.html?series=%E5%87%AF%E5%8F%94%E5%B0%8F%E7%9F%A5%E8%AF%86&title=%E5%87%AF%E5%8F%94%E5%B0%8F%E7%9F%A5%E8%AF%86%C2%B7%E7%AC%AC1%E9%9B%86"><span class="mini-cover mini-science">◌</span><span><b>凯叔小知识</b><small>科学启蒙 · 48 集</small></span><i>→</i></a><a href="playback.html?series=%E5%87%AF%E5%8F%94%E5%9B%BD%E5%AD%A6%E5%96%B5&title=%E5%87%AF%E5%8F%94%E5%9B%BD%E5%AD%A6%E5%96%B5%C2%B7%E7%AC%AC1%E9%9B%86"><span class="mini-cover mini-chinese">文</span><span><b>凯叔国学喵</b><small>传统文化 · 40 集</small></span><i>→</i></a></div></section>
-    <div class="player-toast" id="player-toast" aria-live="polite"></div>
   </main>
 </body>
 </html>
