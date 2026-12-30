@@ -36,10 +36,10 @@ const microAutomationRules = [
 ];
 
 const microImportPreviewRows = [
-  { collectionId: "COL-202610-042", category: "科学探究、科学启蒙", customTags: "自然观察、植物认知", grade: "三年级", order: 5, effective: "2026-11-01" },
-  { collectionId: "COL-202610-042", category: "科学探究、科学启蒙", customTags: "自然观察、植物认知", grade: "四年级", order: 2, effective: "2026-11-01" },
-  { collectionId: "COL-202610-043", category: "英语表达", customTags: "日常口语、情景对话", grade: "四年级", order: 6, effective: "2026-11-03" },
-  { collectionId: "COL-202610-043", category: "英语表达", customTags: "日常口语、情景对话", grade: "五年级", order: 3, effective: "2026-11-03" }
+  { collectionId: "COL-202610-042", category: "科学探究、科学启蒙", customTags: "自然观察、植物认知", grade: "三年级", order: 5, effective: "2026-11-01", syncBigScreen: false },
+  { collectionId: "COL-202610-042", category: "科学探究、科学启蒙", customTags: "自然观察、植物认知", grade: "四年级", order: 2, effective: "2026-11-01", syncBigScreen: false },
+  { collectionId: "COL-202610-043", category: "英语表达", customTags: "日常口语、情景对话", grade: "四年级", order: 6, effective: "2026-11-03", syncBigScreen: false },
+  { collectionId: "COL-202610-043", category: "英语表达", customTags: "日常口语、情景对话", grade: "五年级", order: 3, effective: "2026-11-03", syncBigScreen: false }
 ];
 
 const microCourseItems = [
@@ -791,7 +791,7 @@ function renderMicroCourse() {
   const clickRate = exposure ? (clicks / exposure * 100).toFixed(1) : "0.0";
   const tabs = `<div class="micro-config-tabs"><button class="micro-config-tab ${view === "resources" ? "is-active" : ""}" data-action="set-micro-view" data-view="resources">内容管理</button><button class="micro-config-tab ${view === "categories" ? "is-active" : ""}" data-action="set-micro-view" data-view="categories">分类tab配置</button><button class="micro-config-tab ${view === "automation" ? "is-active" : ""}" data-action="set-micro-view" data-view="automation">自动化规则（feature）</button></div>`;
   const body = view === "categories" ? renderMicroCategories() : view === "automation" ? renderMicroAutomation() : renderMicroResources();
-  const headAction = view === "resources" ? `<button class="btn" data-action="open-add-micro">＋ 单条新增</button><button class="btn btn-primary" data-action="open-micro-import">↑ 导入批量管理</button>` : view === "automation" ? `<button class="btn btn-primary" data-action="open-micro-automation">＋ 新建规则</button>` : "";
+  const headAction = view === "resources" ? `<button class="btn" data-action="open-add-micro">＋ 单个新增</button><button class="btn btn-primary" data-action="open-micro-import">↑ 导入批量管理</button>` : view === "automation" ? `<button class="btn btn-primary" data-action="open-micro-automation">＋ 新建规则</button>` : "";
   return `${pageHead("产品运营", "微课 Tab 运营", "从后台配置资源位、动态分类和自动化规则；本 Demo 仅展示运营后台，不包含 C 端预览。", headAction)}${tabs}${body}`;
 }
 
@@ -1844,12 +1844,13 @@ function handleSubmit(event) {
     microImportPreviewRows.forEach((row) => {
       const collection = collectionById(row.collectionId);
       if (!collection) return;
-      const item = importedItems.get(row.collectionId) || { collectionId: row.collectionId, subject: "待配置", category: "", categories: ["热门"], knowledgeSystems: [], customTags: [], order: Number(row.order), gradePlacements: {}, categoryGradePlacements: {}, effective: row.effective || "2026-12-30", exposure: 0, clicks: 0, status: "on" };
+      const item = importedItems.get(row.collectionId) || { collectionId: row.collectionId, subject: "待配置", category: "", categories: ["热门"], knowledgeSystems: [], customTags: [], order: Number(row.order), gradePlacements: {}, categoryGradePlacements: {}, effective: row.effective || "2026-12-30", syncBigScreen: false, exposure: 0, clicks: 0, status: "on" };
       const knowledgeSystems = String(row.category || "").split(/[、,，]/).map((value) => value.trim()).filter(Boolean);
       const customTags = String(row.customTags || "").split(/[、,，]/).map((value) => value.trim()).filter(Boolean);
       item.knowledgeSystems = [...new Set([...item.knowledgeSystems, ...knowledgeSystems])];
       item.categories = defaultMicroCategories(item.knowledgeSystems);
       item.customTags = [...new Set([...item.customTags, ...customTags])];
+      item.syncBigScreen = item.syncBigScreen || row.syncBigScreen === true || row.syncBigScreen === "是";
       item.category = item.categories[0] || "待配置";
       item.badge = item.customTags[0] || "";
       item.order = Math.min(item.order, Number(row.order) || item.order);
@@ -1878,7 +1879,7 @@ function handleSubmit(event) {
   if (existing && existing.status === "on") { toast("该合集已在微课 Tab 中", "error"); return; }
   const gradePlacements = Object.fromEntries(appliedGrades.map((grade) => [grade, order]));
   const categoryGradePlacements = Object.fromEntries(categories.map((categoryName) => [categoryName, { ...gradePlacements }]));
-  const item = { collectionId, subject: knowledgeSystems[0], category, knowledgeSystems, categories, customTags, badge: customTags[0] || "", order, gradeScopes, gradePlacements, categoryGradePlacements, effective: data.get("effective") || "2026-10-28", exposure: existing?.exposure || 0, clicks: existing?.clicks || 0, status: "on" };
+  const item = { collectionId, subject: knowledgeSystems[0], category, knowledgeSystems, categories, customTags, badge: customTags[0] || "", order, gradeScopes, gradePlacements, categoryGradePlacements, effective: data.get("effective") || "2026-10-28", syncBigScreen: data.get("syncBigScreen") === "on", exposure: existing?.exposure || 0, clicks: existing?.clicks || 0, status: "on" };
   if (existing) Object.assign(existing, item); else microCourseItems.push(item);
   microCourseItems.sort((a, b) => a.order - b.order).forEach((entry, index) => { entry.order = index + 1; });
   closeAllOverlays(); render(); toast("精选内容已加入微课 Tab");
@@ -1895,7 +1896,7 @@ function handleClick(event) {
   if (action === "set-aigc-view") { state.filters.aigcView = target.dataset.view || "pipeline"; render(); return; }
   if (action === "set-micro-view") { state.filters.microView = target.dataset.view || "resources"; state.microSelectedIds = []; render(); return; }
   if (action === "open-micro-import") { openMicroImportModal(); return; }
-  if (action === "download-micro-template") { const rows = microImportPreviewRows.map((row) => ({ title: collectionById(row.collectionId)?.title || row.collectionId, collectionId: row.collectionId, category: row.category, customTags: row.customTags, grade: row.grade, order: row.order, effective: row.effective })); downloadCsv("微课Tab批量管理模板.csv", rows, ["合集标题", "合集 ID", "知识体系", "自定义标签", "年级", "排序", "生效时间"]); toast("模板已下载"); return; }
+  if (action === "download-micro-template") { const rows = microImportPreviewRows.map((row) => ({ title: collectionById(row.collectionId)?.title || row.collectionId, collectionId: row.collectionId, category: row.category, customTags: row.customTags, grade: row.grade, order: row.order, effective: row.effective, syncBigScreen: row.syncBigScreen ? "是" : "否" })); downloadCsv("微课Tab批量管理模板.csv", rows, ["合集标题", "合集 ID", "知识体系", "自定义标签", "年级", "排序", "生效时间", "是否同步大屏"]); toast("模板已下载"); return; }
   if (action === "edit-micro-resource") { openMicroResourceConfigModal(target.dataset.id); return; }
   if (action === "add-micro-category-row") { const list = $("[data-micro-category-list]"); if (list) list.insertAdjacentHTML("beforeend", microCategoryEditorRowHtml()); return; }
   if (action === "remove-micro-category-row") { const row = target.closest("[data-micro-category-row]"); const list = row?.parentElement; if (row && list && list.querySelectorAll("[data-micro-category-row]").length > 1) row.remove(); else toast("至少保留一个分类", "error"); return; }
@@ -2360,12 +2361,28 @@ function openMicroModal(preselected = "") {
   const customTagRows = microCustomTagEditorRowHtml("精选");
   $("#modal-wrap").innerHTML = `<div class="modal micro-add-modal"><div class="modal-head"><div><h2>新增微课精选</h2><p>从在架合集里选择内容加入微课 Tab。</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-add"><div class="modal-body"><div class="form-grid"><div class="form-field full"><label>选择合集<em>*</em></label><select class="field" name="collectionId" required><option value="">请选择候选合集</option>${candidates.map((item) => `<option value="${item.id}" ${preselected === item.id ? "selected" : ""}>${item.title} · ${item.author}</option>`).join("")}</select><span class="form-hint">仅展示已上架且尚未加入微课 Tab 的合集，选择后自动识别第一条知识体系。</span></div><div class="form-field full"><div class="micro-resource-config-title"><div><strong>知识体系<em>*</em></strong><span>候选项来自知识图谱一级知识点，共 8 大体系，支持添加多个。</span></div><button type="button" class="btn btn-small" data-action="add-micro-knowledge-row">＋ 添加知识体系</button></div><div class="micro-editor-list" data-micro-knowledge-list>${knowledgeRows}</div></div><div class="form-field full"><div class="micro-resource-config-title"><div><strong>自定义标签</strong><span>支持添加多个标签。</span></div><button type="button" class="btn btn-small" data-action="add-micro-custom-tag-row">＋ 添加标签</button></div><div class="micro-editor-list" data-micro-custom-tag-list>${customTagRows}</div><span class="form-hint">仅支持中英文和数字；单个标签最多 6 个字。</span></div><div class="form-field full"><div class="micro-resource-config-title"><div><strong>分类 Tab 投放<em>*</em></strong><span>候选项来自分类配置，默认选中热门及知识体系对应分类，支持添加多个。</span></div><button type="button" class="btn btn-small" data-action="add-micro-category-row">＋ 添加分类 Tab</button></div><div class="micro-editor-list" data-micro-category-list>${categoryRows}</div></div><div class="form-field full"><label>适用年级<em>*</em></label><div class="micro-category-grade-options">${microGradeCheckboxes(["通用"])}</div><span class="form-hint">支持多选；勾选“通用”代表全选 13 个年级。</span></div><div class="form-field"><label>展示排序<em>*</em></label><input class="field" type="number" min="1" max="99" name="order" value="${defaultOrder}" required /></div><div class="form-field"><label>生效时间<em>*</em></label><input class="field" type="date" name="effective" value="2026-10-28" required /></div></div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" type="submit">确认加入</button></div></form></div>`;
   $("#modal-wrap").classList.remove("hidden");
+  const addForm = document.querySelector('[data-form="micro-add"]');
+  const effectiveField = addForm?.querySelector('input[name="effective"]')?.closest(".form-field");
+  if (effectiveField) effectiveField.insertAdjacentHTML("afterend", '<div class="form-field full"><label class="micro-form-check"><input type="checkbox" name="syncBigScreen" /> 是否同步大屏</label><span class="form-hint">默认关闭；开启后同步到大屏展示。</span></div>');
 }
 
 function openMicroImportModal() {
   const preview = microImportPreviewRows.map((row) => { const collection = collectionById(row.collectionId); return `<tr><td><strong>${escapeHtml(collection?.title || row.collectionId)}</strong></td><td class="mono">${escapeHtml(row.collectionId)}</td><td>${escapeHtml(row.category)}</td><td>${escapeHtml(row.customTags)}</td><td>${escapeHtml(row.grade)}</td><td class="mono">${row.order}</td><td class="mono">${escapeHtml(row.effective || "2026-12-30")}</td></tr>`; }).join("");
   $("#modal-wrap").innerHTML = `<div class="modal micro-import-modal"><div class="modal-head"><div><h2>导入批量管理</h2><p class="micro-import-warning">批量导入数据将覆盖所有线上数据，请上传全量数据</p></div><button class="close-btn" data-action="close-modal">×</button></div><form data-form="micro-import"><div class="modal-body"><div class="micro-import-upload"><div><strong>上传 Excel 文件</strong><span>支持 .xlsx / .xls / .csv；Demo 会按模板字段展示解析结果。</span></div><div class="micro-import-upload-actions"><button type="button" class="btn btn-small" data-action="download-micro-template">↓ 下载模板</button><label class="btn btn-small">选择文件<input type="file" name="importFile" data-micro-import-file accept=".xlsx,.xls,.csv" hidden /></label><b data-micro-import-name>尚未选择文件，当前展示模板预览</b></div></div><div class="micro-import-fields"><span>模板字段：合集标题、合集 ID、知识体系、自定义标签、年级、排序、生效时间</span><span>排序规则：同一合集可按不同年级重复配置，每个年级使用独立排序值；生效时间控制配置何时上线。</span></div><div class="table-wrap micro-import-preview"><table><thead><tr><th>合集标题</th><th>合集 ID</th><th>知识体系</th><th>自定义标签</th><th>年级</th><th>排序</th><th>生效时间</th></tr></thead><tbody>${preview}</tbody></table></div><div class="form-hint micro-import-cover-note">当前模板包含 ${microImportPreviewRows.length} 行年级配置、${new Set(microImportPreviewRows.map((row) => row.collectionId)).size} 个合集；确认后将覆盖当前线上资源位数据。</div></div><div class="modal-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button type="submit" class="btn btn-primary">确认覆盖导入</button></div></form></div>`;
   $("#modal-wrap").classList.remove("hidden");
+  const importForm = document.querySelector('[data-form="micro-import"]');
+  const importFields = importForm?.querySelector(".micro-import-fields");
+  if (importFields) {
+    importFields.firstElementChild.textContent = "模板字段：合集标题、合集 ID、知识体系、自定义标签、年级、排序、生效时间、是否同步大屏";
+    importFields.lastElementChild.textContent += "；是否同步大屏默认为否。";
+  }
+  const importHeader = importForm?.querySelector(".micro-import-preview thead tr");
+  if (importHeader) importHeader.insertAdjacentHTML("beforeend", "<th>是否同步大屏</th>");
+  importForm?.querySelectorAll(".micro-import-preview tbody tr").forEach((row, index) => {
+    const cell = document.createElement("td");
+    cell.textContent = microImportPreviewRows[index]?.syncBigScreen ? "是" : "否";
+    row.appendChild(cell);
+  });
 }
 
 function openMicroGradePlacementModal(collectionId) {
